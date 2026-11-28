@@ -250,10 +250,24 @@ if(!C[cc]){ let tz=''; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||
   cc=TZ[tz]||LANG[(navigator.language||'').slice(0,2).toLowerCase()]||''; }
 const $=id=>document.getElementById(id);
 const url=p=>`ETSY_SHOP_URL?search_query=${encodeURIComponent(p)}`;
+// Until the Etsy shop is open (ETSY_SHOP_URL not yet replaced), send buyers to the own-place order form instead of a broken link.
+const SHOP_LIVE=!'ETSY_SHOP_URL'.startsWith('ETSY');
+function fixLinks(){
+  if(SHOP_LIVE) return;
+  document.querySelectorAll('a[href^="ETSY"]').forEach(a=>{
+    const h=a.getAttribute('href');
+    if(h.includes('WALLPAPER')){ a.href='mailto:hei@almanakknordik.com?subject='+encodeURIComponent('Wallpaper'); if(/on Etsy/.test(a.textContent)) a.textContent='Ask about wallpaper'; return; }
+    const m=h.match(/search_query=([^&]+)/), place=m?decodeURIComponent(m[1]):'';
+    a.href='#own';
+    if(/on Etsy/.test(a.textContent)) a.textContent='Order your poster';
+    a.addEventListener('click',()=>{ const o=$('o-place'); if(o&&place) o.value=place; });
+  });
+}
 function render(hit){
   const local=C[cc]?P.filter(p=>p[3]&&p[1]===cc):[], rest=P.filter(p=>!local.includes(p));
   const chip=p=>`<a href="${url(p[0])}" class="${p[0]===hit?'hit':local.includes(p)?'local':''}">${p[0]}</a>`;
   $('places').innerHTML=local.map(chip).join('')+(local.length?'<span class="sep"></span>':'')+rest.map(chip).join('');
+  fixLinks();
 }
 if(C[cc]){
   const [name,hero,city,sb]=C[cc];
