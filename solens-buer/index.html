@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/ikon.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Anonymous+Pro&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Solens buer", "description": "The sun's path across the sky once a week for a year, midsummer in rust. Computed, not invented.", "image": "https://almanakknordik.com/img/plakat_solensbuer.jpg", "brand": {"@type": "Brand", "name": "Almanakk Nordik"}, "url": "https://almanakknordik.com/solens-buer/"}</script>
 <style>
 :root{--bg:#efe8da;--ink:#34332f;--soft:#6b675e;--line:#d3c9b4;--acc:#9a4a2a;--cyan:#1f3f6b;--accink:#9a4a2a}
@@ -68,11 +68,31 @@ footer{font-size:13px;color:var(--soft)}
 .more{display:flex;flex-wrap:wrap;gap:8px 20px}
 @media(max-width:760px){.pat{grid-template-columns:1fr}}
 </style>
+<style id="variant">
+:root{--bg:#f7f5f0;--ink:#1f1f1d;--acc:#a5532f;--accink:#a5532f;--line:#dcd8cf;--soft:#66625b}
+body{background:var(--bg)!important;font-family:'Inter',system-ui,sans-serif!important;font-size:16px;line-height:1.65}
+h1,h2,h3,.faq summary,.card .meta b,.buy .price{font-family:'Jost',system-ui,sans-serif!important;font-weight:300!important;letter-spacing:-0.01em}
+h1{font-size:clamp(40px,5.6vw,72px)!important;line-height:1.04}
+h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margin-top:16px}
+.log,nav a,.btn,.go,.seg button,input,select,.card .meta,.card .more,.tag,.places a,label,.micro,.cap,.trust b,footer .log{font-family:'Inter',system-ui,sans-serif!important;font-weight:500}
+.log,nav a,.btn,.go,.card .more,.tag{letter-spacing:.18em!important;font-size:12px!important}
+.btn,.go{border-radius:0!important;min-height:48px} .buy>div,.places a,input,select,.seg button{border-radius:0!important;background:transparent!important}
+.seg button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.places a{font-size:13px!important}
+.hero img,.card img,.fig,.gift img{border-radius:0!important;box-shadow:none!important}
+.lead{font-size:17px!important} .card p,.trust span{font-size:15px!important}
+.sub{font-style:normal!important;font-size:14px!important}
+.brand{text-decoration:none;display:flex;align-items:center;gap:12px;color:var(--ink)} .brand .mark{flex:none} .brand .wm{font-family:'Jost',sans-serif;font-weight:400;font-size:15px;letter-spacing:.32em;color:var(--ink);text-transform:uppercase;white-space:nowrap}
+.brand .wm small{display:block;font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.5em;color:var(--soft);margin-top:2px}
+.btn{display:inline-flex;align-items:center;min-height:48px;text-transform:uppercase;padding:0 22px;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:0}
+nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px clamp(10px,2vw,24px)} nav a{margin-left:0!important} nav a.shop{border:1px solid var(--ink);padding:9px 14px}
+@media(max-width:760px){nav{display:flex!important} nav a:not(.shop){display:none}}
+</style>
 </head>
 <body>
 <header>
-  <a class="brand" href="../"><img src="../img/logo.svg" alt="Almanakk Nordik" width="150" height="95"></a>
-  <nav><a href="../#prints">Prints</a><a href="../#collection">Wallpaper</a><a href="../#yours">Your year</a><a href="../#buy">Buy</a></nav>
+  <a class="brand" href="../"><svg class="mark" viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M4 22a18 18 0 0 1 36 0M10 22a12 12 0 0 1 24 0M16 22a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="0" y1="22.4" x2="44" y2="22.4" stroke="currentColor" stroke-width="1.3"/><circle cx="22" cy="3.2" r="2.3" fill="#a5532f"/></svg><span class="wm">Almanakk Nordik</span></a>
+  <nav><a href="../#prints">Posters</a><a href="../#collection">Wallpaper</a><a href="../#yours">Your year</a><a class="shop" href="../#buy">Shop</a></nav>
 </header>
 <main>
 <section class="band pat">
@@ -81,7 +101,7 @@ footer{font-size:13px;color:var(--soft)}
     <p class="log">Poster · 30×40 and 50×70 cm</p>
     <h1>Solens buer</h1>
     <p>The sun's path across the sky, drawn once a week for a whole year. The low winter arcs sit inside the tall summer ones, and midsummer is printed in rust.</p><p>Each arc is computed from the sun’s position at one latitude in Norway.</p><p>Printed on heavy matte paper in 30×40 and 50×70 cm.</p>
-    <p><a href="../#buy">How to buy</a></p>
+    <p><a class="btn" href="../#buy">See prices and buy</a></p>
   </div>
 </section>
 <section class="band line">
