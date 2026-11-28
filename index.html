@@ -111,6 +111,13 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
 .sub{font-style:normal!important;font-size:14px!important}
 .brand{text-decoration:none;display:flex;align-items:center;gap:12px;color:var(--ink)} .brand .mark{flex:none} .brand .wm{font-family:'Jost',sans-serif;font-weight:400;font-size:15px;letter-spacing:.32em;color:var(--ink);text-transform:uppercase;white-space:nowrap}
 .brand .wm small{display:block;font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.5em;color:var(--soft);margin-top:2px}
+.findbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:34px}.findbar .log{margin:0}
+.near{font:13px 'Inter',system-ui,sans-serif;letter-spacing:.06em;background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:40px}
+.near:hover{border-color:var(--acc)}
+.places a.local{border-color:var(--ink)!important;background:var(--ink)!important;color:var(--bg)!important}
+.places a.hit{border-color:var(--acc)!important;background:var(--acc)!important;color:#fff!important}
+.places .sep{flex-basis:100%;height:0}
+#near-st{margin-top:12px}
 </style>
 </head>
 <body>
@@ -127,7 +134,7 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
     <div class="ctas"><a class="btn" href="#prints">Shop posters</a><a class="btn ghost" href="#own">Your place and year</a></div>
     <p class="micro">30 Nordic places · 30×40 and 50×70 cm · from NOK&nbsp;349</p>
   </div>
-  <figure><img src="img/rom_regnogsol_tromso.jpg" width="960" height="1200" alt="Framed poster Regn og sol, Tromsø 2025, in cyanotype blue on a sage wall"><figcaption>Regn og sol · Tromsø 2025 · one square per day</figcaption></figure>
+  <figure><img id="hero-img" src="img/rom_regnogsol_tromso.jpg" width="960" height="1200" alt="Framed poster Regn og sol, Tromsø 2025, in cyanotype blue on a sage wall"><figcaption id="hero-cap">Regn og sol · Tromsø 2025 · one square per day</figcaption></figure>
 </section>
 
 <section class="band trust" aria-label="Why Almanakk Nordik">
@@ -142,11 +149,12 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
   <h2>Posters</h2>
   <div class="grid">
     <div class="card poster"><img src="img/rom_regnogsol_oslo.jpg" alt="Regn og sol poster for Oslo 2025 in a black frame" loading="lazy"><h3><a href="regn-og-sol/">Regn og sol</a></h3><p class="sub">Rain and Sun</p><p>A year of rain and sunshine as paper-white traces in cyanotype blue. One square per day.</p><p class="meta"><b>NOK 349</b> · 30×40 &nbsp; <b>NOK 549</b> · 50×70</p><a class="more" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Choose your place →</a></div>
-    <div class="card poster"><img src="img/rom_solensbuer_bergen.jpg" alt="Solens buer poster for Bergen 2027 in a black frame" loading="lazy"><h3><a href="solens-buer/">Solens buer</a></h3><p class="sub">Sun Paths</p><p>The sun's path across your sky once a week through 2027. Midsummer in rust.</p><p class="meta"><b>NOK 349</b> · 30×40 &nbsp; <b>NOK 549</b> · 50×70</p><a class="more" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Choose your place →</a></div>
+    <div class="card poster"><img id="sb-img" src="img/rom_solensbuer_bergen.jpg" alt="Solens buer poster for Bergen 2027 in a black frame" loading="lazy"><h3><a href="solens-buer/">Solens buer</a></h3><p class="sub">Sun Paths</p><p>The sun's path across your sky once a week through 2027. Midsummer in rust.</p><p class="meta"><b>NOK 349</b> · 30×40 &nbsp; <b>NOK 549</b> · 50×70</p><a class="more" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Choose your place →</a></div>
     <div class="card poster"><img src="img/plakat_maanen2027.jpg" alt="The Moon 2027 poster" loading="lazy" style="object-position:center 20%"><h3><a href="maanen-2027/">Månen 2027</a></h3><p class="sub">The Moon 2027</p><p>Every night of 2027 as the moon will look. Full moons printed in rust.</p><p><span class="tag">Coming soon</span></p></div>
   </div>
-  <p class="log" style="margin-top:34px">Find your place</p>
+  <div class="findbar"><p class="log" id="places-head">Find your place</p><button type="button" class="near" id="near">◎ Nearest to me</button></div>
   <div class="places" id="places"></div>
+  <p class="micro" id="near-st" aria-live="polite"></p>
 </section>
 
 <section class="band line gift">
@@ -227,8 +235,47 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
 </footer>
 <script>
 {
-const P=['Oslo','Bergen','Trondheim','Stavanger','Tromsø','Bodø','Ålesund','Kristiansand','Drammen','Fredrikstad','Tønsberg','Larkollen','Arendal','Haugesund','Molde','Hamar','Lillehammer','Hemsedal','Svolvær','Alta','Kirkenes','Longyearbyen','Stockholm','Göteborg','Malmö','København','Aarhus','Helsinki','Reykjavík','Tórshavn'];
-document.getElementById('places').innerHTML=P.map(p=>`<a href="ETSY_SHOP_URL?search_query=${encodeURIComponent(p)}">${p}</a>`).join('');
+// 30 places: name, country code, lat, lon
+const P=[['Oslo','NO',59.91,10.75],['Bergen','NO',60.39,5.32],['Trondheim','NO',63.43,10.40],['Stavanger','NO',58.97,5.73],['Tromsø','NO',69.65,18.96],['Bodø','NO',67.28,14.40],['Ålesund','NO',62.47,6.15],['Kristiansand','NO',58.15,8.00],['Drammen','NO',59.74,10.20],['Fredrikstad','NO',59.22,10.93],['Tønsberg','NO',59.27,10.41],['Larkollen','NO',59.32,10.67],['Arendal','NO',58.46,8.77],['Haugesund','NO',59.41,5.27],['Molde','NO',62.74,7.16],['Hamar','NO',60.79,11.07],['Lillehammer','NO',61.12,10.47],['Hemsedal','NO',60.86,8.55],['Svolvær','NO',68.23,14.57],['Alta','NO',69.97,23.27],['Kirkenes','NO',69.73,30.05],['Longyearbyen','SJ',78.22,15.65],['Stockholm','SE',59.33,18.07],['Göteborg','SE',57.71,11.97],['Malmö','SE',55.60,13.00],['København','DK',55.68,12.57],['Aarhus','DK',56.16,10.20],['Helsinki','FI',60.17,24.94],['Reykjavík','IS',64.15,-21.94],['Tórshavn','FO',62.01,-6.77]];
+// Per country: display name, and the city shown in the hero and on the Solens buer card
+const C={NO:['Norway','tromso','Tromsø',null],SE:['Sweden','stockholm','Stockholm','stockholm'],DK:['Denmark','kobenhavn','København','kobenhavn'],FI:['Finland','helsinki','Helsinki','helsinki'],IS:['Iceland','reykjavik','Reykjavík','reykjavik'],FO:['the Faroe Islands','torshavn','Tórshavn','torshavn'],SJ:['Svalbard','longyearbyen','Longyearbyen','longyearbyen']};
+// Guess the country from the browser's own time zone and language. Nothing is sent anywhere or stored.
+const TZ={'Europe/Oslo':'NO','Arctic/Longyearbyen':'SJ','Europe/Stockholm':'SE','Europe/Copenhagen':'DK','Europe/Helsinki':'FI','Atlantic/Reykjavik':'IS','Atlantic/Faroe':'FO'};
+const LANG={nb:'NO',nn:'NO',no:'NO',se:'NO',sv:'SE',da:'DK',fi:'FI',is:'IS',fo:'FO'};
+const q=new URLSearchParams(location.search).get('country');
+let cc=(q||'').toUpperCase();
+if(!C[cc]){ let tz=''; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(_){}
+  cc=TZ[tz]||LANG[(navigator.language||'').slice(0,2).toLowerCase()]||''; }
+const $=id=>document.getElementById(id);
+const url=p=>`ETSY_SHOP_URL?search_query=${encodeURIComponent(p)}`;
+function render(hit){
+  const local=C[cc]?P.filter(p=>p[3]&&p[1]===cc):[], rest=P.filter(p=>!local.includes(p));
+  const chip=p=>`<a href="${url(p[0])}" class="${p[0]===hit?'hit':local.includes(p)?'local':''}">${p[0]}</a>`;
+  $('places').innerHTML=local.map(chip).join('')+(local.length?'<span class="sep"></span>':'')+rest.map(chip).join('');
+}
+if(C[cc]){
+  const [name,hero,city,sb]=C[cc];
+  $('places-head').textContent='Places in '+name;
+  if(cc!=='NO'){ $('hero-img').src=`img/rom_regnogsol_${hero}.jpg`; $('hero-img').alt=`Framed poster Regn og sol, ${city} 2025`;
+    $('hero-cap').textContent=`Regn og sol · ${city} 2025 · one square per day`; }
+  if(sb){ $('sb-img').src=`img/rom_solensbuer_${sb}.jpg`; $('sb-img').alt=`Solens buer poster for ${city} 2027 in a black frame`; }
+}
+render();
+// Nearest place: asks the browser for a location only when the visitor presses the button; worked out on the page.
+$('near').addEventListener('click',()=>{
+  const st=$('near-st');
+  if(!navigator.geolocation){st.textContent='Your browser cannot share a location. Pick a place above.';return;}
+  st.textContent='Finding the nearest place …';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:a,longitude:b}=pos.coords, r=Math.PI/180;
+    const d=p=>Math.acos(Math.min(1,Math.sin(a*r)*Math.sin(p[2]*r)+Math.cos(a*r)*Math.cos(p[2]*r)*Math.cos((b-p[3])*r)))*6371;
+    const best=P.slice().sort((x,y)=>d(x)-d(y))[0], km=Math.round(d(best));
+    render(best[0]);
+    if(km<60){ st.innerHTML=`Nearest: <a href="${url(best[0])}">${best[0]}</a>, ${km} km away.`; }
+    else { st.innerHTML=`Nearest ready-made place is <a href="${url(best[0])}">${best[0]}</a> (${km} km). For your exact spot, <a href="#own">order your own place and year</a>.`; }
+    const o=$('o-place'); if(o&&!o.value) o.placeholder=`e.g. ${best[0]}`;
+  },()=>{st.textContent='No location shared. Pick a place above.';},{maximumAge:600000,timeout:10000});
+});
 }
 </script>
 <script>
