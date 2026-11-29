@@ -1,3 +1,2 @@
 User-agent: *
-Allow: /
-Sitemap: https://almanakknordik.com/sitemap.xml
+Disallow: /
