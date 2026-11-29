@@ -139,13 +139,13 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
         <div><label for="place">Place</label><select id="place"></select></div>
         <div><label for="year">Year</label><select id="year"></select></div>
       </div>
-      <div class="hide" id="other-box" style="margin-top:10px"><label for="other">Your place</label><input id="other" placeholder="e.g. Visby, Lofoten, Aarhus" autocomplete="off" maxlength="80"></div>
+      <div class="hide" id="other-box" style="margin-top:10px"><label for="other">Your place or address</label><input id="other" placeholder="A town or a street address" autocomplete="off" maxlength="80"></div>
     </div>
 
     <div id="day-box" class="hide">
       <div><label for="storm">Day</label><select id="storm"></select></div>
       <div id="own-box" class="hide" style="margin-top:10px;display:grid;gap:10px">
-        <div class="row"><div><label for="dplace">Place</label><input id="dplace" placeholder="e.g. Oslo, Bergen, Hamburg" autocomplete="off" maxlength="80"></div><div><label for="date">Date</label><input id="date" type="date" min="1950-01-01"></div></div>
+        <div class="row"><div><label for="dplace">Place or address</label><input id="dplace" placeholder="Town or street address" autocomplete="off" maxlength="80"></div><div><label for="date">Date</label><input id="date" type="date" min="1950-01-01"></div></div>
         <div><label for="title">Title on the poster <span style="font-weight:400;color:var(--soft)">(optional)</span></label><input id="title" placeholder="e.g. Storm Ingunn, Our wedding day, Ella" maxlength="28" autocomplete="off"></div>
       </div>
     </div>
@@ -278,7 +278,7 @@ function draw(){
     ['Length and colour','Length is the mean wind that hour. Colour is the gusts: gold at 20 m/s, rust above.'],
     ['The needle','Points to where the day\'s wind came from.']]).map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   try{const q=new URLSearchParams({v:S.v,s:S.s,z:S.z});
-    if(S.v==='year'){q.set('place',S.place==='*'?(S.other?S.other.name:''):S.place);q.set('year',S.year);}
+    if(S.v==='year'){q.set('place',S.place==='*'?(S.other?S.other.query:''):S.place);q.set('year',S.year);}
     else if(S.storm==='own'){if(S.own){q.set('place',S.own.query);q.set('date',S.own.date);} if($('title').value.trim()) q.set('title',$('title').value.trim());}
     else q.set('storm',STORMS[S.storm][1]);
     history.replaceState(null,'','?'+q+'#make');}catch(_){}
@@ -286,8 +286,19 @@ function draw(){
 function label(c){ return c.kind==='year'?`${c.name} ${c.year}`:(c.storm?`Storm ${c.title}, ${c.name}`:`${c.title||c.name}, ${fdate(c.date)}`); }
 
 // ---- weather for places and days that are not built in (fetched from Open-Meteo in the visitor's browser) ----
-async function geocode(q){const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q))).json();
-  if(!g.results||!g.results.length) throw new Error('nf'); const p=g.results[0]; return {name:p.name,lat:+p.latitude.toFixed(2),lon:+p.longitude.toFixed(2)};}
+// Street addresses via OpenStreetMap (Nominatim, max one search a second, so typing waits a moment), towns via Open-Meteo as a fallback.
+// Only the text typed is sent; nothing is stored.
+const geoCache={};
+async function geocode(q){if(geoCache[q]) return geoCache[q]; let p=null;
+  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=en&q='+encodeURIComponent(q))).json();
+    if(r&&r.length){const a=r[0].address||{}, town=a.city||a.town||a.village||a.hamlet||a.municipality||'';
+      const street=a.road?(a.road+(a.house_number?' '+a.house_number:'')):'';
+      p={name:street||r[0].name||town||q.split(',')[0].trim(),lat:+(+r[0].lat).toFixed(4),lon:+(+r[0].lon).toFixed(4),found:r[0].display_name,street:!!street,town};}}catch(_){}
+  if(!p){const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q))).json();
+    if(!g.results||!g.results.length) throw new Error('nf'); const r=g.results[0];
+    p={name:r.name,lat:+r.latitude.toFixed(4),lon:+r.longitude.toFixed(4),found:[r.name,r.admin1,r.country].filter(Boolean).join(', ')};}
+  return geoCache[q]=p;}
+const foundNote=p=>`Found: ${p.found}.`+(p.street?' The wind is measured for the area around it (about 10 km), so neighbours share the same flower.':'');
 async function archive(lat,lon,a,b){const u=`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${a}&end_date=${b}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=auto`;
   const j=await (await fetch(u)).json(); if(!j.hourly) throw new Error('nd'); return j.hourly;}
 async function loadYear(){
@@ -302,14 +313,14 @@ async function loadYear(){
   catch(_){st.textContent='Could not fetch the wind just now. Try again in a moment.';}
 }
 async function findOther(){const q=$('other').value.trim(); if(!q) return; const st=$('st'); st.textContent='Looking up the place …';
-  try{S.other=await geocode(q); await loadYear();}catch(e){st.textContent=e.message==='nf'?'Place not found. Try another name.':'Could not fetch the wind just now.';}}
+  try{S.other={...await geocode(q),query:q}; await loadYear(); if(!/Could not/.test(st.textContent)) st.textContent=foundNote(S.other);}catch(e){st.textContent=e.message==='nf'?'Place not found. Try another name.':'Could not fetch the wind just now.';}}
 async function loadOwn(){const q=$('dplace').value.trim(),d=$('date').value,st=$('st');
   if(!q||!d){st.textContent='Choose a place and a date.';return;}
   if(d>maxDay||d<'1950-01-01'){st.textContent='Choose a date between 1950 and last week.';return;}
   st.textContent='Fetching the wind that day …';
   try{const p=await geocode(q),h=await archive(p.lat,p.lon,d,d);
     const hrs=h.wind_speed_10m.slice(0,24).map((sp,i)=>[h.wind_direction_10m[i]??0,sp??0,h.wind_gusts_10m[i]??0]);
-    S.own={name:p.name,lat:p.lat,lon:p.lon,date:d,hrs,query:q}; st.textContent=''; draw();}
+    S.own={name:p.name,lat:p.lat,lon:p.lon,date:d,hrs,query:q}; st.textContent=foundNote(p); draw();}
   catch(e){st.textContent=e.message==='nf'?'Place not found. Try another name.':'Could not fetch the wind just now. Try again in a moment.';}}
 
 // ---- controls ----
@@ -322,11 +333,12 @@ seg('v','v',()=>{showMode(); S.v==='year'?loadYear():draw();}); seg('s','s'); se
 $('place').addEventListener('change',()=>{S.place=$('place').value;showMode(); if(S.place==='*'){$('other').focus(); if(S.other) loadYear();} else loadYear();});
 $('year').addEventListener('change',()=>{S.year=+$('year').value;loadYear();});
 let tm; const later=(fn,ms=700)=>{clearTimeout(tm);tm=setTimeout(fn,ms);};
-$('other').addEventListener('input',()=>later(findOther));
+$('other').addEventListener('input',()=>later(findOther,1100));
 $('other').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tm);findOther();}});
 $('storm').addEventListener('change',()=>{const v=$('storm').value;S.storm=v==='own'?'own':+v;showMode();
   if(S.storm==='own'){ if(!$('dplace').value){ const c=last; $('dplace').value=c?c.name:'Oslo'; } if(!$('date').value) $('date').focus(); else loadOwn(); } else draw();});
-$('dplace').addEventListener('input',()=>later(loadOwn));
+$('dplace').addEventListener('input',()=>later(loadOwn,1100));
+$('dplace').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(tm);loadOwn();}});
 $('date').addEventListener('change',loadOwn);
 $('title').addEventListener('input',()=>later(draw,150));
 
