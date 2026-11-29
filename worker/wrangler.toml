@@ -19,6 +19,6 @@ bucket_name = "almanakk-trykkfiler"
 PUBLIC_BASE = "https://bestill.almanakknordik.com"
 # Gelato-produkter: hent riktig productUid for matt plakat 30x40 og 50x70 fra Gelato sitt produktkatalog-API
 GELATO_UID_30_40 = "flat_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver"
-GELATO_UID_50_70 = "FYLL_INN"
+GELATO_UID_50_70 = "flat_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver"
 GELATO_UID_70_100 = "flat_700x1000-mm-28x40-inch_200-gsm-80lb-uncoated_4-0_ver"
 # Hemmeligheter settes med: wrangler secret put STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET / GELATO_API_KEY
