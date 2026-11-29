@@ -18,9 +18,9 @@ import { fullmaaner, SCHEMES } from './fullmaaner.js';
 
 const PRODUCTS = {               // pris i øre (NOK)
   'regnogsol-30x40': { pattern:'regnogsol', size:'30x40', price:44900 },
-  'regnogsol-50x70': { pattern:'regnogsol', size:'50x70', price:64900 },
+  'regnogsol-50x70': { pattern:'regnogsol', size:'50x70', price:54900 },
   'solensbuer-30x40':{ pattern:'solensbuer', size:'30x40', price:44900 },
-  'solensbuer-50x70':{ pattern:'solensbuer', size:'50x70', price:64900 },
+  'solensbuer-50x70':{ pattern:'solensbuer', size:'50x70', price:54900 },
   'natten-30x40':    { pattern:'natten', size:'30x40', price:44900 },
   'natten-50x70':    { pattern:'natten', size:'50x70', price:64900 },
   'dagen-30x40':     { pattern:'dagen', size:'30x40', price:44900 },   // «Dagen vi giftet oss» m.fl.

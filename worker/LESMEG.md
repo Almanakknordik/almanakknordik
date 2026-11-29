@@ -6,7 +6,11 @@ Kunden velger sted, år og plakat på almanakknordik.com og betaler med Stripe. 
 - **Regn og sol** for et hvilket som helst sted og et år som er over (værdata, se under).
 - **Solens buer** for et hvilket som helst sted og år (beregnet, trenger ikke værdata).
 - **Vindblomst** (fra konfiguratoren på almanakknordik.com/wind-flower/): et helt år eller én dag (navngitt storm eller egen dato med tittel), tekststil 1/2/5. Workeren bruker samme sted og koordinater som kunden så i forhåndsvisningen, henter timevind (se «Værdata» under) og tegner med `src/vindblomst.js` (samme tegning som nettsiden). 30×40 tegnes i 3:4.
-- 30×40 og 50×70 cm, priser i `src/index.js` (449 / 649 kr).
+- 30×40 og 50×70 cm, priser i `src/index.js` (fra 29.11.2026):
+  - alle 30×40: 449 kr
+  - 50×70 Regn og sol og Solens buer: 549 kr
+  - 50×70 Vindblomst, Dagen, Natten og Fullmåner (personlige): 649 kr
+  - A3 veggkalender 2027 (selges ikke via denne workeren): 399 kr
 
 ## Filer
 - `src/render.js` – tegner plakatene (samme utseende som byserien).
