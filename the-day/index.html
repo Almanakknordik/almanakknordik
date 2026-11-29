@@ -181,7 +181,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 
 <section class="band line">
   <p class="log">More from the almanac</p>
-  <div class="more"><a href="../wind-flower/">Wind Flower</a><a href="../maanen-2027/">Månen 2027</a><a href="../regn-og-sol/">Regn og sol</a><a href="../solens-buer/">Solens buer</a><a href="../rain-weave/">Rain Weave</a><a href="../wind-roses/">Wind Roses</a><a href="../year-landscape/">Year Landscape</a><a href="../moon-calendar/">Moon Calendar</a><a href="../sun-paths/">Sun Paths</a></div>
+  <div class="more"><a href="../the-night/">The Night</a><a href="../full-moons/">Full Moons</a><a href="../wind-flower/">Wind Flower</a><a href="../maanen-2027/">Månen 2027</a><a href="../regn-og-sol/">Regn og sol</a><a href="../solens-buer/">Solens buer</a><a href="../rain-weave/">Rain Weave</a><a href="../wind-roses/">Wind Roses</a><a href="../year-landscape/">Year Landscape</a><a href="../moon-calendar/">Moon Calendar</a><a href="../sun-paths/">Sun Paths</a></div>
 </section>
 </main>
 <footer class="band line">
@@ -189,9 +189,9 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
   <p>Nothing is invented. Weather data from Open-Meteo.com (CC BY 4.0). Moon and sun computed from astronomical formulas. Designed in Norway.</p>
 </footer>
 <script type="module">
-// The same drawing code as the print files (js/ is a copy of the order worker's src/).
-import { dagen, ANLEDNINGER } from './js/dagen.js';
-import { lang } from './js/brand.js';
+// The same drawing code as the print files (../js/ is a copy of the order worker's src/).
+import { dagen, ANLEDNINGER } from '../js/dagen.js';
+import { lang } from '../js/brand.js';
 const PLACES=[["Oslo",59.91,10.75,"Europe/Oslo",true],["Stockholm",59.33,18.07,"Europe/Stockholm",true],["København",55.68,12.57,"Europe/Copenhagen",true],["Berlin",52.52,13.4,"Europe/Berlin",true],["Hamburg",53.55,9.99,"Europe/Berlin",true],["München",48.14,11.58,"Europe/Berlin",true],["Bergen",60.39,5.32,"Europe/Oslo",true],["Göteborg",57.71,11.97,"Europe/Stockholm",true],["Helsinki",60.17,24.94,"Europe/Helsinki",true],["Köln",50.94,6.96,"Europe/Berlin",true],["Frankfurt",50.11,8.68,"Europe/Berlin",true],["Trondheim",63.43,10.4,"Europe/Oslo",false],["Stavanger",58.97,5.73,"Europe/Oslo",false],["Kristiansand",58.15,8.0,"Europe/Oslo",false],["Tromsø",69.65,18.96,"Europe/Oslo",false],["Bodø",67.28,14.4,"Europe/Oslo",false],["Ålesund",62.47,6.15,"Europe/Oslo",false],["Drammen",59.74,10.2,"Europe/Oslo",false],["Fredrikstad",59.22,10.93,"Europe/Oslo",false],["Tønsberg",59.27,10.41,"Europe/Oslo",false],["Lillehammer",61.12,10.47,"Europe/Oslo",false],["Hamar",60.79,11.07,"Europe/Oslo",false],["Molde",62.74,7.16,"Europe/Oslo",false],["Arendal",58.46,8.77,"Europe/Oslo",false],["Haugesund",59.41,5.27,"Europe/Oslo",false],["Svolvær",68.23,14.57,"Europe/Oslo",false],["Alta",69.97,23.27,"Europe/Oslo",false],["Kirkenes",69.73,30.05,"Europe/Oslo",false],["Longyearbyen",78.22,15.65,"Arctic/Longyearbyen",false],["Malmö",55.6,13.0,"Europe/Stockholm",false],["Aarhus",56.16,10.2,"Europe/Copenhagen",false],["Reykjavík",64.15,-21.94,"Atlantic/Reykjavik",false],["Tórshavn",62.01,-6.77,"Atlantic/Faroe",false],["Hemsedal",60.86,8.55,"Europe/Oslo",false],["Larkollen",59.32,10.67,"Europe/Oslo",false]]; // [name, lat, lon, time zone, big city]
 const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRICE={'30x40':449,'50x70':649};
 const $=id=>document.getElementById(id);
