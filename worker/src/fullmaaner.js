@@ -3,7 +3,7 @@
 // Fylt sirkel = over horisonten, åpen ring = under. Felles skala for alle steder (−20° til 65°).
 // Fullmånedato: natten med midnatt nærmest fullmånen, i stedets tidssone (regelen fra 28.11.2026).
 import { moonState, moonAlt } from './moon.js';
-import { coord, footer, RUST, RUST_DARK } from './brand.js';
+import { coord, footer, RUST, RUST_DARK, paperBox } from './brand.js';
 import { tzOffsetMin } from './dagen.js';
 
 export const SCHEMES = {
@@ -39,7 +39,7 @@ export function fullMoons(year, lat, lon, tz='Europe/Oslo'){
 
 export function fullmaaner({name, year, lat, lon, tz='Europe/Oslo', farge='grafitt', coords=true, size='50x70'}){
   const [bg,ink,acc]=SCHEMES[farge]||SCHEMES.grafitt, a=fullMoons(year,lat,lon,tz);
-  const [vx,vw]=size==='30x40'?[-18.75,787.5]:[0,750];
+  const [vx,vw]=paperBox(size);
   const x0=110,x1=640,yt=170,yb=860, Y=v=>yt+(HI-Math.max(LO,Math.min(HI,v)))/(HI-LO)*(yb-yt), yh=Y(0);
   const o=[`<rect x="${vx}" width="${vw}" height="1050" fill="${bg}"/>`,`<line x1="75" y1="${yh.toFixed(1)}" x2="675" y2="${yh.toFixed(1)}" stroke="${ink}" stroke-width=".8"/>`];
   a.forEach(({alt},k)=>{const x=(x0+k*(x1-x0)/(a.length-1)).toFixed(1), y=Y(alt).toFixed(1);

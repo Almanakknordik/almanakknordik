@@ -1,11 +1,11 @@
 // Tegner plakatene som SVG (750x1050 enheter = 50x70 cm). Samme logikk som byserien.
-import { PAPER, INK, RUST, CYAN, coord, footer } from './brand.js';
+import { PAPER, INK, RUST, CYAN, coord, footer, paperBox } from './brand.js';
 export { coord };
-const wrap=inner=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1050" width="750" height="1050"><rect width="750" height="1050" fill="${PAPER}"/>${inner}</svg>`;
+const wrap=(inner,size='50x70')=>{const [x,w]=paperBox(size); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} 0 ${w} 1050" width="${w}" height="1050"><rect x="${x}" width="${w}" height="1050" fill="${PAPER}"/>${inner}</svg>`;};
 
 // ---------- Regn og sol: én rute per dag ----------
 // rain: mm per dag, sun: sekunder sol per dag (Open-Meteo daily)
-export function regnOgSol({name, year, lat, lon, rain, sun}){
+export function regnOgSol({name, year, lat, lon, rain, sun, size='50x70'}){
   const C=17, n=rain.length, R=Math.ceil(n/C), cell=Math.min(600/C,(861-168-28)/R), W=cell*C, X0=(750-W)/2, Y0=182, H=R*cell; const o=[];
   o.push(`<rect x="${X0-14}" y="${Y0-14}" width="${(W+28).toFixed(1)}" height="${(H+28).toFixed(1)}" fill="${CYAN}"/>`);
   for(let i=0;i<n;i++){
@@ -17,7 +17,7 @@ export function regnOgSol({name, year, lat, lon, rain, sun}){
     if(mm>=0.3){const w=cell*(.10+.45*Math.min(1,Math.sqrt(mm)/4.5)); o.push(`<rect x="${(cx-w/2).toFixed(2)}" y="${(y+cell*.08).toFixed(2)}" width="${w.toFixed(2)}" height="${(cell*.84).toFixed(2)}" fill="${PAPER}"/>`);}
   }
   o.push(footer(name, `${year} · ${coord(lat,lon)}`));
-  return wrap(o.join(''));
+  return wrap(o.join(''),size);
 }
 
 // ---------- Solens buer: beregnet, trenger ingen værdata ----------
@@ -46,6 +46,5 @@ export function solensBuer({name, year, lat, lon, coords=true, size='50x70'}){
   o.push(`<line x1="${X0}" y1="${YB}" x2="${X1}" y2="${YB}" stroke="${INK}" stroke-width=".8"/>`);
   for(const a of [0,90,180,270,360]){const x=sx(a).toFixed(1);o.push(`<line x1="${x}" y1="${YB}" x2="${x}" y2="${YB+6}" stroke="${INK}" stroke-width=".8"/>`);}
   o.push(footer(name, coords?`${year} · ${coord(lat,lon)}`:String(year)));
-  if(size!=='30x40') return wrap(o.join(''));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18.75 0 787.5 1050" width="787.5" height="1050"><rect x="-18.75" width="787.5" height="1050" fill="${PAPER}"/>${o.join('')}</svg>`;   // 30x40 er 3:4
+  return wrap(o.join(''),size);
 }

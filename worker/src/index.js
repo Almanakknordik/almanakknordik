@@ -16,20 +16,37 @@ import { natten } from './natten.js';
 import { dagen, ANLEDNINGER, FARGER } from './dagen.js';
 import { fullmaaner, SCHEMES } from './fullmaaner.js';
 
-const PRODUCTS = {               // pris i øre (NOK)
-  'regnogsol-30x40': { pattern:'regnogsol', size:'30x40', price:44900 },
-  'regnogsol-50x70': { pattern:'regnogsol', size:'50x70', price:64900 },
-  'solensbuer-30x40':{ pattern:'solensbuer', size:'30x40', price:44900 },
-  'solensbuer-50x70':{ pattern:'solensbuer', size:'50x70', price:64900 },
-  'natten-30x40':    { pattern:'natten', size:'30x40', price:44900 },
-  'natten-50x70':    { pattern:'natten', size:'50x70', price:64900 },
-  'dagen-30x40':     { pattern:'dagen', size:'30x40', price:44900 },   // «Dagen vi giftet oss» m.fl.
-  'dagen-50x70':     { pattern:'dagen', size:'50x70', price:64900 },
-  'fullmaaner-30x40':{ pattern:'fullmaaner', size:'30x40', price:44900 },  // almanakknordik.com/full-moons/
-  'fullmaaner-50x70':{ pattern:'fullmaaner', size:'50x70', price:64900 },
-  'vindblomst-30x40':{ pattern:'vindblomst', size:'30x40', price:44900 },  // almanakknordik.com/wind-flower/
-  'vindblomst-50x70':{ pattern:'vindblomst', size:'50x70', price:64900 },
+const PRODUCTS = {               // tier: s = 30×40, m = 50×70 Regn og sol / Solens buer, l = 50×70 personlige, xl = 70×100
+  'regnogsol-30x40': { pattern:'regnogsol', size:'30x40', tier:'s' },
+  'regnogsol-50x70': { pattern:'regnogsol', size:'50x70', tier:'m' },
+  'solensbuer-30x40':{ pattern:'solensbuer', size:'30x40', tier:'s' },
+  'solensbuer-50x70':{ pattern:'solensbuer', size:'50x70', tier:'m' },
+  'natten-30x40':    { pattern:'natten', size:'30x40', tier:'s' },
+  'natten-50x70':    { pattern:'natten', size:'50x70', tier:'l' },
+  'dagen-30x40':     { pattern:'dagen', size:'30x40', tier:'s' },   // «Dagen vi giftet oss» m.fl.
+  'dagen-50x70':     { pattern:'dagen', size:'50x70', tier:'l' },
+  'fullmaaner-30x40':{ pattern:'fullmaaner', size:'30x40', tier:'s' },  // almanakknordik.com/full-moons/
+  'fullmaaner-50x70':{ pattern:'fullmaaner', size:'50x70', tier:'l' },
+  'vindblomst-30x40':{ pattern:'vindblomst', size:'30x40', tier:'s' },  // almanakknordik.com/wind-flower/
+  'vindblomst-50x70':{ pattern:'vindblomst', size:'50x70', tier:'l' },
+  'regnogsol-70x100': { pattern:'regnogsol', size:'70x100', tier:'xl' },
+  'solensbuer-70x100':{ pattern:'solensbuer', size:'70x100', tier:'xl' },
+  'natten-70x100':    { pattern:'natten', size:'70x100', tier:'xl' },
+  'dagen-70x100':     { pattern:'dagen', size:'70x100', tier:'xl' },
+  'fullmaaner-70x100':{ pattern:'fullmaaner', size:'70x100', tier:'xl' },
+  'vindblomst-70x100':{ pattern:'vindblomst', size:'70x100', tier:'xl' },
 };
+// Priser i minste enhet (øre/cent), med mva. Godkjent 29.11.2026. Gelato faktureres i NOK uansett.
+export const PRICES = {
+  // xl = 70×100 (749 kr inkl. frakt, foreslått 29.11.2026)
+  nok:{s:44900, m:54900, l:64900, xl:74900},
+  sek:{s:44900, m:54900, l:64900, xl:74900},
+  dkk:{s:29900, m:36900, l:42900, xl:49900},
+  eur:{s:3900,  m:4900,  l:5900,  xl:6500},
+};
+const EURO=['FI','DE','NL','AT','BE','FR','IE','IT','ES','PT','LU','EE','LV','LT'];
+export const currencyFor=c=>c==='SE'?'sek':c==='DK'?'dkk':EURO.includes(c)?'eur':'nok';
+export const priceOf=(product,cur)=>{const p=PRODUCTS[product]; return p&&PRICES[cur]?PRICES[cur][p.tier]:null;};
 let ready;
 const cors={'Access-Control-Allow-Origin':'https://almanakknordik.com','Access-Control-Allow-Headers':'content-type'};
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json',...cors}});
@@ -38,6 +55,10 @@ export default {
   async fetch(req, env, ctx){
     const u=new URL(req.url);
     if(req.method==='OPTIONS') return new Response(null,{headers:cors});
+    if(req.method==='GET'&&u.pathname==='/pris'){   // valuta etter besøkerens land (Cloudflare), og alle priser
+      const cur=PRICES[u.searchParams.get('valuta')]?u.searchParams.get('valuta'):currencyFor(req.cf?.country);
+      return json({currency:cur, country:req.cf?.country||null, prices:PRICES});
+    }
     if(req.method==='POST'&&u.pathname==='/checkout') return checkout(req,env);
     if(req.method==='POST'&&u.pathname==='/stripe-webhook') return webhook(req,env,ctx);
     if(req.method==='GET'&&u.pathname.startsWith('/files/')){
@@ -54,6 +75,7 @@ async function checkout(req, env){
   const year=parseInt(b.year,10);
   const now=new Date().getUTCFullYear();
   if(!prod) return json({error:'Ukjent produkt'},400);
+  const cur=PRICES[b.currency]?b.currency:currencyFor(req.cf?.country);
   let extra={}, title;
   if(prod.pattern==='natten'){
     const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z');
@@ -97,14 +119,14 @@ async function checkout(req, env){
   const f=new URLSearchParams({
     mode:'payment', success_url:'https://almanakknordik.com/?takk=1', cancel_url:prod.pattern==='vindblomst'?'https://almanakknordik.com/wind-flower/':prod.pattern==='dagen'?'https://almanakknordik.com/the-day/':prod.pattern==='natten'?'https://almanakknordik.com/the-night/':prod.pattern==='fullmaaner'?'https://almanakknordik.com/full-moons/':prod.pattern==='solensbuer'?'https://almanakknordik.com/solens-buer/#make':'https://almanakknordik.com/#yours',
     'line_items[0][quantity]':'1',
-    'line_items[0][price_data][currency]':'nok',
-    'line_items[0][price_data][unit_amount]':String(prod.price),
+    'line_items[0][price_data][currency]':cur,
+    'line_items[0][price_data][unit_amount]':String(PRICES[cur][prod.tier]),
     'line_items[0][price_data][product_data][name]':`${title} · ${prod.size} cm`,
     'shipping_address_collection[allowed_countries][0]':'NO','shipping_address_collection[allowed_countries][1]':'SE',
     'shipping_address_collection[allowed_countries][2]':'DK','shipping_address_collection[allowed_countries][3]':'FI',
     'shipping_address_collection[allowed_countries][4]':'DE','shipping_address_collection[allowed_countries][5]':'NL',
     'phone_number_collection[enabled]':'true',
-    'metadata[product]':b.product,'metadata[year]':String(year),'metadata[name]':p.name,
+    'metadata[product]':b.product,'metadata[currency]':cur,'metadata[year]':String(year),'metadata[name]':p.name,
     'metadata[lat]':String(p.lat),'metadata[lon]':String(p.lon), ...extra,
   });
   const r=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
@@ -139,14 +161,14 @@ async function fulfil(s, env){
     : prod.pattern==='natten'
     ? natten({navn:m.navn||'', place:m.name, lat, lon, date:m.date, hour, weather:await nightWeather(lat,lon,m.date,hour??23,m.tz||await timeZoneAt(lat,lon)), sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
     : prod.pattern==='regnogsol'
-    ? regnOgSol({name:m.name, year, lat, lon, ...(await yearOfWeather(lat,lon,year))})
+    ? regnOgSol({name:m.name, year, lat, lon, size:prod.size, ...(await yearOfWeather(lat,lon,year))})
     : prod.pattern==='fullmaaner'
     ? fullmaaner({name:m.name, year, lat, lon, tz:m.tz||'Europe/Oslo', farge:m.farge, coords:m.coords!=='0', size:prod.size})
     : solensBuer({name:m.name, year, lat, lon, coords:m.coords!=='0', size:prod.size});
   // Kreditering (CC BY 4.0 / ODbL) på plakater med værdata eller stedsoppslag
   const svgOut = withCredit(svg, {weather:['vindblomst','natten','regnogsol'].includes(prod.pattern), place:m.osm==='1'});
   ready ??= initWasm(wasm);  await ready;
-  const width = prod.size==='50x70' ? 5906 : 3543;  // 300 DPI (50 cm / 30 cm bredde)
+  const width = prod.size==='30x40' ? 3543 : 5906;  // 30×40 og 50×70: 300 DPI. 70×100: 5906 px ≈ 214 DPI, så minnebruken ikke blir større enn for 50×70
   const png = new Resvg(svgOut,{fitTo:{mode:'width',value:width},font:{fontBuffers:[jostL,jostR,interR,interM].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
   const key=`${s.id}.png`; await env.FILES.put(key,png);
   const a=s.shipping_details?.address||s.customer_details.address, name=s.shipping_details?.name||s.customer_details.name;
