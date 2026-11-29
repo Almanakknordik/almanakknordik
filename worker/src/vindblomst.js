@@ -1,8 +1,8 @@
 // Vindblomst: samme tegning som konfiguratoren på almanakknordik.com/wind-flower/ (og vindrose/kilde/vindblomst.py + stormserie.py).
 // Årsversjon: 16 kronblad, lengde = andel av årets timer fra retningen (25 % = fullt), salvie -> gull etter andel vind over 6 m/s.
 // Dagversjon: 24 kronblad (én per time, midnatt øverst), lengde = middelvind (20 m/s = fullt), farge = vindkast, nål = døgnets retning.
-// Tekststil 1 (Classic), 2 (Headline), 5 (Vertical). 50x70 = 750x1050 enheter; 30x40 får litt bredere papir (3:4).
-import { esc, coord, MONTHS } from './brand.js';
+// Tekststil 1 (Classic), 2 (Headline), 5 (Vertical). 50x70 = 750x1050 enheter; 30x40 og 70x100 se paperBox i brand.js.
+import { esc, coord, MONTHS, paperBox } from './brand.js';
 const NIGHT='#1b2226', DARK='#0d1417', SAGE='#a9b48a', GOLD='#e0a060', LIGHT='#e9dcc0', MUTED='#9aa19a';
 const f1=n=>n.toFixed(1), up=s=>String(s).toLocaleUpperCase('en');
 const fdate=iso=>{const [y,m,d]=iso.split('-').map(Number); return `${d} ${MONTHS[m-1]} ${y}`;};
@@ -50,10 +50,10 @@ function dayInner(st,n,title,storm,iso,la,lo,hrs,sc){const c=sc?coord(la,lo):'',
     +t(0,0,up(title?`${n} · ${date}`:date),'Inter',12,500,3.6,'start',MUTED,'transform="translate(138,975) rotate(-90)"',880);
   return dayFlower(hrs,375,450,1.1)+t(375,920,storm?`Storm ${title}`:big,'Jost',34)+t(375,955,title?`${n} · ${date}`:date,'Jost',20,300,0,'middle',MUTED)+t(377,990,c,'Inter',12,500,3.6);}
 
-// o: {version:'year'|'day', style:'1'|'2'|'5', size:'30x40'|'50x70', name, lat, lon, coords (false = uten koordinater), year, H}  eller  {..., date, hrs, title, storm}
+// o: {version:'year'|'day', style:'1'|'2'|'5', size:'30x40'|'50x70'|'70x100', name, lat, lon, coords (false = uten koordinater), year, H}  eller  {..., date, hrs, title, storm}
 export function vindblomst(o){
   const st=['1','2','5'].includes(String(o.style))?String(o.style):'1';
   const inner=o.version==='day'?dayInner(st,o.name,o.title||'',!!o.storm,o.date,o.lat,o.lon,o.hrs,o.coords!==false):yearInner(st,o.name,o.year,o.lat,o.lon,o.H,o.coords!==false);
-  const [x,w]=o.size==='30x40'?[-18.75,787.5]:[0,750];
+  const [x,w]=paperBox(o.size);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} 0 ${w} 1050" width="${w}" height="1050"><rect x="${x}" width="${w}" height="1050" fill="${NIGHT}"/>${inner}</svg>`;
 }

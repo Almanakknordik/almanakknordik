@@ -6,11 +6,19 @@ Kunden velger sted, år og plakat på almanakknordik.com og betaler med Stripe. 
 - **Regn og sol** for et hvilket som helst sted og et år som er over (værdata, se under).
 - **Solens buer** for et hvilket som helst sted og år (beregnet, trenger ikke værdata).
 - **Vindblomst** (fra konfiguratoren på almanakknordik.com/wind-flower/): et helt år eller én dag (navngitt storm eller egen dato med tittel), tekststil 1/2/5. Workeren bruker samme sted og koordinater som kunden så i forhåndsvisningen, henter timevind (se «Værdata» under) og tegner med `src/vindblomst.js` (samme tegning som nettsiden). 30×40 tegnes i 3:4.
-- 30×40 og 50×70 cm, priser i `src/index.js` (fra 29.11.2026):
-  - alle 30×40: 449 kr
-  - 50×70 Regn og sol og Solens buer: 549 kr
-  - 50×70 Vindblomst, Dagen, Natten og Fullmåner (personlige): 649 kr
-  - A3 veggkalender 2027 (selges ikke via denne workeren): 399 kr
+- 30×40, 50×70 og 70×100 cm. Priser i `PRICES` i `src/index.js` (fra 29.11.2026, med mva):
+
+  | | NOK | SEK | DKK | EUR |
+  |---|---|---|---|---|
+  | 30×40, alle | 449 | 449 | 299 | 39 |
+  | 50×70 Regn og sol, Solens buer | 549 | 549 | 369 | 49 |
+  | 50×70 Vindblomst, Dagen, Natten, Fullmåner | 649 | 649 | 429 | 59 |
+  | 70×100, alle (foreslått) | 749 | 749 | 499 | 65 |
+
+  A3 veggkalender 2027 (selges ikke via denne workeren): 399 kr.
+- Valuta: `GET /pris` gir valuta etter besøkerens land (Cloudflare `cf.country`): SE → SEK, DK → DKK, euroland → EUR, ellers NOK. `?valuta=sek` overstyrer. `/checkout` tar `currency` fra konfiguratoren; Gelato faktureres i NOK uansett.
+- 70×100 trenger `GELATO_UID_70_100` i `wrangler.toml`. Trykkfilen er 5906 px bred (ca. 214 DPI), så minnebruken ikke går over 50×70.
+- Arkformene ligger i `paperBox()` i `src/brand.js`. `npm run test:storrelser` sjekker alle typer i alle størrelser.
 
 ## Filer
 - `src/render.js` – tegner plakatene (samme utseende som byserien).

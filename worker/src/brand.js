@@ -2,6 +2,9 @@
 export const PAPER='#ebe5d6', INK='#33332f', RUST='#a5532f', RUST_DARK='#c86a46', CYAN='#24426b';
 export const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const coord=(lat,lon)=>`${Math.abs(lat).toFixed(2)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(2)}°${lon>=0?'E':'W'}`;
+// Papirformat i tegneenheter (høyde alltid 1050): [x, bredde]. 50x70 = 750 bred; 30x40 (3:4) litt bredere; 70x100 (7:10) litt smalere.
+export const paperBox=size=>size==='30x40'?[-18.75,787.5]:size==='70x100'?[7.5,735]:[0,750];
+export const SIZES=['30x40','50x70','70x100'];
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 export const dateEN=(y,m,d)=>`${d} ${MONTHS[m-1]} ${y}`;
 // Jost-tekst (titler, stedsnavn) og Inter-etikett (versaler, sporing 0,3 em).

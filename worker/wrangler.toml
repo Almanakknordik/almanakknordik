@@ -20,4 +20,5 @@ PUBLIC_BASE = "https://bestill.almanakknordik.com"
 # Gelato-produkter: hent riktig productUid for matt plakat 30x40 og 50x70 fra Gelato sitt produktkatalog-API
 GELATO_UID_30_40 = "FYLL_INN"
 GELATO_UID_50_70 = "FYLL_INN"
+GELATO_UID_70_100 = "FYLL_INN"
 # Hemmeligheter settes med: wrangler secret put STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET / GELATO_API_KEY
