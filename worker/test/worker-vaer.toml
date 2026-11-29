@@ -1,0 +1,5 @@
+name = "almanakk-vaer-test"
+main = "worker-vaer.js"
+compatibility_date = "2026-11-01"
+[alias]
+"@openmeteo/file-format-wasm" = "../src/om-wasm-worker.js"
