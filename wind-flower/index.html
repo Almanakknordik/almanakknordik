@@ -235,7 +235,7 @@ function dayPoster(st,n,title,storm,iso,la,lo,hrs){const c=coord(la,lo),date=fda
   if(st==='2') return t(375,122,up(big),'Jost',58,300,18)+dayFlower(hrs,375,490,1.05)+t(377,975,up(title?`${n} · ${date} · ${c}`:`${date} · ${c}`),'Inter',12,500,3.2);
   if(st==='5') return dayFlower(hrs,410,500,1.05)+t(0,0,up(big),'Jost',66,300,22,'start',LIGHT,'transform="translate(108,975) rotate(-90)"',880)
     +t(0,0,up(title?`${n} · ${date}`:date),'Inter',12,500,3.6,'start',MUTED,'transform="translate(138,975) rotate(-90)"',880);
-  return dayFlower(hrs,375,450,1.1)+t(375,920,storm?`Storm ${title}`:big,'Jost',34)+t(375,955,title?`${n} · ${date}`:date,'Jost',20,300,MUTED)+t(377,990,c,'Inter',12,500,3.6);}
+  return dayFlower(hrs,375,450,1.1)+t(375,920,storm?`Storm ${title}`:big,'Jost',34)+t(375,955,title?`${n} · ${date}`:date,'Jost',20,300,0,'middle',MUTED)+t(377,990,c,'Inter',12,500,3.6);}
 
 // ---- state ----
 const S={v:'year',place:'Oslo',year:LAST>=2025?2025:LAST,s:'1',z:'50x70',storm:0,other:null,own:null};
@@ -334,7 +334,7 @@ $('title').addEventListener('input',()=>later(draw,150));
 $('f').addEventListener('submit',async e=>{e.preventDefault();const c=current(),st=$('o-st');
   if(!c){st.textContent='Finish choosing your poster first.';return;}
   const order={product:`vindblomst-${S.z}`,version:c.kind,style:S.s,place:c.name,lat:c.lat,lon:c.lon,
-    year:c.kind==='year'?c.year:undefined,date:c.kind==='day'?c.date:undefined,title:c.kind==='day'?(c.title||''):undefined};
+    year:c.kind==='year'?c.year:undefined,date:c.kind==='day'?c.date:undefined,title:c.kind==='day'?(c.title||''):undefined,storm:c.kind==='day'&&c.storm};
   st.textContent='Opening checkout …';
   try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
   catch(_){const body=`Hello,\n\nI would like to order this Wind Flower poster:\n\n${label(c)}\nVersion: ${c.kind==='year'?'a whole year':'one day'}\nText: ${{1:'Classic',2:'Headline',5:'Vertical'}[S.s]}\nSize: ${S.z.replace('x','×')} cm (NOK ${PRICE[S.z]})\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
