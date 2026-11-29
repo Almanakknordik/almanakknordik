@@ -3,80 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Almanakk Nordik · Wallpaper drawn from a real year of weather</title>
-<meta name="description" content="Wallpaper and murals drawn from a real year of rain, sun, wind, moon and sky. Designed in Norway. Your place, your year.">
-<link rel="icon" href="img/ikon.jpg">
+<title>Almanakk Nordik · Posters and wallpaper drawn from a real year of weather</title>
+<meta name="description" content="Posters and wallpaper drawn from one real year of rain, sun, wind, moon and sky. 30 Nordic places, or your own place and year. Designed in Norway, printed in Europe.">
+<link rel="canonical" href="https://almanakknordik.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Almanakk Nordik">
+<meta property="og:title" content="Almanakk Nordik · Posters and wallpaper drawn from a real year of weather">
+<meta property="og:description" content="Posters and wallpaper drawn from one real year of rain, sun, wind, moon and sky. 30 Nordic places, or your own place and year.">
+<meta property="og:url" content="https://almanakknordik.com/">
+<meta property="og:image" content="https://almanakknordik.com/img/rom_regnogsol_tromso.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Almanakk Nordik", "url": "https://almanakknordik.com/", "logo": "https://almanakknordik.com/img/logo.svg", "email": "hei@almanakknordik.com"}</script>
+<link rel="icon" href="img/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="img/ikon.jpg" sizes="512x512">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Anonymous+Pro&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#efe8da;--ink:#34332f;--soft:#6b675e;--line:#d3c9b4;--acc:#9a4a2a;--cyan:#1f3f6b;--accink:#9a4a2a}
+:root{--bg:#efe8da;--ink:#34332f;--soft:#5f5b53;--line:#d3c9b4;--acc:#a5532f;--cyan:#1f3f6b;--accink:#a5532f}
 *{box-sizing:border-box;min-width:0}
+img{height:auto}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg) url(img/papir.jpg);color:var(--ink);font:18px/1.6 Cardo,Georgia,serif;overflow-x:clip}
-.log{font:13px/1.6 'Anonymous Pro',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.log{font:13px/1.6 'Anonymous Pro',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
 .band{padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1240px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(5vw,16px);max-width:1240px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand b{letter-spacing:.22em;font-size:17px}.brand small{display:block;letter-spacing:.6em;font-size:10px;color:var(--soft)}
-nav a{color:var(--ink);text-decoration:none;font:13px "Anonymous Pro",monospace;letter-spacing:.14em;text-transform:uppercase;margin-left:clamp(10px,2vw,24px)}
-h1{font-size:clamp(38px,6.5vw,76px);line-height:1.02;margin:0 0 18px;font-weight:400;text-wrap:balance;max-width:16ch}
-h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:0 0 14px;font-weight:400}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);max-width:1240px;margin:0 auto}
+.brand img{display:block;width:clamp(104px,12vw,150px);height:auto}
+nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px clamp(10px,2vw,24px)}
+nav a{color:var(--ink);text-decoration:none;font:13px "Anonymous Pro",monospace;letter-spacing:.14em;text-transform:uppercase}
+nav a.shop{border:1px solid var(--ink);padding:9px 14px;border-radius:4px}
+h1{font-size:clamp(40px,6.2vw,74px);line-height:1.02;margin:0 0 18px;font-weight:400;text-wrap:balance;max-width:14ch}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:0 0 14px;font-weight:400;text-wrap:balance}
 h3{font-size:24px;margin:12px 0 2px;font-weight:400}
 p{margin:0 0 12px;max-width:62ch}
-.lead{color:var(--soft);font-size:18px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero img{width:100%;border-radius:4px;display:block}
+.lead{color:var(--soft);font-size:19px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(12px,3vw,40px)}
+.hero figure{margin:0}
+.hero img{width:100%;height:auto;max-height:78vh;object-fit:cover;border-radius:4px;display:block;box-shadow:0 18px 40px -24px #0007}
+.hero figcaption{font-size:13px;color:var(--soft);margin-top:8px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font:15px 'Anonymous Pro',monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-radius:4px;background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+.micro{font-size:15px;color:var(--soft)}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-top:22px;padding-bottom:22px}
+.trust b{display:block;font-weight:700;font-size:17px}.trust span{color:var(--soft);font-size:15px;line-height:1.45;display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.card{display:flex;flex-direction:column}
+.card h3 a{color:inherit;text-decoration:none}.card h3 a:hover{text-decoration:underline}
 .card img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;display:block}
 .card p{color:var(--soft);font-size:17px}
-.poster img{aspect-ratio:5/7;box-shadow:0 18px 40px -24px #0007}
-.hero img{box-shadow:0 18px 40px -24px #0007}
+.card .meta{font:14px 'Anonymous Pro',monospace;letter-spacing:.06em;color:var(--ink);margin:2px 0 8px}
+.card .meta b{font-family:Cardo,serif;font-size:19px;letter-spacing:0}
+.card .more{margin-top:auto;font:14px 'Anonymous Pro',monospace;letter-spacing:.1em;text-transform:uppercase}
+.poster img{aspect-ratio:4/5;box-shadow:0 18px 40px -24px #0007}
+.sub{font-style:italic;color:var(--soft);font-size:17px;margin:0 0 6px}
+.tag{display:inline-block;font:12px 'Anonymous Pro',monospace;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--acc);color:var(--accink);padding:2px 8px;border-radius:3px;margin-bottom:8px}
+.places{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.places a{font:14px 'Anonymous Pro',monospace;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:20px;padding:7px 13px;background:#fff3}
+.places a:hover{border-color:var(--acc);color:var(--accink)}
+.gift{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.gift img{width:100%;border-radius:4px;display:block}
+.gift ul{padding-left:1.1em;margin:0 0 16px;color:var(--soft)}.gift li{margin-bottom:4px}
 .stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
 .fig{position:relative;aspect-ratio:28/13;border-radius:4px;overflow:hidden;background:#ece6da;box-shadow:0 14px 40px -20px #0006}
 .fig.tall{aspect-ratio:8/13}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
 .cap{font-size:13px;color:var(--soft);margin-top:8px}
-form{display:grid;gap:14px}label{font-size:13px;font-weight:500;display:block;margin-bottom:5px}
-input,select{width:100%;font:16px 'Anonymous Pro',monospace;padding:11px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);min-height:44px}
-
+form{display:grid;gap:14px}label{font-size:14px;font-weight:700;display:block;margin-bottom:5px}
+input,select{width:100%;font:16px 'Anonymous Pro',monospace;padding:11px 12px;border:1px solid var(--line);border-radius:4px;background:#fff6;color:var(--ink);min-height:44px}
 .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{flex:1;min-height:44px;font:500 14px 'Anonymous Pro',monospace;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.go{min-height:48px;font:15px 'Anonymous Pro',monospace;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);border:0;border-radius:4px;cursor:pointer}
+.go{min-height:50px;font:15px 'Anonymous Pro',monospace;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);border:0;border-radius:4px;cursor:pointer}
+.go:hover{background:var(--acc)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .status{font-size:13px;color:var(--soft);min-height:1.4em}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px;margin-top:28px}
 .keys b{display:block;margin-bottom:4px}.keys span{color:var(--soft);font-size:15px}
 .line{border-top:1px solid var(--line)}
-.buy{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
-.buy div{border:1px solid var(--line);border-radius:4px;padding:20px}
-.buy .price{font-size:22px;font-weight:700}
+.buy{display:grid;grid-template-columns:1fr;gap:24px}@media(min-width:760px){.buy{grid-template-columns:1fr 1fr}}
+.buy>div{border:1px solid var(--line);border-radius:4px;padding:22px;background:#fff3;display:flex;flex-direction:column}
+.buy>div .btn{margin-top:auto;align-self:flex-start}
+.buy #own{grid-column:1/-1;border-color:var(--ink)}.buy #order .row{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.st{min-height:1.4em;font-size:14px;margin:0}@media(max-width:520px){.buy #order .row{grid-template-columns:1fr}}
+.buy .price{font-size:22px;font-weight:700;margin-bottom:14px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-size:20px;list-style:none}.faq summary::after{content:'+';float:right;color:var(--soft)}
+.faq details[open] summary::after{content:'–'}
+.faq details p{color:var(--soft);margin:10px 0 0}
 a{color:var(--accink)}
-footer{font-size:13px;color:var(--soft)}
-@media(max-width:760px){.hero,.stage{grid-template-columns:1fr} nav{display:none}}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.trust{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.hero,.stage,.gift{grid-template-columns:1fr} .hero img{max-height:60vh} .lead{font-size:18px} .ctas .btn{flex:1 1 100%} nav a:not(.shop){display:none} h1{max-width:none}}
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style id="variant">
+:root{--bg:#f7f5f0;--ink:#1f1f1d;--acc:#a5532f;--accink:#a5532f;--line:#dcd8cf;--soft:#66625b}
+body{background:var(--bg)!important;font-family:'Inter',system-ui,sans-serif!important;font-size:16px;line-height:1.65}
+h1,h2,h3,.faq summary,.card .meta b,.buy .price{font-family:'Jost',system-ui,sans-serif!important;font-weight:300!important;letter-spacing:-0.01em}
+h1{font-size:clamp(40px,5.6vw,72px)!important;line-height:1.04}
+h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margin-top:16px}
+.log,nav a,.btn,.go,.seg button,input,select,.card .meta,.card .more,.tag,.places a,label,.micro,.cap,.trust b,footer .log{font-family:'Inter',system-ui,sans-serif!important;font-weight:500}
+.log,nav a,.btn,.go,.card .more,.tag{letter-spacing:.18em!important;font-size:12px!important}
+.btn,.go{border-radius:0!important;min-height:48px} .buy>div,.places a,input,select,.seg button{border-radius:0!important;background:transparent!important}
+.seg button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.places a{font-size:13px!important}
+.hero img,.card img,.fig,.gift img{border-radius:0!important;box-shadow:none!important}
+.lead{font-size:17px!important} .card p,.trust span{font-size:15px!important}
+.sub{font-style:normal!important;font-size:14px!important}
+.brand{text-decoration:none;display:flex;align-items:center;gap:12px;color:var(--ink)} .brand .mark{flex:none} .brand .wm{font-family:'Jost',sans-serif;font-weight:400;font-size:15px;letter-spacing:.32em;color:var(--ink);text-transform:uppercase;white-space:nowrap}
+.brand .wm small{display:block;font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.5em;color:var(--soft);margin-top:2px}
+.findbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:34px}.findbar .log{margin:0}
+.near{font:13px 'Inter',system-ui,sans-serif;letter-spacing:.06em;background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:40px}
+.near:hover{border-color:var(--acc)}
+.places a.local{border-color:var(--ink)!important;background:var(--ink)!important;color:var(--bg)!important}
+.places a.hit{border-color:var(--acc)!important;background:var(--acc)!important;color:#fff!important}
+.places .sep{flex-basis:100%;height:0}
+#near-st{margin-top:12px}
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="#"><img src="img/logo.svg" alt="Almanakk Nordik" width="150" height="95"></a>
-  <nav><a href="#prints">Prints</a><a href="#collection">Wallpaper</a><a href="#yours">Your year</a><a href="#buy">Buy</a></nav>
+  <a class="brand" href="#"><svg class="mark" viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M4 22a18 18 0 0 1 36 0M10 22a12 12 0 0 1 24 0M16 22a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="0" y1="22.4" x2="44" y2="22.4" stroke="currentColor" stroke-width="1.3"/><circle cx="22" cy="3.2" r="2.3" fill="#a5532f"/></svg><span class="wm">Almanakk Nordik</span></a>
+  <nav><a href="#prints">Posters</a><a href="#collection">Wallpaper</a><a href="#yours">Your year</a><a class="shop" href="#buy">Shop</a></nav>
 </header>
 <main>
 <section class="band hero">
   <div>
     <p class="log">Observed · measured · printed</p>
-    <h1>Wallpaper and prints drawn from a real year of sky.</h1>
-    <p class="lead">Every pattern is made from measured data: the rain, sun, wind and temperature of one place, or the moon and sun as they moved across one year. Nothing is invented. Designed in Norway.</p>
+    <h1>A real year of sky, printed.</h1>
+    <p class="lead">Posters and wallpaper drawn from the measured rain, sun and wind of one place, or the moon and sun as they crossed one year. Nothing is invented.</p>
+    <div class="ctas"><a class="btn" href="#prints">Shop posters</a><a class="btn ghost" href="#own">Your place and year</a></div>
+    <p class="micro">30 Nordic places · 30×40 and 50×70 cm · from NOK&nbsp;349</p>
   </div>
-  <img src="img/plakat_maanen2027.jpg" style="max-width:520px;margin-left:auto" alt="Poster: The Moon 2027, every night of the year printed in graphite with full moons in rust">
+  <figure><img id="hero-img" src="img/rom_regnogsol_tromso.jpg" width="960" height="1200" alt="Framed poster Regn og sol, Tromsø 2025, in cyanotype blue on a sage wall"><figcaption id="hero-cap">Regn og sol · Tromsø 2025 · one square per day</figcaption></figure>
 </section>
 
-<section class="band line" id="prints">
-  <p class="log">Prints · 30×40 and 50×70 cm</p>
+<section class="band trust" aria-label="Why Almanakk Nordik">
+  <div><b>Real data</b><span>Measured weather from Open-Meteo. Sun and moon computed for the exact place.</span></div>
+  <div><b>Your place</b><span>30 Nordic places ready, from Longyearbyen to København.</span></div>
+  <div><b>Heavy matte paper</b><span>30×40 or 50×70 cm, made to fit standard frames.</span></div>
+  <div><b>Printed in Europe</b><span>Printed to order and shipped to your door. Secure checkout.</span></div>
+</section>
+
+<section class="band" id="prints">
+  <p class="log">Posters · 30×40 and 50×70 cm</p>
   <h2>Posters</h2>
   <div class="grid">
-    <div class="card poster"><img src="img/plakat_maanen2027.jpg" alt="The Moon 2027 poster" loading="lazy"><h3>Månen 2027</h3><p>Every night of 2027 as the moon will look. Full moons printed in rust.</p></div>
-    <div class="card poster"><img src="img/plakat_regnogsol_cyanotypi.jpg" alt="Rain and Sun poster in cyanotype blue" loading="lazy"><h3>Regn og sol</h3><p>A year of rain and sunshine left as paper-white traces in cyanotype blue.</p></div>
-    <div class="card poster"><img src="img/plakat_solensbuer.jpg" alt="Sun Paths poster in graphite and rust" loading="lazy"><h3>Solens buer</h3><p>The sun's path across the sky once a week for a year. Midsummer in rust.</p></div>
+    <div class="card poster"><img src="img/rom_regnogsol_oslo.jpg" alt="Regn og sol poster for Oslo 2025 in a black frame" loading="lazy"><h3><a href="regn-og-sol/">Regn og sol</a></h3><p class="sub">Rain and Sun</p><p>A year of rain and sunshine as paper-white traces in cyanotype blue. One square per day.</p><p class="meta"><b>NOK 349</b> · 30×40 &nbsp; <b>NOK 549</b> · 50×70</p><a class="more" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Choose your place →</a></div>
+    <div class="card poster"><img id="sb-img" src="img/rom_solensbuer_bergen.jpg" alt="Solens buer poster for Bergen 2027 in a black frame" loading="lazy"><h3><a href="solens-buer/">Solens buer</a></h3><p class="sub">Sun Paths</p><p>The sun's path across your sky once a week through 2027. Midsummer in rust.</p><p class="meta"><b>NOK 349</b> · 30×40 &nbsp; <b>NOK 549</b> · 50×70</p><a class="more" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Choose your place →</a></div>
+    <div class="card poster"><img src="img/plakat_maanen2027.jpg" alt="The Moon 2027 poster" loading="lazy" style="object-position:center 20%"><h3><a href="maanen-2027/">Månen 2027</a></h3><p class="sub">The Moon 2027</p><p>Every night of 2027 as the moon will look. Full moons printed in rust.</p><p><span class="tag">Coming soon</span></p></div>
+  </div>
+  <div class="findbar"><p class="log" id="places-head">Find your place</p><button type="button" class="near" id="near">◎ Nearest to me</button></div>
+  <div class="places" id="places"></div>
+  <p class="micro" id="near-st" aria-live="polite"></p>
+</section>
+
+<section class="band line gift">
+  <img src="img/detalj_regnogsol.jpg" alt="Close-up of the Regn og sol print and its data caption" loading="lazy">
+  <div>
+    <p class="log">A gift with a place in it</p>
+    <h2>The year they will remember, from the sky above them.</h2>
+    <ul><li>The hometown, the cabin, the city where they met</li><li>The year of a wedding, a birth or a new home</li><li>Each print names the place, year and coordinates</li></ul>
+    <a class="btn" href="#own">Make a poster of their year</a>
   </div>
 </section>
 
@@ -84,17 +173,19 @@ footer{font-size:13px;color:var(--soft)}
   <p class="log">Wallpaper · fabric · murals</p>
   <h2>Wallpaper</h2>
   <div class="grid">
-    <div class="card"><img src="img/regnvev.jpg" alt="Rain Weave pattern in indigo and gold" loading="lazy"><h3>Rain Weave</h3><p>A woven year. Golden weft for sunshine, blue warp for rain, one crossing per day.</p></div>
-    <div class="card"><img src="img/vindroser.jpg" alt="Wind Roses pattern on a dark background" loading="lazy"><h3>Wind Roses</h3><p>One rose per week. The petals point to where the wind came from; the colour is the temperature.</p></div>
-    <div class="card"><img src="img/landskap.jpg" alt="Year Landscape contour lines in sea blue" loading="lazy"><h3>Year Landscape</h3><p>Every hour of a year's temperature drawn as contour lines. From across the room it reads like wood grain.</p></div>
-    <div class="card"><img src="img/maane.jpg" alt="Moon Calendar with gold moon phases on night blue" loading="lazy"><h3>Moon Calendar</h3><p>Every night of the year as the moon actually looked, one month per row.</p></div>
-    <div class="card"><img src="img/solbuer.jpg" alt="Sun Paths mural with arcs of the sun through the year" loading="lazy"><h3>Sun Paths</h3><p>The sun's path across the sky through a year, from the low winter arc to midsummer.</p></div>
+    <div class="card"><img src="img/regnvev.jpg" alt="Rain Weave pattern in indigo and gold" loading="lazy"><h3><a href="rain-weave/">Rain Weave</a></h3><p>A woven year. Golden weft for sunshine, blue warp for rain, one crossing per day.</p></div>
+    <div class="card"><img src="img/vindroser.jpg" alt="Wind Roses pattern" loading="lazy"><h3><a href="wind-roses/">Wind Roses</a></h3><p>One rose per week. The petals point to where the wind came from; the colour is the temperature.</p></div>
+    <div class="card"><img src="img/landskap.jpg" alt="Year Landscape contour lines" loading="lazy"><h3><a href="year-landscape/">Year Landscape</a></h3><p>Every hour of a year's temperature drawn as contour lines. From across the room it reads like wood grain.</p></div>
+    <div class="card"><img src="img/maane.jpg" alt="Moon Calendar with moon phases" loading="lazy"><h3><a href="moon-calendar/">Moon Calendar</a></h3><p>Every night of the year as the moon actually looked, one month per row.</p></div>
+    <div class="card"><img src="img/solbuer.jpg" alt="Sun Paths mural with arcs of the sun through the year" loading="lazy"><h3><a href="sun-paths/">Sun Paths</a></h3><p>The sun's path across the sky through a year, from the low winter arc to midsummer.</p></div>
   </div>
+  <p class="micro" style="margin-top:22px">As wallpaper by the roll or a mural made to the size of your wall. <a href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">See wallpaper and murals →</a></p>
 </section>
 
 <section class="band line" id="yours">
+  <p class="log">Try it</p>
   <h2>Your place. Your year.</h2>
-  <p class="lead">Choose a place and a year. The pattern is drawn from that year's real weather.</p>
+  <p class="lead">Type a place and a year. The pattern is drawn from that year's real weather, right here in your browser.</p>
   <div class="stage">
     <div><div class="fig" id="fig"><canvas id="cv"></canvas></div><div class="cap" id="cap">Example: Larkollen, Norway, 2025</div></div>
     <form id="f">
@@ -103,25 +194,106 @@ footer{font-size:13px;color:var(--soft)}
       <div><label>Pattern</label><div class="seg" id="motif"><button type="button" data-m="vev" aria-pressed="true">Rain Weave</button><button type="button" data-m="rose" aria-pressed="false">Wind Roses</button></div></div>
       <button class="go" type="submit">Weave my year</button>
       <div class="status" id="st" aria-live="polite"></div>
+      <p class="micro">Like it? <a href="#own">Get your year as a poster →</a></p>
     </form>
   </div>
   <div class="keys" id="keys"></div>
 </section>
 
 <section class="band line" id="buy">
-  <h2>Buy</h2>
+  <p class="log">Shop</p>
+  <h2>Choose your print</h2>
   <div class="buy">
-    <div><h3>Posters</h3><p>Printed on heavy matte paper, shipped from Europe.</p><p><b>Shop</b> · opening soon</p></div>
-    <div><h3>Wallpaper by the roll</h3><p>The collection as repeating wallpaper, fabric and more, printed on demand.</p><p><b>Spoonflower</b> · shop opening soon</p></div>
-    <div><h3>Made-to-measure mural</h3><p class="price">NOK 590 / m²</p><p>Any design from the collection, printed to the size of your wall.</p></div>
-    <div><h3>Your place and year</h3><p class="price">NOK 790 / m²</p><p>Your own place and year, drawn for your wall. <a id="mail" href="mailto:hei@almanakknordik.com">Order your year</a></p></div>
+    <div><h3>Posters, 30 Nordic places</h3><p>Regn og sol and Solens buer for 30 places across the Nordics. Heavy matte paper, printed and shipped in Europe.</p><p class="price">From NOK 349</p><a class="btn" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Shop posters on Etsy</a></div>
+    <div><h3>Wallpaper and murals</h3><p>The collection as wallpaper and wall murals, printed to order in Riga.</p><p class="price">Mural from NOK 590 / m²</p><a class="btn ghost" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">Shop wallpaper on Etsy</a></div>
+    <div id="own"><span class="tag" style="align-self:flex-start">Made for you</span><h3>Your place and year</h3><p>Any place, any year from 1950, drawn from its own weather and sky. Printed and shipped in about a week.</p>
+      <form id="order">
+        <div><label for="o-place">Place</label><input id="o-place" value="" placeholder="e.g. Bergen, Tromsø, Visby" required autocomplete="off" maxlength="80"></div>
+        <div class="row"><div><label for="o-year">Year</label><select id="o-year"></select></div>
+        <div><label for="o-product">Poster</label><select id="o-product">
+          <option value="regnogsol-30x40">Regn og sol · 30×40 · NOK 449</option>
+          <option value="regnogsol-50x70">Regn og sol · 50×70 · NOK 649</option>
+          <option value="solensbuer-30x40">Solens buer · 30×40 · NOK 449</option>
+          <option value="solensbuer-50x70">Solens buer · 50×70 · NOK 649</option>
+        </select></div></div>
+        <button class="go" type="submit">Buy my year</button>
+        <p class="st" id="o-st" role="status"></p>
+      </form>
+    </div>
   </div>
+</section>
+
+<section class="band line faq" id="faq">
+  <h2>Questions</h2>
+  <details><summary>Is the weather really from that place and year?</summary><p>Yes. Rain, sunshine, wind and temperature come from the Open-Meteo historical archive for the coordinates of the place. The sun and moon are calculated with astronomical formulas. Nothing is smoothed or made up.</p></details>
+  <details><summary>Can I get a place that is not on the list?</summary><p>Yes. Use “Your place and year” above. Any town, island or cabin with a name works, for any year from 1950.</p></details>
+  <details><summary>Where are the posters printed?</summary><p>They are printed to order in Europe on heavy matte paper and shipped directly to you.</p></details>
+  <details><summary>Does it come with a frame?</summary><p>The posters come unframed in standard 30×40 and 50×70 cm sizes, so they fit ready-made frames.</p></details>
 </section>
 </main>
 <footer class="band line">
-  <p class="log">Almanakk Nordik · 59.32°N 10.67°E · hei@almanakknordik.com</p>
+  <p class="log">Almanakk Nordik · Designed in Norway · hei@almanakknordik.com</p>
   <p>Weather data from Open-Meteo.com (CC BY 4.0). Moon and sun computed from astronomical formulas.</p>
 </footer>
+<script>
+{
+// 30 places: name, country code, lat, lon
+const P=[['Oslo','NO',59.91,10.75],['Bergen','NO',60.39,5.32],['Trondheim','NO',63.43,10.40],['Stavanger','NO',58.97,5.73],['Tromsø','NO',69.65,18.96],['Bodø','NO',67.28,14.40],['Ålesund','NO',62.47,6.15],['Kristiansand','NO',58.15,8.00],['Drammen','NO',59.74,10.20],['Fredrikstad','NO',59.22,10.93],['Tønsberg','NO',59.27,10.41],['Larkollen','NO',59.32,10.67],['Arendal','NO',58.46,8.77],['Haugesund','NO',59.41,5.27],['Molde','NO',62.74,7.16],['Hamar','NO',60.79,11.07],['Lillehammer','NO',61.12,10.47],['Hemsedal','NO',60.86,8.55],['Svolvær','NO',68.23,14.57],['Alta','NO',69.97,23.27],['Kirkenes','NO',69.73,30.05],['Longyearbyen','SJ',78.22,15.65],['Stockholm','SE',59.33,18.07],['Göteborg','SE',57.71,11.97],['Malmö','SE',55.60,13.00],['København','DK',55.68,12.57],['Aarhus','DK',56.16,10.20],['Helsinki','FI',60.17,24.94],['Reykjavík','IS',64.15,-21.94],['Tórshavn','FO',62.01,-6.77]];
+// Per country: display name, and the city shown in the hero and on the Solens buer card
+const C={NO:['Norway','tromso','Tromsø',null],SE:['Sweden','stockholm','Stockholm','stockholm'],DK:['Denmark','kobenhavn','København','kobenhavn'],FI:['Finland','helsinki','Helsinki','helsinki'],IS:['Iceland','reykjavik','Reykjavík','reykjavik'],FO:['the Faroe Islands','torshavn','Tórshavn','torshavn'],SJ:['Svalbard','longyearbyen','Longyearbyen','longyearbyen']};
+// Guess the country from the browser's own time zone and language. Nothing is sent anywhere or stored.
+const TZ={'Europe/Oslo':'NO','Arctic/Longyearbyen':'SJ','Europe/Stockholm':'SE','Europe/Copenhagen':'DK','Europe/Helsinki':'FI','Atlantic/Reykjavik':'IS','Atlantic/Faroe':'FO'};
+const LANG={nb:'NO',nn:'NO',no:'NO',se:'NO',sv:'SE',da:'DK',fi:'FI',is:'IS',fo:'FO'};
+const q=new URLSearchParams(location.search).get('country');
+let cc=(q||'').toUpperCase();
+if(!C[cc]){ let tz=''; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(_){}
+  cc=TZ[tz]||LANG[(navigator.language||'').slice(0,2).toLowerCase()]||''; }
+const $=id=>document.getElementById(id);
+const url=p=>`ETSY_SHOP_URL?search_query=${encodeURIComponent(p)}`;
+// Until the Etsy shop is open (ETSY_SHOP_URL not yet replaced), send buyers to the own-place order form instead of a broken link.
+const SHOP_LIVE=!'ETSY_SHOP_URL'.startsWith('ETSY');
+function fixLinks(){
+  if(SHOP_LIVE) return;
+  document.querySelectorAll('a[href^="ETSY"]').forEach(a=>{
+    const h=a.getAttribute('href');
+    if(h.includes('WALLPAPER')){ a.href='mailto:hei@almanakknordik.com?subject='+encodeURIComponent('Wallpaper'); if(/on Etsy/.test(a.textContent)) a.textContent='Ask about wallpaper'; return; }
+    const m=h.match(/search_query=([^&]+)/), place=m?decodeURIComponent(m[1]):'';
+    a.href='#own';
+    if(/on Etsy/.test(a.textContent)) a.textContent='Order your poster';
+    a.addEventListener('click',()=>{ const o=$('o-place'); if(o&&place) o.value=place; });
+  });
+}
+function render(hit){
+  const local=C[cc]?P.filter(p=>p[3]&&p[1]===cc):[], rest=P.filter(p=>!local.includes(p));
+  const chip=p=>`<a href="${url(p[0])}" class="${p[0]===hit?'hit':local.includes(p)?'local':''}">${p[0]}</a>`;
+  $('places').innerHTML=local.map(chip).join('')+(local.length?'<span class="sep"></span>':'')+rest.map(chip).join('');
+  fixLinks();
+}
+if(C[cc]){
+  const [name,hero,city,sb]=C[cc];
+  $('places-head').textContent='Places in '+name;
+  if(cc!=='NO'){ $('hero-img').src=`img/rom_regnogsol_${hero}.jpg`; $('hero-img').alt=`Framed poster Regn og sol, ${city} 2025`;
+    $('hero-cap').textContent=`Regn og sol · ${city} 2025 · one square per day`; }
+  if(sb){ $('sb-img').src=`img/rom_solensbuer_${sb}.jpg`; $('sb-img').alt=`Solens buer poster for ${city} 2027 in a black frame`; }
+}
+render();
+// Nearest place: asks the browser for a location only when the visitor presses the button; worked out on the page.
+$('near').addEventListener('click',()=>{
+  const st=$('near-st');
+  if(!navigator.geolocation){st.textContent='Your browser cannot share a location. Pick a place above.';return;}
+  st.textContent='Finding the nearest place …';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude:a,longitude:b}=pos.coords, r=Math.PI/180;
+    const d=p=>Math.acos(Math.min(1,Math.sin(a*r)*Math.sin(p[2]*r)+Math.cos(a*r)*Math.cos(p[2]*r)*Math.cos((b-p[3])*r)))*6371;
+    const best=P.slice().sort((x,y)=>d(x)-d(y))[0], km=Math.round(d(best));
+    render(best[0]);
+    if(km<60){ st.innerHTML=`Nearest: <a href="${url(best[0])}">${best[0]}</a>, ${km} km away.`; }
+    else { st.innerHTML=`Nearest ready-made place is <a href="${url(best[0])}">${best[0]}</a> (${km} km). For your exact spot, <a href="#own">order your own place and year</a>.`; }
+    const o=$('o-place'); if(o&&!o.value) o.placeholder=`e.g. ${best[0]}`;
+  },()=>{st.textContent='No location shared. Pick a place above.';},{maximumAge:600000,timeout:10000});
+});
+}
+</script>
 <script>
 {
 const DEMO = {"tmax":[-1.7,-2.2,-0.9,-4.2,-3.6,1.2,3.8,-0.0,-0.6,-1.9,-1.8,-5.5,5.3,5.6,5.2,5.7,6.7,5.1,4.8,2.5,0.9,0.6,1.0,5.4,6.3,4.7,2.2,4.7,3.4,4.0,1.2,0.3,-0.3,2.6,5.2,7.6,4.6,2.9,1.3,-0.1,1.4,3.0,-1.0,0.8,-1.6,-1.8,-1.7,1.4,0.5,-0.0,2.0,3.4,4.5,4.9,4.9,5.2,5.0,3.8,1.9,3.8,9.8,10.9,8.5,9.6,11.2,7.8,6.9,5.1,5.3,1.4,0.7,2.2,5.1,6.5,6.4,6.2,9.0,9.1,9.0,10.2,9.3,10.6,6.0,11.4,10.2,9.6,7.8,9.3,7.7,11.6,12.0,11.7,12.5,10.6,9.5,12.6,12.9,11.2,13.7,11.2,17.0,16.8,15.1,12.0,16.1,12.7,16.3,16.8,11.7,9.0,12.3,9.0,14.2,11.2,10.9,11.4,11.8,16.5,17.0,16.5,13.2,16.4,13.7,11.6,13.9,15.3,13.4,14.9,18.1,15.9,13.7,16.9,20.8,14.8,19.6,20.4,18.2,20.6,22.4,23.9,14.8,12.4,11.3,12.0,12.2,13.5,12.9,13.9,15.0,17.5,16.0,15.1,16.1,14.1,14.8,14.9,15.4,15.6,15.0,16.6,12.7,18.3,18.4,19.0,19.3,17.6,22.3,18.1,19.5,19.0,18.8,21.8,20.7,17.1,20.3,21.4,16.8,22.9,20.5,22.0,20.6,19.8,21.2,19.3,16.6,17.5,18.4,17.5,21.6,19.0,21.6,26.8,27.8,23.9,22.4,24.0,24.8,28.8,27.7,28.7,29.9,27.5,28.0,27.3,28.7,25.1,27.3,22.6,23.8,22.5,21.3,23.6,23.0,19.4,22.2,20.8,17.7,21.5,18.3,19.3,18.6,22.1,20.2,20.6,20.8,23.7,23.0,20.9,24.0,22.1,20.4,18.4,17.4,17.4,18.7,19.7,19.7,20.6,17.3,19.7,17.9,20.6,19.1,23.2,20.1,20.0,19.3,17.8,19.4,19.6,20.6,21.3,21.8,16.6,15.9,15.7,15.4,16.2,16.0,18.6,17.7,18.3,16.8,16.0,13.8,14.2,14.8,14.3,15.7,16.6,16.4,15.2,13.2,11.1,13.3,13.3,10.6,13.4,14.7,15.0,15.1,14.0,16.6,16.7,13.2,12.1,15.5,13.7,13.9,8.8,9.1,7.6,7.9,10.2,11.8,12.1,11.0,11.1,9.0,9.0,7.7,5.7,6.7,4.4,10.4,9.6,10.7,13.4,12.4,12.8,10.5,9.6,8.0,7.0,9.4,11.8,10.7,3.7,4.2,6.5,4.3,1.2,-0.3,-1.2,0.9,7.0,7.2,1.6,-0.3,4.0,9.5,9.8,8.2,6.7,6.7,7.7,7.3,4.9,4.9,4.9,5.3,6.6,5.2,9.0,10.0,6.9,7.1,8.8,9.4,8.5,7.9,8.8,9.3,8.0,1.1,-0.9,0.7,0.3,1.2,1.5,3.5,3.4,2.7,0.8,2.8],"rain":[4.2,0.0,1.9,0.0,1.4,28.3,18.6,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.6,0.0,0.0,0.0,0.0,0.0,0.7,0.3,17.0,13.4,0.0,0.5,13.4,9.4,2.2,0.0,0.0,0.0,0.8,1.8,2.9,1.5,0.0,0.0,0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4,15.1,7.6,0.0,22.9,1.8,0.7,0.0,0.0,0.0,0.0,0.0,0.1,0.1,0.0,0.3,0.0,0.0,7.8,6.1,1.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.8,2.4,0.0,0.0,1.3,0.0,6.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5,0.0,0.0,2.1,0.0,11.3,19.1,1.7,0.4,21.1,3.7,0.2,1.8,0.4,0.7,0.0,0.0,0.0,2.1,0.0,0.0,0.0,0.2,0.6,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4,0.5,9.8,3.6,12.7,0.6,10.3,0.0,1.2,1.8,0.0,5.6,0.2,1.8,4.2,5.6,20.6,1.5,0.0,0.5,7.4,0.1,0.0,0.0,0.0,4.8,0.0,2.5,0.7,0.1,0.0,0.0,6.3,12.3,0.2,1.9,1.0,2.2,5.0,0.0,0.0,2.4,3.7,14.8,0.5,8.7,0.8,16.2,0.5,0.0,0.0,0.0,0.0,5.9,1.4,2.4,5.5,0.0,0.0,0.0,0.0,0.5,1.2,2.9,0.0,0.0,0.1,0.0,0.5,8.8,0.9,0.0,0.1,17.8,1.4,13.2,2.9,0.1,2.8,2.3,3.9,0.4,0.9,1.1,0.0,3.6,0.1,0.0,0.0,0.0,0.0,2.4,1.3,0.3,0.0,0.0,0.0,0.0,6.4,0.9,8.9,0.1,0.5,6.6,0.3,8.8,8.1,5.4,0.6,0.0,0.9,1.9,0.3,22.1,9.5,7.9,24.6,10.5,5.6,2.0,0.9,2.2,16.1,4.9,0.1,0.0,0.0,0.0,0.0,0.0,0.1,1.0,0.1,5.2,0.1,1.6,43.2,6.9,0.4,6.5,0.0,0.0,0.0,0.0,0.0,0.2,0.1,0.0,0.0,0.0,0.0,0.0,3.5,26.6,12.1,0.8,23.1,2.4,4.5,0.5,0.5,2.0,0.4,0.3,22.4,2.4,6.8,3.5,3.6,4.4,0.0,0.4,0.0,0.0,4.0,17.1,0.6,0.0,0.0,0.0,0.0,0.1,0.1,0.0,0.0,1.5,11.4,0.0,0.0,0.0,15.2,5.3,3.0,18.0,7.1,22.3,4.0,8.4,1.5,2.8,0.9,9.4,0.4,8.2,0.7,0.0,3.5,2.1,1.0,9.4,7.6,5.6,18.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1],"wind":[20.1,16.4,34.7,14.3,13.1,34.2,34.5,13.8,15.2,17.6,19.8,13.3,33.8,25.2,17.5,14.3,29.7,21.9,23.1,10.0,9.7,13.6,20.7,41.4,45.2,29.0,20.0,22.7,14.1,8.8,8.1,8.0,12.1,16.3,31.9,33.4,11.4,12.5,17.6,14.2,13.9,12.9,11.3,17.4,8.1,22.4,10.7,8.5,8.1,15.3,26.9,27.4,25.2,23.9,34.3,22.6,19.4,13.2,10.5,14.9,25.8,26.5,39.9,36.8,33.5,22.2,7.5,12.4,18.8,16.5,16.5,14.7,10.8,19.1,22.7,15.2,15.3,15.6,10.3,14.7,16.4,20.0,22.8,20.6,15.2,25.5,31.9,21.9,24.3,14.2,10.7,14.0,19.5,17.6,19.9,13.2,16.3,18.0,18.1,25.0,15.5,16.5,22.2,25.7,20.7,15.4,10.3,12.0,21.8,20.3,13.9,9.8,10.3,16.8,15.1,15.2,26.1,27.7,18.9,18.4,25.8,24.0,24.6,29.1,23.8,24.5,13.6,16.5,13.6,13.5,16.7,16.5,21.5,26.0,23.4,24.7,25.3,21.7,21.2,19.0,24.7,24.9,25.1,32.4,19.8,32.8,37.5,19.7,22.8,22.3,15.8,23.3,27.4,31.2,26.1,28.3,17.8,20.0,17.3,16.1,19.3,16.1,11.0,13.6,12.6,14.2,17.6,26.8,18.5,18.4,17.6,17.0,24.0,22.6,15.5,15.3,29.3,23.4,30.0,26.9,19.0,22.3,14.2,20.7,24.7,22.7,23.0,17.4,15.4,16.2,11.3,13.9,21.6,15.8,8.5,10.1,16.3,12.9,14.2,12.4,12.5,19.4,18.4,19.1,16.8,18.3,19.3,13.4,15.0,18.1,14.5,11.9,8.3,13.5,9.2,37.8,44.8,22.9,27.4,27.4,30.0,17.7,29.2,14.3,16.9,10.5,23.1,17.5,13.2,20.4,21.9,16.1,18.5,20.1,18.0,19.8,12.2,12.4,12.4,11.0,19.5,8.7,13.0,23.3,10.5,30.3,32.0,11.0,10.2,10.6,11.4,12.5,22.2,23.9,24.0,22.7,16.9,21.7,13.1,17.5,32.2,31.6,29.3,22.0,16.6,12.0,8.7,12.4,6.9,8.8,12.5,14.9,12.0,13.0,22.6,33.2,46.2,18.2,15.2,23.9,14.2,27.8,27.2,21.4,17.2,6.5,9.0,8.6,14.9,17.4,11.0,13.0,14.9,17.8,19.8,21.5,23.7,21.0,12.7,13.2,8.8,14.7,21.1,12.0,28.6,16.7,21.0,31.5,27.6,19.1,11.1,5.3,7.6,7.5,18.3,36.2,25.4,13.5,20.0,15.0,19.8,8.8,13.2,17.3,12.5,26.2,28.9,12.7,11.7,20.9,32.9,38.9,33.9,21.3,29.7,33.3,20.5,12.4,12.6,15.5,14.8,25.0,11.6,31.0,26.2,8.4,21.0,31.5,35.0,30.2,21.1,34.9,36.3,24.8,10.6,12.4,13.2,9.0,7.3,9.9,17.5,19.7,19.7,20.7,19.4],"wdir":[8,297,327,259,26,67,150,308,357,7,349,9,220,242,183,201,216,194,221,59,25,3,14,186,219,207,105,147,23,145,351,351,7,172,197,227,287,21,84,9,11,18,25,35,318,16,334,335,340,190,170,171,171,189,175,195,201,202,221,214,243,225,223,215,214,190,98,186,21,42,36,19,266,229,358,254,241,209,226,88,99,69,187,214,202,208,205,210,90,318,180,181,165,24,16,237,24,186,16,218,244,229,181,211,104,90,235,315,25,31,59,30,12,142,2,195,205,226,275,289,187,259,293,16,254,354,340,182,182,187,181,193,324,17,11,15,39,30,281,25,29,18,356,190,143,210,194,203,220,221,206,186,217,186,200,204,227,210,189,261,210,303,54,187,190,173,258,222,284,294,211,259,155,216,288,280,182,256,222,261,229,184,190,298,219,202,205,86,357,185,189,34,36,47,11,32,19,41,201,222,3,86,66,40,314,180,159,145,309,344,193,328,168,192,127,176,220,247,216,214,214,252,223,230,188,164,243,314,333,182,24,337,358,348,336,314,342,180,122,92,101,76,155,151,193,168,187,164,250,178,105,75,100,140,183,165,131,140,209,244,219,222,216,241,304,334,288,189,87,80,94,114,114,153,190,157,138,106,272,204,241,231,250,245,337,122,296,329,360,10,218,150,103,103,160,96,77,122,17,1,360,55,354,38,127,216,181,209,203,188,148,66,331,49,165,195,328,326,252,264,344,38,14,4,250,221,194,63,25,154,196,213,220,112,193,177,166,102,96,86,85,84,31,209,232,118,204,214,210,198,212,188,198,238,12,23,29,343,291,357,314,285,318,312,181],"sun":[0.0,18424.58,17257.34,12480.45,0.0,0.0,0.0,15214.68,0.0,21757.35,22435.43,18834.76,2126.47,733.76,0.0,18240.95,16743.07,21315.83,22519.24,0.0,0.0,942.57,0.0,0.0,25200.0,18910.86,0.0,3711.84,0.0,2211.95,25200.0,25856.38,0.0,0.0,0.0,27931.87,29380.01,26484.96,0.0,28322.87,31130.17,31441.94,19531.8,19610.41,32312.56,32400.0,32400.0,32400.0,32400.0,32400.0,23861.04,3158.64,0.0,20055.62,0.0,8631.11,19497.81,11467.74,14704.48,25882.52,9308.85,32949.07,23315.21,24883.43,30835.46,25044.57,623.48,5931.32,0.0,0.0,0.0,36000.0,39600.0,39600.0,28790.35,39703.05,40063.03,40641.25,40029.68,41217.61,42405.44,42653.1,35157.01,33593.43,42973.52,33183.07,0.0,45420.38,15228.87,45738.87,46391.14,46531.94,46672.9,45004.08,46800.0,46800.0,46257.33,43200.0,46800.0,32778.52,42763.97,46906.62,31387.48,47370.63,45657.19,4986.59,17597.31,43001.58,0.0,2781.86,25200.0,0.0,47320.84,44959.65,53325.94,53521.18,46800.0,14868.75,43546.26,53338.39,50675.48,49541.14,53856.53,55319.71,47633.19,56243.05,56189.24,29757.59,40863.02,54331.31,46482.99,57600.0,52398.55,57723.94,58228.58,57605.1,55965.04,54353.4,59162.13,59115.38,19238.59,44892.6,27018.87,31866.23,0.0,60649.44,38192.63,61200.0,53121.49,50400.0,61367.4,33714.6,61055.81,54781.52,37560.03,53432.22,18539.66,53684.71,58440.64,58658.69,10995.22,62413.58,63063.02,63056.96,57300.15,18430.47,57600.0,42284.83,61200.0,63053.58,60640.9,63066.0,35718.26,39831.88,55840.36,52633.25,52582.2,54000.0,26868.81,62512.85,60520.28,51070.23,32445.55,43200.0,51175.23,22920.3,58090.04,8380.73,49027.01,54225.03,61200.0,61132.84,60501.03,43139.04,24901.2,54319.74,42194.55,61200.0,61200.0,61200.0,61043.2,54000.0,59229.79,59762.31,57337.58,54000.0,55676.09,33621.75,51137.1,25187.53,41689.23,48191.99,22269.02,430.09,51725.6,34061.63,33456.54,45888.14,32892.85,50170.91,48454.16,54156.96,36849.27,53491.29,52546.82,30342.15,48473.73,53767.41,53606.42,53443.64,53279.24,36000.0,47608.96,48598.86,41252.81,50652.43,50122.49,50068.48,874.67,26605.52,9024.81,37790.19,24375.28,10800.0,20816.74,39600.0,37147.32,634.83,31763.67,36586.74,46255.49,41489.32,45465.85,7768.63,29966.22,26661.42,2736.37,14400.0,32844.92,43200.0,31424.96,25118.2,3497.46,30847.45,38582.51,42576.14,42239.28,40504.38,41337.86,39486.04,39047.92,19123.53,34070.27,766.77,33824.43,36067.35,0.0,14293.98,33290.42,4142.74,36000.0,9166.02,10800.0,30873.48,24092.6,33231.21,36000.0,27009.31,35716.42,33999.88,35087.49,26630.05,14400.0,0.0,2939.09,21821.66,0.0,18858.23,8648.48,18154.95,23923.36,10084.97,0.0,9989.43,5125.45,7585.57,26661.79,16323.37,4329.52,8211.62,0.0,1372.42,0.0,0.0,1970.24,9049.31,0.0,26894.98,18388.67,23478.51,23031.82,23802.72,23041.78,22875.7,22062.08,2546.59,0.0,0.0,21600.0,0.0,0.0,21600.0,21715.82,0.0,14479.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,486.27,19552.92,0.0,1136.35,6358.06,10357.29,0.0,0.0,19830.45,0.0,10800.0,19135.36,19150.97,16110.04,0.0,13582.17,10967.07,18422.7,19172.67,4596.72,19152.16,19136.79,16576.9]};
@@ -183,7 +355,7 @@ function draw(){
   $('keys').innerHTML=KEYS[motif].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
   $('cap').textContent=label+(motif==='rose'?' · detail, January to June, one roll width':'');
   const body=`Hello,\n\nI would like to order ${motif==='vev'?'Rain Weave':'Wind Roses'} in ${$('way').value}.\nPlace and year: ${label}\nWall size (width x height):\n\nBest regards\n`;
-  $('mail').href='mailto:hei@almanakknordik.com?subject='+encodeURIComponent('Order: '+label)+'&body='+encodeURIComponent(body);
+  if($('mail')) $('mail').href='mailto:hei@almanakknordik.com?subject='+encodeURIComponent('Order: '+label)+'&body='+encodeURIComponent(body);
 }
 async function load(place, year){
   const st=$('st'); st.textContent='Fetching the weather …';
@@ -206,6 +378,19 @@ const ro=new ResizeObserver(()=>draw()); ro.observe(fig);
 fillWays(); draw();
 }
 
+
+{
+const CHECKOUT='https://bestill.almanakknordik.com/checkout';
+const $=id=>document.getElementById(id), now=new Date().getFullYear();
+const fillYears=()=>{const sun=$('o-product').value.startsWith('solensbuer'), cur=$('o-year').value;
+  const top=sun?now+2:now-1; $('o-year').innerHTML='';
+  for(let y=top;y>=1950;y--) $('o-year').insertAdjacentHTML('beforeend',`<option${String(y)===cur||(!cur&&y===(sun?now+1:now-1))?' selected':''}>${y}</option>`);};
+$('o-product').addEventListener('change',fillYears); fillYears();
+$('order').addEventListener('submit',async e=>{e.preventDefault(); const st=$('o-st'); st.textContent='Opening checkout …';
+  try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({product:$('o-product').value,place:$('o-place').value.trim()||'Larkollen',year:$('o-year').value})});
+    const j=await r.json(); if(j.url){location.href=j.url;} else st.textContent=j.error||'Something went wrong. Try again.';}
+  catch(_){st.textContent='Checkout is not open yet. Write to hei@almanakknordik.com.';}});
+}
 </script>
 </body>
 </html>
