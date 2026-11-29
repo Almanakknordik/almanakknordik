@@ -1,0 +1,23 @@
+name = "almanakk-ditt-aar"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Værdata leses fra Open-Meteos åpne datasett på AWS (CC BY 4.0). WASM-leseren trenger en Worker-variant:
+[alias]
+"@openmeteo/file-format-wasm" = "./src/om-wasm-worker.js"
+
+[[rules]]
+type = "Data"
+globs = ["**/*.ttf"]
+fallthrough = true
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "almanakk-trykkfiler"
+
+[vars]
+PUBLIC_BASE = "https://bestill.almanakknordik.com"
+# Gelato-produkter: hent riktig productUid for matt plakat 30x40 og 50x70 fra Gelato sitt produktkatalog-API
+GELATO_UID_30_40 = "FYLL_INN"
+GELATO_UID_50_70 = "FYLL_INN"
+# Hemmeligheter settes med: wrangler secret put STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET / GELATO_API_KEY

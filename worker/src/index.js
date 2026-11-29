@@ -1,0 +1,173 @@
+// Cloudflare Worker: «Ditt år» fra bestilling til trykk, uten manuelt arbeid.
+// POST /checkout        -> lager Stripe Checkout og returnerer betalingslenke
+// POST /stripe-webhook  -> etter betaling: tegn plakat, lagre i R2, send ordre til Gelato
+// GET  /files/<key>     -> serverer trykkfilen til Gelato
+import { initWasm, Resvg } from '@resvg/resvg-wasm';
+import wasm from '@resvg/resvg-wasm/index_bg.wasm';
+import jostL from '../fonts/Jost-Light.ttf';
+import jostR from '../fonts/Jost-Regular.ttf';
+import interR from '../fonts/Inter-Regular.ttf';
+import interM from '../fonts/Inter-Medium.ttf';
+import { regnOgSol, solensBuer } from './render.js';
+import { geocode, timeZoneAt, yearOfWeather, nightWeather, windHours } from './weather.js';
+import { withCredit } from './brand.js';
+import { vindblomst, hoursToH } from './vindblomst.js';
+import { natten } from './natten.js';
+import { dagen, ANLEDNINGER, FARGER } from './dagen.js';
+import { fullmaaner, SCHEMES } from './fullmaaner.js';
+
+const PRODUCTS = {               // pris i øre (NOK)
+  'regnogsol-30x40': { pattern:'regnogsol', size:'30x40', price:44900 },
+  'regnogsol-50x70': { pattern:'regnogsol', size:'50x70', price:64900 },
+  'solensbuer-30x40':{ pattern:'solensbuer', size:'30x40', price:44900 },
+  'solensbuer-50x70':{ pattern:'solensbuer', size:'50x70', price:64900 },
+  'natten-30x40':    { pattern:'natten', size:'30x40', price:44900 },
+  'natten-50x70':    { pattern:'natten', size:'50x70', price:64900 },
+  'dagen-30x40':     { pattern:'dagen', size:'30x40', price:44900 },   // «Dagen vi giftet oss» m.fl.
+  'dagen-50x70':     { pattern:'dagen', size:'50x70', price:64900 },
+  'fullmaaner-30x40':{ pattern:'fullmaaner', size:'30x40', price:44900 },  // almanakknordik.com/full-moons/
+  'fullmaaner-50x70':{ pattern:'fullmaaner', size:'50x70', price:64900 },
+  'vindblomst-30x40':{ pattern:'vindblomst', size:'30x40', price:44900 },  // almanakknordik.com/wind-flower/
+  'vindblomst-50x70':{ pattern:'vindblomst', size:'50x70', price:64900 },
+};
+let ready;
+const cors={'Access-Control-Allow-Origin':'https://almanakknordik.com','Access-Control-Allow-Headers':'content-type'};
+const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json',...cors}});
+
+export default {
+  async fetch(req, env, ctx){
+    const u=new URL(req.url);
+    if(req.method==='OPTIONS') return new Response(null,{headers:cors});
+    if(req.method==='POST'&&u.pathname==='/checkout') return checkout(req,env);
+    if(req.method==='POST'&&u.pathname==='/stripe-webhook') return webhook(req,env,ctx);
+    if(req.method==='GET'&&u.pathname.startsWith('/files/')){
+      const obj=await env.FILES.get(u.pathname.slice(7)); if(!obj) return new Response('Not found',{status:404});
+      return new Response(obj.body,{headers:{'content-type':'image/png'}});
+    }
+    return new Response('Almanakk Nordik',{status:404});
+  }
+};
+
+async function checkout(req, env){
+  const b=await req.json(); const prod=PRODUCTS[b.product];
+  const sprak=['en','no','sv','da'].includes(b.sprak)?b.sprak:'en';   // språk på personlige plakater
+  const year=parseInt(b.year,10);
+  const now=new Date().getUTCFullYear();
+  if(!prod) return json({error:'Ukjent produkt'},400);
+  let extra={}, title;
+  if(prod.pattern==='natten'){
+    const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=Date.UTC(1940,0,1)&&t<=Date.now()-7*864e5)) return json({error:'Velg en dato fra 1940 og til for en uke siden'},400);
+    const hour=b.hour===''||b.hour==null?'':parseInt(b.hour,10); if(hour!==''&&!(hour>=0&&hour<=23)) return json({error:'Ugyldig klokkeslett'},400);
+    const navn=String(b.navn||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,40);
+    extra={'metadata[date]':date,'metadata[hour]':String(hour),'metadata[navn]':navn,'metadata[sprak]':sprak};
+  } else if(prod.pattern==='dagen'){
+    const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z'), now2=new Date().getUTCFullYear();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=Date.UTC(1900,0,1)&&t<=Date.UTC(now2+3,11,31))) return json({error:'Velg en dato fra 1900 til tre år fram'},400);
+    const anl=ANLEDNINGER[b.anledning]?b.anledning:'bryllup';
+    const [hh,mm]=String(b.time||'').split(':'), hour=hh===''||hh==null?'':parseInt(hh,10), minute=parseInt(mm||'0',10)||0;
+    if(hour!==''&&!(hour>=0&&hour<=23&&minute>=0&&minute<=59)) return json({error:'Ugyldig klokkeslett'},400);
+    const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
+    const tittel=clean(b.tittel,32); if(anl==='egen'&&!tittel) return json({error:'Skriv en tittel'},400);
+    extra={'metadata[date]':date,'metadata[hour]':String(hour),'metadata[minute]':String(minute),'metadata[navn]':clean(b.navn,40),
+           'metadata[anledning]':anl,'metadata[sprak]':sprak,'metadata[tittel]':tittel,'metadata[farge]':FARGER[b.farge]?b.farge:'grafitt','metadata[coords]':b.coords===false?'0':''};
+  } else if(prod.pattern==='vindblomst'){
+    const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
+    const version=b.version==='day'?'day':'year', style=['1','2','5'].includes(String(b.style))?String(b.style):'1';
+    if(version==='year'&&!(year>=1950&&year<now)) return json({error:'Velg et år som er over'},400);
+    const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z');
+    if(version==='day'&&!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1950,0,1)&&t<=Date.now()-6*864e5)) return json({error:'Velg en dato fra 1950 og til for en uke siden'},400);
+    extra={'metadata[version]':version,'metadata[style]':style,'metadata[date]':version==='day'?date:'',
+           'metadata[tittel]':version==='day'?clean(b.title,28):'','metadata[storm]':b.storm?'1':'','metadata[coords]':b.coords===false?'0':''};
+  } else if(prod.pattern==='regnogsol'&&!(year>=1950&&year<now)) return json({error:'Velg et år som er over'},400);
+  else if(prod.pattern==='solensbuer'&&!(year>=1950&&year<=now+5)) return json({error:'Ugyldig år'},400);
+  else if(prod.pattern==='fullmaaner'){ if(!(year>=1900&&year<=now+10)) return json({error:'Ugyldig år'},400); extra={'metadata[farge]':SCHEMES[b.farge]?b.farge:'grafitt'}; }
+  if(['natten','solensbuer','fullmaaner'].includes(prod.pattern)) extra['metadata[coords]']=b.coords===false?'0':'';
+  const la=Number(b.lat), lo=Number(b.lon), nm=String(b.place||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,60);   // vindblomst: kundens eget navn på plakaten
+  const p=['vindblomst','dagen','natten','solensbuer','fullmaaner'].includes(prod.pattern)&&nm&&Number.isFinite(la)&&Number.isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180
+    ? {name:nm, lat:la, lon:lo} : await geocode(String(b.place||'').slice(0,80));
+  if(!p) return json({error:'Fant ikke stedet'},400);
+  const okTz=z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return true;}catch(_){return false;}};
+  // Tidssonen kom før fra Open-Meteo; nå fra geokoderen, nettleseren eller et oppslag på punktet.
+  if(['dagen','fullmaaner','natten','vindblomst'].includes(prod.pattern)) extra['metadata[tz]']=p.timezone||(typeof b.tz==='string'&&b.tz.length<60&&okTz(b.tz)?b.tz:await timeZoneAt(p.lat,p.lon));
+  if(p.source==='osm') extra['metadata[osm]']='1';
+  const wf=extra['metadata[version]']==='day' ? (extra['metadata[storm]']?`Storm ${extra['metadata[tittel]']}`:(extra['metadata[tittel]']||p.name))+` · ${p.name} ${extra['metadata[date]']}` : `${p.name} ${year}`;
+  title = prod.pattern==='vindblomst' ? `Wind Flower · ${wf}` : prod.pattern==='fullmaaner' ? `Full Moons · ${p.name} ${year}` : prod.pattern==='dagen' ? `${extra['metadata[tittel]']||ANLEDNINGER[extra['metadata[anledning]']].tittel} · ${p.name} ${extra['metadata[date]']}`
+        : prod.pattern==='natten' ? `Natten du ble født · ${p.name} ${extra['metadata[date]']}` : `${prod.pattern==='regnogsol'?'Regn og sol':'Solens buer'} · ${p.name} ${year}`;
+  const f=new URLSearchParams({
+    mode:'payment', success_url:'https://almanakknordik.com/?takk=1', cancel_url:prod.pattern==='vindblomst'?'https://almanakknordik.com/wind-flower/':prod.pattern==='dagen'?'https://almanakknordik.com/the-day/':prod.pattern==='natten'?'https://almanakknordik.com/the-night/':prod.pattern==='fullmaaner'?'https://almanakknordik.com/full-moons/':prod.pattern==='solensbuer'?'https://almanakknordik.com/solens-buer/#make':'https://almanakknordik.com/#yours',
+    'line_items[0][quantity]':'1',
+    'line_items[0][price_data][currency]':'nok',
+    'line_items[0][price_data][unit_amount]':String(prod.price),
+    'line_items[0][price_data][product_data][name]':`${title} · ${prod.size} cm`,
+    'shipping_address_collection[allowed_countries][0]':'NO','shipping_address_collection[allowed_countries][1]':'SE',
+    'shipping_address_collection[allowed_countries][2]':'DK','shipping_address_collection[allowed_countries][3]':'FI',
+    'shipping_address_collection[allowed_countries][4]':'DE','shipping_address_collection[allowed_countries][5]':'NL',
+    'phone_number_collection[enabled]':'true',
+    'metadata[product]':b.product,'metadata[year]':String(year),'metadata[name]':p.name,
+    'metadata[lat]':String(p.lat),'metadata[lon]':String(p.lon), ...extra,
+  });
+  const r=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
+  const s=await r.json(); if(!r.ok) return json({error:'Betaling kunne ikke startes'},502);
+  return json({url:s.url});
+}
+
+async function verifyStripe(body, header, secret){
+  const parts=Object.fromEntries(header.split(',').map(kv=>kv.split('=')));
+  if(!parts.t||!parts.v1||Math.abs(Date.now()/1000-Number(parts.t))>300) return false;
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(`${parts.t}.${body}`));
+  const hex=[...new Uint8Array(sig)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return hex===parts.v1;
+}
+
+async function webhook(req, env, ctx){
+  const body=await req.text();
+  if(!await verifyStripe(body, req.headers.get('stripe-signature')||'', env.STRIPE_WEBHOOK_SECRET)) return new Response('bad sig',{status:400});
+  const ev=JSON.parse(body); if(ev.type!=='checkout.session.completed') return new Response('ok');
+  ctx.waitUntil(fulfil(ev.data.object, env));
+  return new Response('ok');
+}
+
+async function fulfil(s, env){
+  const m=s.metadata, prod=PRODUCTS[m.product], lat=Number(m.lat), lon=Number(m.lon), year=Number(m.year);
+  const hour = m.hour===''||m.hour==null ? null : Number(m.hour);
+  const svg = prod.pattern==='vindblomst'
+    ? await vindblomstSvg(m, prod.size, lat, lon, year)
+    : prod.pattern==='dagen'
+    ? dagen({anledning:m.anledning, tittel:m.tittel||'', navn:m.navn||'', place:m.name, lat, lon, date:m.date, hour, minute:Number(m.minute)||0, tz:m.tz||'Europe/Oslo', farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
+    : prod.pattern==='natten'
+    ? natten({navn:m.navn||'', place:m.name, lat, lon, date:m.date, hour, weather:await nightWeather(lat,lon,m.date,hour??23,m.tz||await timeZoneAt(lat,lon)), sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
+    : prod.pattern==='regnogsol'
+    ? regnOgSol({name:m.name, year, lat, lon, ...(await yearOfWeather(lat,lon,year))})
+    : prod.pattern==='fullmaaner'
+    ? fullmaaner({name:m.name, year, lat, lon, tz:m.tz||'Europe/Oslo', farge:m.farge, coords:m.coords!=='0', size:prod.size})
+    : solensBuer({name:m.name, year, lat, lon, coords:m.coords!=='0', size:prod.size});
+  // Kreditering (CC BY 4.0 / ODbL) på plakater med værdata eller stedsoppslag
+  const svgOut = withCredit(svg, {weather:['vindblomst','natten','regnogsol'].includes(prod.pattern), place:m.osm==='1'});
+  ready ??= initWasm(wasm);  await ready;
+  const width = prod.size==='50x70' ? 5906 : 3543;  // 300 DPI (50 cm / 30 cm bredde)
+  const png = new Resvg(svgOut,{fitTo:{mode:'width',value:width},font:{fontBuffers:[jostL,jostR,interR,interM].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
+  const key=`${s.id}.png`; await env.FILES.put(key,png);
+  const a=s.shipping_details?.address||s.customer_details.address, name=s.shipping_details?.name||s.customer_details.name;
+  const [first,...rest]=String(name).split(' ');
+  const order={
+    orderType:'order', orderReferenceId:s.id, customerReferenceId:s.customer_details.email, currency:'NOK',
+    items:[{itemReferenceId:s.id, productUid:env[`GELATO_UID_${prod.size.replace('x','_')}`], quantity:1,
+            files:[{type:'default', url:`${env.PUBLIC_BASE}/files/${key}`}]}],
+    shippingAddress:{firstName:first,lastName:rest.join(' ')||first,addressLine1:a.line1,addressLine2:a.line2||'',city:a.city,postCode:a.postal_code,country:a.country,email:s.customer_details.email,phone:s.customer_details.phone||''},
+  };
+  const r=await fetch('https://order.gelatoapis.com/v4/orders',{method:'POST',headers:{'X-API-KEY':env.GELATO_API_KEY,'content-type':'application/json'},body:JSON.stringify(order)});
+  if(!r.ok) console.error('Gelato-feil', r.status, await r.text());
+}
+
+async function vindblomstSvg(m, size, lat, lon, year){
+  const tz=m.tz||await timeZoneAt(lat,lon);
+  if(m.version==='day'){
+    const w=await windHours(lat,lon,m.date,m.date,tz);
+    const hrs=w.speed.slice(0,24).map((sp,i)=>[w.dir[i]??0, sp??0, w.gust[i]??0]);
+    return vindblomst({version:'day', style:m.style, size, name:m.name, lat, lon, date:m.date, hrs, title:m.tittel||'', storm:m.storm==='1', coords:m.coords!=='0'});
+  }
+  const w=await windHours(lat,lon,`${year}-01-01`,`${year}-12-31`,tz);
+  return vindblomst({version:'year', style:m.style, size, name:m.name, lat, lon, year, H:hoursToH(w.speed,w.dir), coords:m.coords!=='0'});
+}

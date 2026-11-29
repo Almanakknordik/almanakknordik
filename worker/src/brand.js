@@ -1,0 +1,42 @@
+// Merkevareguiden (28.11.2026): Jost + Inter, én rust, forsiden bare sted, år og koordinater.
+export const PAPER='#ebe5d6', INK='#33332f', RUST='#a5532f', RUST_DARK='#c86a46', CYAN='#24426b';
+export const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export const coord=(lat,lon)=>`${Math.abs(lat).toFixed(2)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(2)}°${lon>=0?'E':'W'}`;
+export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+export const dateEN=(y,m,d)=>`${d} ${MONTHS[m-1]} ${y}`;
+// Jost-tekst (titler, stedsnavn) og Inter-etikett (versaler, sporing 0,3 em).
+export const J=(x,y,size,txt,fill=INK,weight=400)=>`<text x="${x}" y="${y}" font-family="Jost" font-weight="${weight}" font-size="${size}" text-anchor="middle" fill="${fill}">${esc(txt)}</text>`;
+export const I=(x,y,size,txt,fill=INK,ls=0.3)=>`<text x="${x+size*ls/2}" y="${y}" font-family="Inter" font-weight="500" font-size="${size}" letter-spacing="${(size*ls).toFixed(2)}" text-anchor="middle" fill="${fill}">${esc(String(txt).toUpperCase())}</text>`;
+// Tekstblokk nederst: linje 1 Jost 400/30, linje 2 (og 3) Inter 13. Siste grunnlinje y=987 (6 % over nedre kant).
+export function footer(line1,line2,line3=null,fill=INK){
+  const ys=line3?[931,962,987]:[950,987];
+  return J(375,ys[0],30,line1,fill)+I(375,ys[1],13,line2,fill)+(line3?I(375,ys[2],13,line3,fill):'');
+}
+
+// Språk for personlige plakater i egen nettbutikk (Etsy-plakatene er alltid engelske).
+export const LANGS={
+  en:{months:MONTHS, date:(y,m,d,M)=>`${d} ${M[m-1]} ${y}`,
+      sky:['clear sky','few clouds','partly cloudy','overcast','drizzle','rain','snow'], wind:['calm','light breeze','fresh breeze','gale','storm'],
+      occ:{bryllup:'Our wedding day', mottes:'The day we met', hjem:'Our first home'}},
+  no:{months:['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'], date:(y,m,d,M)=>`${d}. ${M[m-1]} ${y}`,
+      sky:['klar himmel','lettskyet','delvis skyet','overskyet','yr','regn','snø'], wind:['vindstille','svak vind','frisk bris','kuling','storm'],
+      occ:{bryllup:'Dagen vi giftet oss', mottes:'Dagen vi møttes', hjem:'Vårt første hjem'}},
+  sv:{months:['januari','februari','mars','april','maj','juni','juli','augusti','september','oktober','november','december'], date:(y,m,d,M)=>`${d} ${M[m-1]} ${y}`,
+      sky:['klar himmel','lätt molnighet','halvklart','mulet','duggregn','regn','snö'], wind:['vindstilla','svag vind','frisk vind','hård vind','storm'],
+      occ:{bryllup:'Dagen vi gifte oss', mottes:'Dagen vi möttes', hjem:'Vårt första hem'}},
+  da:{months:['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'], date:(y,m,d,M)=>`${d}. ${M[m-1]} ${y}`,
+      sky:['klar himmel','let skyet','delvis skyet','overskyet','støvregn','regn','sne'], wind:['vindstille','svag vind','frisk vind','kuling','storm'],
+      occ:{bryllup:'Dagen vi blev gift', mottes:'Dagen vi mødtes', hjem:'Vores første hjem'}},
+};
+export const lang=l=>LANGS[l]||LANGS.en;
+export const dateIn=(l,y,m,d)=>{const L=lang(l);return L.date(y,m,d,L.months);};
+
+// Kreditering som lisensene krever, i liten skrift nederst på plakaten (under bunnteksten, y ≤ 987).
+// Værdata: CC BY 4.0. Stedsoppslag via OpenStreetMap: ODbL.
+export const CREDIT_WEATHER = 'Weather data: ECMWF IFS and Copernicus ERA5 via Open-Meteo (CC BY 4.0)';
+export const CREDIT_PLACE = 'Place © OpenStreetMap contributors';
+export function withCredit(svg, {weather=false, place=false}={}){
+  const t=[weather&&CREDIT_WEATHER, place&&CREDIT_PLACE].filter(Boolean).join(' · ');
+  if(!t) return svg;
+  return svg.replace(/<\/svg>\s*$/, `<text x="375" y="1034" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#8b8f86" fill-opacity="0.75">${esc(t)}</text></svg>`);
+}
