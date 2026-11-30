@@ -15,6 +15,8 @@ import { vindblomst, hoursToH } from './vindblomst.js';
 import { natten } from './natten.js';
 import { dagen, ANLEDNINGER, FARGER } from './dagen.js';
 import { fullmaaner, SCHEMES } from './fullmaaner.js';
+import { caption } from './captions.js';
+import { ADDONS, addonPrice, gelatoAddonEnv } from './tilkjop.js';
 import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } from './naturmatte.js';
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
 const NM_SLUG={solspiral:'sun-spiral',lyskart:'light-map',tidevann:'tide-ring',snokrystall:'snow-crystal'};
@@ -127,6 +129,9 @@ async function checkout(req, env){
   // Tidssonen kom før fra Open-Meteo; nå fra geokoderen, nettleseren eller et oppslag på punktet.
   if(['dagen','fullmaaner','natten','vindblomst',...NM].includes(prod.pattern)) extra['metadata[tz]']=p.timezone||(typeof b.tz==='string'&&b.tz.length<60&&okTz(b.tz)?b.tz:await timeZoneAt(p.lat,p.lon));
   if(p.source==='osm') extra['metadata[osm]']='1';
+  if(b.forklaring===false) extra['metadata[forklaring]']='0';   // forklaringslinjen er på som standard
+  const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
+  if(addon){ if(addonPrice(cur,addon,prod.size)==null||!env[gelatoAddonEnv(addon,prod.size)]) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
   const wf=extra['metadata[version]']==='day' ? (extra['metadata[storm]']?`Storm ${extra['metadata[tittel]']}`:(extra['metadata[tittel]']||p.name))+` · ${p.name} ${extra['metadata[date]']}` : `${p.name} ${year}`;
   title = NM.includes(prod.pattern) ? `${NM_NAME[prod.pattern]} · ${extra['metadata[navn]']||p.name} ${extra['metadata[date]']}` : prod.pattern==='vindblomst' ? `Wind Flower · ${wf}` : prod.pattern==='fullmaaner' ? `Full Moons · ${p.name} ${year}` : prod.pattern==='dagen' ? `${extra['metadata[tittel]']||ANLEDNINGER[extra['metadata[anledning]']].tittel} · ${p.name} ${extra['metadata[date]']}`
         : prod.pattern==='natten' ? `Natten du ble født · ${p.name} ${extra['metadata[date]']}` : `${prod.pattern==='regnogsol'?'Regn og sol':'Solens buer'} · ${p.name} ${year}`;
@@ -136,6 +141,8 @@ async function checkout(req, env){
     'line_items[0][price_data][currency]':cur,
     'line_items[0][price_data][unit_amount]':String(PRICES[cur][prod.tier]),
     'line_items[0][price_data][product_data][name]':`${title} · ${prod.size} cm`,
+    ...(addon?{'line_items[1][quantity]':'1','line_items[1][price_data][currency]':cur,'line_items[1][price_data][unit_amount]':String(addonPrice(cur,addon,prod.size)*100),
+      'line_items[1][price_data][product_data][name]':`${ADDONS[addon].name} · ${prod.size} cm`}:{}),
     'shipping_address_collection[allowed_countries][0]':'NO','shipping_address_collection[allowed_countries][1]':'SE',
     'shipping_address_collection[allowed_countries][2]':'DK','shipping_address_collection[allowed_countries][3]':'FI',
     'shipping_address_collection[allowed_countries][4]':'DE','shipping_address_collection[allowed_countries][5]':'NL',
@@ -168,11 +175,12 @@ async function webhook(req, env, ctx){
 async function fulfil(s, env){
   const m=s.metadata, prod=PRODUCTS[m.product], lat=Number(m.lat), lon=Number(m.lon), year=Number(m.year);
   const hour = m.hour===''||m.hour==null ? null : Number(m.hour);
+  const nmTemp = prod.pattern==='snokrystall' ? await dayMeanTemp(lat,lon,m.date,m.tz||'Europe/Oslo') : null;
   const nmArgs={navn:m.navn||'', place:m.name, lat, lon, date:m.date, tz:m.tz||'Europe/Oslo', farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size};
   const svg = prod.pattern==='solspiral' ? solspiral(nmArgs)
     : prod.pattern==='lyskart' ? lyskart({...nmArgs, hour, minute:Number(m.minute)||0})
     : prod.pattern==='tidevann' ? tidevann(nmArgs)
-    : prod.pattern==='snokrystall' ? snokrystall({...nmArgs, temp:await dayMeanTemp(lat,lon,m.date,m.tz||'Europe/Oslo')})
+    : prod.pattern==='snokrystall' ? snokrystall({...nmArgs, temp:nmTemp})
     : prod.pattern==='vindblomst'
     ? await vindblomstSvg(m, prod.size, lat, lon, year)
     : prod.pattern==='dagen'
@@ -185,7 +193,9 @@ async function fulfil(s, env){
     ? fullmaaner({name:m.name, year, lat, lon, tz:m.tz||'Europe/Oslo', farge:m.farge, coords:m.coords!=='0', size:prod.size})
     : solensBuer({name:m.name, year, lat, lon, coords:m.coords!=='0', size:prod.size});
   // Kreditering (CC BY 4.0 / ODbL) på plakater med værdata eller stedsoppslag
-  const svgOut = withCredit(svg, {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1'});
+  const cap = m.forklaring==='0' ? '' : caption(prod.pattern, {place:m.name, year, date:m.date, version:m.version, temp:nmTemp});
+  const svgOut = withCredit(svg, {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1',
+                                  caption:cap, align:prod.pattern==='vindblomst'&&m.style==='5'?'end':'middle', size:prod.size});
   ready ??= initWasm(wasm);  await ready;
   const width = prod.size==='30x40' ? 3543 : 5906;  // 30×40 og 50×70: 300 DPI. 70×100: 5906 px ≈ 214 DPI, så minnebruken ikke blir større enn for 50×70
   const png = new Resvg(svgOut,{fitTo:{mode:'width',value:width},font:{fontBuffers:[jostL,jostR,interR,interM].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
@@ -194,7 +204,7 @@ async function fulfil(s, env){
   const [first,...rest]=String(name).split(' ');
   const order={
     orderType:'order', orderReferenceId:s.id, customerReferenceId:s.customer_details.email, currency:'NOK',
-    items:[{itemReferenceId:s.id, productUid:env[`GELATO_UID_${prod.size.replace('x','_')}`], quantity:1,
+    items:[{itemReferenceId:s.id, productUid:env[m.tilkjop?gelatoAddonEnv(m.tilkjop,prod.size):`GELATO_UID_${prod.size.replace('x','_')}`], quantity:1,
             files:[{type:'default', url:`${env.PUBLIC_BASE}/files/${key}`}]}],
     shippingAddress:{firstName:first,lastName:rest.join(' ')||first,addressLine1:a.line1,addressLine2:a.line2||'',city:a.city,postCode:a.postal_code,country:a.country,email:s.customer_details.email,phone:s.customer_details.phone||''},
   };

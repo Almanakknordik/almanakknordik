@@ -39,8 +39,12 @@ export const dateIn=(l,y,m,d)=>{const L=lang(l);return L.date(y,m,d,L.months);};
 export const CREDIT_WEATHER = 'Weather data: ECMWF IFS and Copernicus ERA5 via Open-Meteo (CC BY 4.0)';
 export const CREDIT_PLACE = 'Place © OpenStreetMap contributors';
 export const CREDIT_TIDE = 'Tide data: Kartverket (CC BY 4.0)';
-export function withCredit(svg, {weather=false, tide=false, place=false}={}){
-  const t=[weather&&CREDIT_WEATHER, tide&&CREDIT_TIDE, place&&CREDIT_PLACE].filter(Boolean).join(' · ');
-  if(!t) return svg;
-  return svg.replace(/<\/svg>\s*$/, `<text x="375" y="1034" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#8b8f86" fill-opacity="0.75">${esc(t)}</text></svg>`);
+// caption: forklaringslinjen (se captions.js). align 'end' legger linjen nede til høyre (Vindblomst med loddrett tekst).
+export function withCredit(svg, {weather=false, tide=false, place=false, caption='', align='middle', size='50x70'}={}){
+  const credit=[weather&&CREDIT_WEATHER, tide&&CREDIT_TIDE, place&&CREDIT_PLACE].filter(Boolean).join(' · ');
+  const parts=[caption, credit].filter(Boolean); if(!parts.length) return svg;
+  const [vx,vw]=paperBox(size), x=align==='end'?vx+vw-40:375, a=align==='end'?'end':'middle';
+  const lines=parts.join(' · ').length>130||align==='end'&&parts.length>1?parts:[parts.join(' · ')];
+  const t=lines.map((l,i)=>`<text x="${x}" y="${1034-(lines.length-1-i)*10}" text-anchor="${a}" font-family="Inter" font-size="6.5" fill="#8b8f86" fill-opacity="0.75">${esc(l)}</text>`).join('');
+  return svg.replace(/<\/svg>\s*$/, t+'</svg>');
 }
