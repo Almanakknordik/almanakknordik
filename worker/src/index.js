@@ -16,7 +16,7 @@ import { natten } from './natten.js';
 import { dagen, ANLEDNINGER, FARGER } from './dagen.js';
 import { fullmaaner, SCHEMES } from './fullmaaner.js';
 import { caption } from './captions.js';
-import { ADDONS, addonPrice, gelatoAddonEnv } from './tilkjop.js';
+import { ADDONS, addonPrice, gelatoAddonEnv, addonUid } from './tilkjop.js';
 import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } from './naturmatte.js';
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
 const NM_SLUG={solspiral:'sun-spiral',lyskart:'light-map',tidevann:'tide-ring',snokrystall:'snow-crystal'};
@@ -131,7 +131,7 @@ async function checkout(req, env){
   if(p.source==='osm') extra['metadata[osm]']='1';
   if(b.forklaring===false) extra['metadata[forklaring]']='0';   // forklaringslinjen er på som standard
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
-  if(addon){ if(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)==null||!env[gelatoAddonEnv(addon,prod.size)]) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
+  if(addon){ if(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)==null||!(env[gelatoAddonEnv(addon,prod.size)]||addonUid(addon,prod.size))) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
   const wf=extra['metadata[version]']==='day' ? (extra['metadata[storm]']?`Storm ${extra['metadata[tittel]']}`:(extra['metadata[tittel]']||p.name))+` · ${p.name} ${extra['metadata[date]']}` : `${p.name} ${year}`;
   title = NM.includes(prod.pattern) ? `${NM_NAME[prod.pattern]} · ${extra['metadata[navn]']||p.name} ${extra['metadata[date]']}` : prod.pattern==='vindblomst' ? `Wind Flower · ${wf}` : prod.pattern==='fullmaaner' ? `Full Moons · ${p.name} ${year}` : prod.pattern==='dagen' ? `${extra['metadata[tittel]']||ANLEDNINGER[extra['metadata[anledning]']].tittel} · ${p.name} ${extra['metadata[date]']}`
         : prod.pattern==='natten' ? `Natten du ble født · ${p.name} ${extra['metadata[date]']}` : `${prod.pattern==='regnogsol'?'Regn og sol':'Solens buer'} · ${p.name} ${year}`;
@@ -204,7 +204,7 @@ async function fulfil(s, env){
   const [first,...rest]=String(name).split(' ');
   const order={
     orderType:'order', orderReferenceId:s.id, customerReferenceId:s.customer_details.email, currency:'NOK',
-    items:[{itemReferenceId:s.id, productUid:env[m.tilkjop?gelatoAddonEnv(m.tilkjop,prod.size):`GELATO_UID_${prod.size.replace('x','_')}`], quantity:1,
+    items:[{itemReferenceId:s.id, productUid:m.tilkjop?(env[gelatoAddonEnv(m.tilkjop,prod.size)]||addonUid(m.tilkjop,prod.size)):env[`GELATO_UID_${prod.size.replace('x','_')}`], quantity:1,
             files:[{type:'default', url:`${env.PUBLIC_BASE}/files/${key}`}]}],
     shippingAddress:{firstName:first,lastName:rest.join(' ')||first,addressLine1:a.line1,addressLine2:a.line2||'',city:a.city,postCode:a.postal_code,country:a.country,email:s.customer_details.email,phone:s.customer_details.phone||''},
   };
