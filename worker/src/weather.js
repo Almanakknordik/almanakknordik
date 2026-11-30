@@ -140,3 +140,11 @@ export async function windHours(lat, lon, start, end, timeZone = 'Europe/Oslo') 
     gust,
   };
 }
+
+// Snøkrystall: døgnets middeltemperatur (°C) på stedet, lokal dato.
+export async function dayMeanTemp(lat, lon, date, timeZone = 'Europe/Oslo') {
+  const off = tzOffset(timeZone, date, 12), t0 = Date.parse(date + 'T00:00:00Z') - off * 1e3;
+  const t = (await series('temperature_2m', lat, lon, t0, t0 + 24 * H)).filter(v => v != null);
+  if (!t.length) throw new Error('Ingen temperatur');
+  return t.reduce((a, b) => a + b, 0) / t.length;
+}

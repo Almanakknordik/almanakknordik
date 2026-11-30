@@ -38,8 +38,9 @@ export const dateIn=(l,y,m,d)=>{const L=lang(l);return L.date(y,m,d,L.months);};
 // Værdata: CC BY 4.0. Stedsoppslag via OpenStreetMap: ODbL.
 export const CREDIT_WEATHER = 'Weather data: ECMWF IFS and Copernicus ERA5 via Open-Meteo (CC BY 4.0)';
 export const CREDIT_PLACE = 'Place © OpenStreetMap contributors';
-export function withCredit(svg, {weather=false, place=false}={}){
-  const t=[weather&&CREDIT_WEATHER, place&&CREDIT_PLACE].filter(Boolean).join(' · ');
+export const CREDIT_TIDE = 'Tide data: Kartverket (CC BY 4.0)';
+export function withCredit(svg, {weather=false, tide=false, place=false}={}){
+  const t=[weather&&CREDIT_WEATHER, tide&&CREDIT_TIDE, place&&CREDIT_PLACE].filter(Boolean).join(' · ');
   if(!t) return svg;
   return svg.replace(/<\/svg>\s*$/, `<text x="375" y="1034" text-anchor="middle" font-family="Inter" font-size="6.5" fill="#8b8f86" fill-opacity="0.75">${esc(t)}</text></svg>`);
 }
