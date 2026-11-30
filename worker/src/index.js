@@ -41,7 +41,7 @@ const PRODUCTS = {               // tier: s = 30×40, m = 50×70 Regn og sol / S
   'dagen-70x100':     { pattern:'dagen', size:'70x100', tier:'xl' },
   'fullmaaner-70x100':{ pattern:'fullmaaner', size:'70x100', tier:'xl' },
   'vindblomst-70x100':{ pattern:'vindblomst', size:'70x100', tier:'xl' },
-  ...Object.fromEntries(['solspiral','lyskart','tidevann','snokrystall'].flatMap(p=>[['30x40','s'],['50x70','l'],['70x100','xl']].map(([size,tier])=>[`${p}-${size}`,{pattern:p,size,tier}]))),
+  ...Object.fromEntries(['solspiral','lyskart','tidevann','snokrystall'].flatMap(p=>[['30x40','s'],['50x70',p==='tidevann'?'m':'l'],['70x100','xl']].map(([size,tier])=>[`${p}-${size}`,{pattern:p,size,tier}]))),
 };
 // Priser i minste enhet (øre/cent), med mva. Godkjent 29.11.2026. Gelato faktureres i NOK uansett.
 export const PRICES = {
@@ -131,7 +131,7 @@ async function checkout(req, env){
   if(p.source==='osm') extra['metadata[osm]']='1';
   if(b.forklaring===false) extra['metadata[forklaring]']='0';   // forklaringslinjen er på som standard
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
-  if(addon){ if(addonPrice(cur,addon,prod.size)==null||!env[gelatoAddonEnv(addon,prod.size)]) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
+  if(addon){ if(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)==null||!env[gelatoAddonEnv(addon,prod.size)]) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
   const wf=extra['metadata[version]']==='day' ? (extra['metadata[storm]']?`Storm ${extra['metadata[tittel]']}`:(extra['metadata[tittel]']||p.name))+` · ${p.name} ${extra['metadata[date]']}` : `${p.name} ${year}`;
   title = NM.includes(prod.pattern) ? `${NM_NAME[prod.pattern]} · ${extra['metadata[navn]']||p.name} ${extra['metadata[date]']}` : prod.pattern==='vindblomst' ? `Wind Flower · ${wf}` : prod.pattern==='fullmaaner' ? `Full Moons · ${p.name} ${year}` : prod.pattern==='dagen' ? `${extra['metadata[tittel]']||ANLEDNINGER[extra['metadata[anledning]']].tittel} · ${p.name} ${extra['metadata[date]']}`
         : prod.pattern==='natten' ? `Natten du ble født · ${p.name} ${extra['metadata[date]']}` : `${prod.pattern==='regnogsol'?'Regn og sol':'Solens buer'} · ${p.name} ${year}`;
@@ -141,7 +141,7 @@ async function checkout(req, env){
     'line_items[0][price_data][currency]':cur,
     'line_items[0][price_data][unit_amount]':String(PRICES[cur][prod.tier]),
     'line_items[0][price_data][product_data][name]':`${title} · ${prod.size} cm`,
-    ...(addon?{'line_items[1][quantity]':'1','line_items[1][price_data][currency]':cur,'line_items[1][price_data][unit_amount]':String(addonPrice(cur,addon,prod.size)*100),
+    ...(addon?{'line_items[1][quantity]':'1','line_items[1][price_data][currency]':cur,'line_items[1][price_data][unit_amount]':String(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)*100),
       'line_items[1][price_data][product_data][name]':`${ADDONS[addon].name} · ${prod.size} cm`}:{}),
     'shipping_address_collection[allowed_countries][0]':'NO','shipping_address_collection[allowed_countries][1]':'SE',
     'shipping_address_collection[allowed_countries][2]':'DK','shipping_address_collection[allowed_countries][3]':'FI',
