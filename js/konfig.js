@@ -12,20 +12,12 @@ const curFromLang=()=>{const l=(navigator.languages||[navigator.language||'']).j
   return /\bsv\b|-SE\b/.test(l)?'sek':/\bda\b|-DK\b/.test(l)?'dkk':/\b(nb|nn|no)\b|-NO\b/.test(l)?'nok':new RegExp(`-(${EURO.join('|')})\\b`).test(l)?'eur':'nok';};
 const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRIS='https://bestill.almanakknordik.com/pris';
 const $=id=>document.getElementById(id);
-import { tilvalg } from './tilvalg.js';   // forklaringslinje og ramme/oppheng (30.11.2026)
+import { tilvalg } from './tilvalg.js';
+import { search } from './vaer.js';   // place search via OpenStreetMap, no Open-Meteo   // forklaringslinje og ramme/oppheng (30.11.2026)
 
 const geoCache={};
-export async function geocode(q){if(geoCache[q]) return geoCache[q]; let p=null;
-  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=en&q='+encodeURIComponent(q))).json();
-    if(r&&r.length){const a=r[0].address||{}, town=a.city||a.town||a.village||a.hamlet||a.municipality||'';
-      const street=a.road?(a.road+(a.house_number?' '+a.house_number:'')):'';
-      p={name:street||r[0].name||town||q.split(',')[0].trim(),lat:+(+r[0].lat).toFixed(4),lon:+(+r[0].lon).toFixed(4),found:r[0].display_name};}}catch(_){}
-  if(!p){const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q))).json();
-    if(!g.results||!g.results.length) throw new Error('nf'); const r=g.results[0];
-    p={name:r.name,lat:+r.latitude.toFixed(4),lon:+r.longitude.toFixed(4),found:[r.name,r.admin1,r.country].filter(Boolean).join(', '),tz:r.timezone};}
-  if(!p.tz){try{p.tz=(await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=auto&forecast_days=1&daily=sunrise`)).json()).timezone;}catch(_){}}
-  if(!p.tz) p.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Oslo';
-  return geoCache[q]={...p,query:q};}
+export async function geocode(q){if(geoCache[q]) return geoCache[q];
+  return geoCache[q]={...await search(q),query:q};}
 
 // cfg: {product, name (product name for the summary), fields:[input ids], segs:{key:{id, def}}, draw:async ctx=>svg,
 //       title:ctx=>string, detail:ctx=>string, payload:ctx=>object, check:ctx=>error string or ''}
@@ -47,7 +39,7 @@ export function konfig(cfg){
   let seq=0;
   async function draw(){const c=ctx(); if(!c) return; const my=++seq; $('pname').placeholder=c._name;
     const err=cfg.check?cfg.check(c):''; if(err){$('st').textContent=err; return;}
-    let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='data'?'Could not fetch the weather for that night. Try again in a moment.':'Could not draw that. Try another choice.';return;}
+    let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='nodata'?(cfg.noData||'There is no preview for that yet. Try a place from the list.'):e.message==='data'?'Could not fetch the weather just now. Try again in a moment.':'Could not draw that. Try another choice.';return;}
     if(my!==seq) return;
     svg=tv.decorate(svg,{place:c.name,year:+c.year||null,date:c.date,version:c.version,style:c.style,...(cfg.capArgs?cfg.capArgs(c):{})},S.z);
     $('poster').innerHTML=svg; $('frame').classList.toggle('small',S.z==='30x40');

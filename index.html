@@ -187,11 +187,11 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
 <section class="band line" id="yours">
   <p class="log">Try it</p>
   <h2>Your place. Your year.</h2>
-  <p class="lead">Type a place and a year. The pattern is drawn from that year's real weather, right here in your browser.</p>
+  <p class="lead">Choose a place and a year. The pattern is drawn from that year's measured weather.</p>
   <div class="stage">
     <div><div class="fig" id="fig"><canvas id="cv"></canvas></div><div class="cap" id="cap">Example: Oslo, Norway, 2025</div></div>
     <form id="f">
-      <div><label for="place">Place</label><input id="place" value="Oslo" autocomplete="off"></div>
+      <div><label for="place">Place</label><input id="place" value="Oslo" autocomplete="off" list="place-list"><datalist id="place-list"></datalist></div>
       <div class="row"><div><label for="year">Year</label><select id="year"></select></div><div><label for="way">Colour</label><select id="way"></select></div></div>
       <div><label>Pattern</label><div class="seg" id="motif"><button type="button" data-m="vev" aria-pressed="true">Rain Weave</button><button type="button" data-m="rose" aria-pressed="false">Wind Roses</button></div></div>
       <button class="go" type="submit">Weave my year</button>
@@ -231,7 +231,7 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
 
 <section class="band line faq" id="faq">
   <h2>Questions</h2>
-  <details><summary>Is the weather really from that place and year?</summary><p>Yes. Rain, sunshine, wind and temperature come from the Open-Meteo historical archive for the coordinates of the place. The sun and moon are calculated with astronomical formulas. Nothing is smoothed or made up.</p></details>
+  <details><summary>Is the weather really from that place and year?</summary><p>Yes. Rain, sunshine, wind and temperature come from Open-Meteo's open historical weather data (CC BY 4.0) for the coordinates of the place. The sun and moon are calculated with astronomical formulas. Nothing is smoothed or made up.</p></details>
   <details><summary>Can I get a place that is not on the list?</summary><p>Yes. Use “Your place and year” above. Any town, island or cabin with a name works, for any year from 1950.</p></details>
   <details><summary>Where are the posters printed?</summary><p>They are printed to order in Europe on heavy matte paper and shipped directly to you.</p></details>
   <details><summary>Does it come with a frame?</summary><p>The posters come unframed in standard 30×40 and 50×70 cm sizes, so they fit ready-made frames.</p></details>
@@ -366,14 +366,15 @@ function draw(){
 async function load(place, year){
   const st=$('st'); st.textContent='Fetching the weather …';
   try{
-    const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(place))).json();
-    if(!g.results||!g.results.length){ st.textContent='Place not found. Try another name.'; return; }
-    const p=g.results[0];
-    const q=`https://archive-api.open-meteo.com/v1/archive?latitude=${p.latitude}&longitude=${p.longitude}&start_date=${year}-01-01&end_date=${year}-12-31&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,sunshine_duration&timezone=GMT`;
-    const a=(await (await fetch(q)).json()).daily;
-    const n=v=>v.map(x=>x==null?0:x);
-    data={tmax:n(a.temperature_2m_max),rain:n(a.precipitation_sum),wind:n(a.wind_speed_10m_max),wdir:n(a.wind_direction_10m_dominant),sun:n(a.sunshine_duration)};
-    label=`${p.name}, ${year}`; st.textContent=''; draw();
+    // Weather worked out in advance from Open-Meteo's open dataset (CC BY 4.0) for the places in the list; no API calls.
+    const V=await import('./js/vaer.js');
+    let p=await V.placeNamed(place);
+    if(!p){ let f; try{ f=await V.search(place); }catch(_){ st.textContent='Place not found. Try another name.'; return; }
+      p=await V.placeAt(f.lat,f.lon);
+      if(!p){ st.textContent=`The preview is ready for the ${(await V.places()).length} places in the list, such as Oslo, Stockholm, Copenhagen and Berlin. For ${f.name}, the pattern is drawn from its own weather when you order.`; return; } }
+    const d=await V.yearDaily(p[2],p[3],+year);
+    data={tmax:d.tmax,rain:d.rain,wind:d.wind,wdir:d.wdir,sun:d.sun};
+    label=`${p[0]}, ${year}`; st.textContent=''; draw();
   }catch(e){ st.textContent='Could not fetch the weather. Showing the Oslo 2025 example.'; data=DEMO; label='Example: Oslo, Norway, 2025'; draw(); }
 }
 $('motif').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; motif=b.dataset.m;
@@ -382,6 +383,7 @@ $('way').addEventListener('change',draw);
 $('f').addEventListener('submit',e=>{e.preventDefault(); load($('place').value.trim()||'Oslo', $('year').value);});
 const ro=new ResizeObserver(()=>draw()); ro.observe(fig);
 fillWays(); draw();
+import('./js/vaer.js').then(V=>V.places()).then(L=>{$('place-list').innerHTML=L.map(p=>`<option value="${p[0]}">`).join('');}).catch(()=>{});
 }
 
 

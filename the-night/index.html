@@ -162,7 +162,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 
 <section class="band line">
   <p class="log">How to read it</p>
-  <div class="how"><div><b>The big moon</b><span>The moon exactly as it looked that night: the lit part is the phase.</span></div><div><b>The row</b><span>The fourteen nights before and after, so you see where in the cycle it was. Your night has a rust ring.</span></div><div><b>The weather</b><span>Temperature, sky and wind that hour, from the Open-Meteo historical archive.</span></div></div>
+  <div class="how"><div><b>The big moon</b><span>The moon exactly as it looked that night: the lit part is the phase.</span></div><div><b>The row</b><span>The fourteen nights before and after, so you see where in the cycle it was. Your night has a rust ring.</span></div><div><b>The weather</b><span>Temperature, sky and wind that hour, from Open-Meteo’s open historical weather data.</span></div></div>
   <p class="micro" style="margin-top:22px">Moon phase computed from astronomical formulas; weather from Open-Meteo.com (CC BY 4.0). Places found with OpenStreetMap; nothing you type is stored.</p>
 </section>
 
@@ -180,6 +180,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 import { konfig } from '../js/konfig.js';
 import { natten } from '../js/natten.js';
 import { nightWeather } from '../js/weather.js';
+import { tzOffset } from '../js/vaer.js';
 import { lang } from '../js/brand.js';
 const $=id=>document.getElementById(id), max=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
 $('date').max=max; if(!$('date').value) $('date').value='2020-06-20';
@@ -190,7 +191,8 @@ if(!$('date').value){$('date').value='2019-05-14';}
 konfig({product:'natten', name:'The Night', fields:['navn','date','hour','sprak'],
   check:c=>!/^\d{4}-\d{2}-\d{2}$/.test(c.date)||c.date<'1940-01-01'||c.date>max?'Choose a date from 1940 until a week ago.':'',
   draw:async c=>{const h=c.hour===''?null:+c.hour, k=`${c.lat},${c.lon},${c.date},${h}`;
-    if(!wx[k]){try{wx[k]=await nightWeather(c.lat,c.lon,c.date,h??23);}catch(_){throw new Error('data');}}
+    if(!wx[k]){try{wx[k]=await nightWeather(c.lat,c.lon,c.date,h??23);}catch(e){if(e.message!=='nodata') throw new Error('data'); wx[k]={utcOffset:tzOffset(c.tz||'Europe/Oslo',c.date,h??23),none:true};}}
+    $('st').textContent=wx[k].none?'The preview shows the weather for the places in the list at night (23:00). For another place or hour, the measured weather is added when the poster is printed.':'';
     return natten({navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,hour:h,weather:wx[k],sprak:c.sprak,coords:c.coords,size:c.size});},
   title:c=>c.navn?`${c.navn}, ${c.name}`:c.name, detail:c=>`${c.date}${c.hour===''?'':' '+String(c.hour).padStart(2,'0')+':00'}`,
   payload:c=>({navn:c.navn,date:c.date,hour:c.hour,sprak:c.sprak})});

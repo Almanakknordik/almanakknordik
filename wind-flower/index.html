@@ -251,7 +251,6 @@ function dayPoster(st,n,title,storm,iso,la,lo,hrs){const c=S.coords?coord(la,lo)
 // ---- state ----
 const S={coords:true,v:'year',place:'Oslo',year:LAST>=2025?2025:LAST,s:'1',z:'50x70',storm:0,other:null,own:null};
 const cache={};
-for(const p of PLACES) cache[`${p[0]}|2025`]=decodeH(p[4]);
 const big=PLACES.filter(p=>p[5]),rest=PLACES.filter(p=>!p[5]);
 $('place').innerHTML=`<optgroup label="Big cities">${big.map(p=>`<option>${p[0]}</option>`).join('')}</optgroup><optgroup label="More Nordic places">${rest.map(p=>`<option>${p[0]}</option>`).join('')}</optgroup><option value="*">Another place …</option>`;
 for(let y=LAST;y>=1950;y--) $('year').insertAdjacentHTML('beforeend',`<option${y===S.year?' selected':''}>${y}</option>`);
@@ -304,39 +303,25 @@ function label(c){ return c.kind==='year'?`${c.name} ${c.year}`:(c.storm?`Storm 
 // Street addresses via OpenStreetMap (Nominatim, max one search a second, so typing waits a moment), towns via Open-Meteo as a fallback.
 // Only the text typed is sent; nothing is stored.
 const geoCache={};
-async function geocode(q){if(geoCache[q]) return geoCache[q]; let p=null;
-  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=en&q='+encodeURIComponent(q))).json();
-    if(r&&r.length){const a=r[0].address||{}, town=a.city||a.town||a.village||a.hamlet||a.municipality||'';
-      const street=a.road?(a.road+(a.house_number?' '+a.house_number:'')):'';
-      p={name:street||r[0].name||town||q.split(',')[0].trim(),lat:+(+r[0].lat).toFixed(4),lon:+(+r[0].lon).toFixed(4),found:r[0].display_name,street:!!street,town};}}catch(_){}
-  if(!p){const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q))).json();
-    if(!g.results||!g.results.length) throw new Error('nf'); const r=g.results[0];
-    p={name:r.name,lat:+r.latitude.toFixed(4),lon:+r.longitude.toFixed(4),found:[r.name,r.admin1,r.country].filter(Boolean).join(', ')};}
-  return geoCache[q]=p;}
+const vaer=import('../js/vaer.js');   // preview weather worked out in advance from the open dataset; place search via OpenStreetMap
+async function geocode(q){if(geoCache[q]) return geoCache[q]; return geoCache[q]=await (await vaer).search(q);}
 const foundNote=p=>`Found: ${p.found}.`+(p.street?' The wind is measured for the area around it (about 10 km), so neighbours share the same flower.':'');
-async function archive(lat,lon,a,b){const u=`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${a}&end_date=${b}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=auto`;
-  const j=await (await fetch(u)).json(); if(!j.hourly) throw new Error('nd'); return j.hourly;}
 async function loadYear(){
   const st=$('st'); let name,lat,lon,key;
   if(S.place==='*'){ if(!S.other) return draw(); ({name,lat,lon}=S.other); key=`${name}|${lat}|${S.year}`; }
   else { const p=PLACES.find(p=>p[0]===S.place); [name,,lat,lon]=p; key=`${name}|${S.year}`; }
   if(cache[key]) return draw();
   st.textContent=`Fetching ${S.year} wind for ${name} …`;
-  try{const h=await archive(lat,lon,`${S.year}-01-01`,`${S.year}-12-31`),H=Array.from({length:36},()=>[0,0,0,0,0,0,0]);
-    h.wind_speed_10m.forEach((sp,i)=>{const d=h.wind_direction_10m[i]; if(sp==null||d==null) return; H[Math.round(d/10)%36][Math.min(6,Math.floor(sp/2))]++;});
-    cache[key]=H; st.textContent=''; draw();}
-  catch(_){st.textContent='Could not fetch the wind just now. Try again in a moment.';}
+  try{cache[key]=await (await vaer).windYear(lat,lon,+S.year); st.textContent=''; draw();}
+  catch(e){st.textContent=e.message==='nodata'?`The year preview is ready for the places in the list. For ${name}, the wind is measured when the poster is made.`:'Could not fetch the wind just now. Try again in a moment.';}
 }
 async function findOther(){const q=$('other').value.trim(); if(!q) return; const st=$('st'); st.textContent='Looking up the place …';
   try{S.other={...await geocode(q),query:q}; await loadYear(); if(!/Could not/.test(st.textContent)) st.textContent=foundNote(S.other);}catch(e){st.textContent=e.message==='nf'?'Place not found. Try another name.':'Could not fetch the wind just now.';}}
 async function loadOwn(){const q=$('dplace').value.trim(),d=$('date').value,st=$('st');
   if(!q||!d){st.textContent='Choose a place and a date.';return;}
   if(d>maxDay||d<'1950-01-01'){st.textContent='Choose a date between 1950 and last week.';return;}
-  st.textContent='Fetching the wind that day …';
-  try{const p=await geocode(q),h=await archive(p.lat,p.lon,d,d);
-    const hrs=h.wind_speed_10m.slice(0,24).map((sp,i)=>[h.wind_direction_10m[i]??0,sp??0,h.wind_gusts_10m[i]??0]);
-    S.own={name:p.name,lat:p.lat,lon:p.lon,date:d,hrs,query:q}; st.textContent=foundNote(p); draw();}
-  catch(e){st.textContent=e.message==='nf'?'Place not found. Try another name.':'Could not fetch the wind just now. Try again in a moment.';}}
+  S.own=null; draw();
+  st.textContent='A preview of your own day is not ready yet: the flower is drawn from that day’s measured wind, hour by hour, when the poster is made. Pick a storm above to see how a day looks.';}
 
 // ---- controls ----
 function seg(id,key,after){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset[key];

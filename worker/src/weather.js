@@ -122,7 +122,8 @@ export async function yearOfWeather(lat, lon, year) {
 // Været én bestemt time (lokal tid på stedet). date 'YYYY-MM-DD', hour 0-23.
 export async function nightWeather(lat, lon, date, hour, timeZone = 'Europe/Oslo') {
   const off = tzOffset(timeZone, date, hour), t = Date.parse(date + 'T00:00:00Z') + hour * H - off * 1e3;
-  const one = v => series(v, lat, lon, t, t + H).then(a => a[0]);
+  const one = v => series(v, lat, lon, t, t + H).then(a => a[0])
+    .catch(e => { if (v === 'cloud_cover') return null; throw e; });   // ERA5 cloud cover is missing in the open bucket for 2022
   const [temp, cloud, rain, snowWe, u, v] = await Promise.all(['temperature_2m', 'cloud_cover', 'precipitation',
     'snowfall_water_equivalent', 'wind_u_component_10m', 'wind_v_component_10m'].map(one));
   return { temp, cloud, rain, snow: snowWe == null ? null : Math.round(snowWe * 0.7 * 100) / 100,   // cm snø = 0,7 × mm vann, som API-et

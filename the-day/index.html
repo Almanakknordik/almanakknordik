@@ -193,6 +193,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 import { dagen, ANLEDNINGER } from '../js/dagen.js';
 import { lang } from '../js/brand.js';
 import { tilvalg } from '../js/tilvalg.js';
+import { search } from '../js/vaer.js';
 const PLACES=[["Oslo",59.91,10.75,"Europe/Oslo",true],["Stockholm",59.33,18.07,"Europe/Stockholm",true],["Copenhagen",55.68,12.57,"Europe/Copenhagen",true],["Berlin",52.52,13.4,"Europe/Berlin",true],["Hamburg",53.55,9.99,"Europe/Berlin",true],["Munich",48.14,11.58,"Europe/Berlin",true],["Bergen",60.39,5.32,"Europe/Oslo",true],["Gothenburg",57.71,11.97,"Europe/Stockholm",true],["Helsinki",60.17,24.94,"Europe/Helsinki",true],["Cologne",50.94,6.96,"Europe/Berlin",true],["Frankfurt",50.11,8.68,"Europe/Berlin",true],["Trondheim",63.43,10.4,"Europe/Oslo",false],["Stavanger",58.97,5.73,"Europe/Oslo",false],["Kristiansand",58.15,8.0,"Europe/Oslo",false],["Tromsø",69.65,18.96,"Europe/Oslo",false],["Bodø",67.28,14.4,"Europe/Oslo",false],["Ålesund",62.47,6.15,"Europe/Oslo",false],["Drammen",59.74,10.2,"Europe/Oslo",false],["Fredrikstad",59.22,10.93,"Europe/Oslo",false],["Tønsberg",59.27,10.41,"Europe/Oslo",false],["Lillehammer",61.12,10.47,"Europe/Oslo",false],["Hamar",60.79,11.07,"Europe/Oslo",false],["Molde",62.74,7.16,"Europe/Oslo",false],["Arendal",58.46,8.77,"Europe/Oslo",false],["Haugesund",59.41,5.27,"Europe/Oslo",false],["Svolvær",68.23,14.57,"Europe/Oslo",false],["Alta",69.97,23.27,"Europe/Oslo",false],["Kirkenes",69.73,30.05,"Europe/Oslo",false],["Longyearbyen",78.22,15.65,"Arctic/Longyearbyen",false],["Malmö",55.6,13.0,"Europe/Stockholm",false],["Aarhus",56.16,10.2,"Europe/Copenhagen",false],["Reykjavík",64.15,-21.94,"Atlantic/Reykjavik",false],["Tórshavn",62.01,-6.77,"Atlantic/Faroe",false],["Hemsedal",60.86,8.55,"Europe/Oslo",false],["Larkollen",59.32,10.67,"Europe/Oslo",false]]; // [name, lat, lon, time zone, big city]
 const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRICE={'30x40':449,'50x70':649,'70x100':749};
 const $=id=>document.getElementById(id);
@@ -225,17 +226,7 @@ function draw(){const o=opts()||last; if(!o) return; last=o;
 // Places: street addresses via OpenStreetMap (Nominatim, one search after typing stops), towns via Open-Meteo as fallback,
 // and the time zone from Open-Meteo. Only the typed text and the found coordinates are sent; nothing is stored.
 const geoCache={};
-async function geocode(q){if(geoCache[q]) return geoCache[q]; let p=null;
-  try{const r=await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=en&q='+encodeURIComponent(q))).json();
-    if(r&&r.length){const a=r[0].address||{}, town=a.city||a.town||a.village||a.hamlet||a.municipality||'';
-      const street=a.road?(a.road+(a.house_number?' '+a.house_number:'')):'';
-      p={name:street||r[0].name||town||q.split(',')[0].trim(),lat:+(+r[0].lat).toFixed(4),lon:+(+r[0].lon).toFixed(4),found:r[0].display_name};}}catch(_){}
-  if(!p){const g=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(q))).json();
-    if(!g.results||!g.results.length) throw new Error('nf'); const r=g.results[0];
-    p={name:r.name,lat:+r.latitude.toFixed(4),lon:+r.longitude.toFixed(4),found:[r.name,r.admin1,r.country].filter(Boolean).join(', '),tz:r.timezone};}
-  if(!p.tz){try{p.tz=(await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&timezone=auto&forecast_days=1&daily=sunrise`)).json()).timezone;}catch(_){}}
-  if(!p.tz) p.tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Oslo';
-  return geoCache[q]={...p,query:q};}
+async function geocode(q){if(geoCache[q]) return geoCache[q]; return geoCache[q]={...await search(q),query:q};}
 async function findOther(){const q=$('other').value.trim(),st=$('st'); if(!q) return; st.textContent='Looking up the place …';
   try{S.other=await geocode(q); st.textContent=`Found: ${S.other.found}.`; draw();}
   catch(e){st.textContent=e.message==='nf'?'Place not found. Try another name or address.':'Could not look up the place just now.';}}

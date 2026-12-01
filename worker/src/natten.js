@@ -5,6 +5,7 @@ import { PAPER, INK, RUST, coord, footer, lang, dateIn, paperBox } from './brand
 const DARK='#22303a', LIT='#f3eee2';
 const num=v=>v.toFixed(1).replace('-','−');
 export function skyWord(w,l='en'){ const S=lang(l).sky; if(w.snow>0.05) return S[6]; if(w.rain>0.1) return w.rain>2?S[5]:S[4];
+  if(w.cloud==null) return '';   // ERA5 cloud cover is missing in the open data for 2022
   return S[w.cloud<15?0:w.cloud<40?1:w.cloud<75?2:3]; }
 export function windWord(ms,l='en'){ return lang(l).wind[ms<1.6?0:ms<5.5?1:ms<10.8?2:ms<17.2?3:4]; }
 export function natten({navn='', place, lat, lon, date, hour=null, weather, sprak='en', coords=true, size='50x70'}){
@@ -19,7 +20,7 @@ export function natten({navn='', place, lat, lon, date, hour=null, weather, spra
     o.push(moonSvg(cx,cy,7.5,e,{lit:LIT,dark:DARK}));
     if(k===0) o.push(`<circle cx="${cx}" cy="${cy}" r="10.5" fill="none" stroke="${RUST}" stroke-width="1.4"/>`); }
   const when=dateIn(sprak,Y,M,D)+(hour==null?'':` · ${String(hour).padStart(2,'0')}:00`);
-  const wx=weather?[`${num(weather.temp)} °C`, skyWord(weather,sprak), windWord(weather.wind,sprak)].join(' · '):null;
+  const wx=weather&&weather.temp!=null?[`${num(weather.temp)} °C`, skyWord(weather,sprak), windWord(weather.wind,sprak)].filter(Boolean).join(' · '):null;
   const C=coords?coord(lat,lon):'', j=(...p)=>p.filter(Boolean).join(' · ');
   o.push(navn ? footer(navn, `${when} · ${place}`, j(C,wx)||null)
               : footer(place, j(when,C), wx));
