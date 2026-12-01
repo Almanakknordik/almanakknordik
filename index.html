@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Almanakk Nordik · Posters and wallpaper drawn from a real year of weather</title>
-<meta name="description" content="Posters and wallpaper drawn from one real year of rain, sun, wind, moon and sky. 30 Nordic places, or your own place and year. Designed in Norway, printed in Europe.">
+<title>Almanakk Nordik · The sky on the day that mattered</title>
+<meta name="description" content="Personal posters of the moon, the sun and the weather on a birth, a wedding or a day you remember. Real data for the exact place. Designed in Norway, printed in Europe.">
 <link rel="canonical" href="https://almanakknordik.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Almanakk Nordik">
-<meta property="og:title" content="Almanakk Nordik · Posters and wallpaper drawn from a real year of weather">
-<meta property="og:description" content="Posters and wallpaper drawn from one real year of rain, sun, wind, moon and sky. 30 Nordic places, or your own place and year.">
+<meta property="og:title" content="Almanakk Nordik · The sky on the day that mattered">
+<meta property="og:description" content="Personal posters of the moon, the sun and the weather on a birth, a wedding or a day you remember. Real data for the exact place.">
 <meta property="og:url" content="https://almanakknordik.com/">
 <meta property="og:image" content="https://almanakknordik.com/img/rom_regnogsol_tromso.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Almanakk Nordik", "url": "https://almanakknordik.com/", "logo": "https://almanakknordik.com/img/logo.svg", "email": "hei@almanakknordik.com"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the weather really from that place and day?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rain, sunshine, wind and temperature come from Open-Meteo's open historical weather data (CC BY 4.0) for the coordinates of the place. The sun and moon are calculated with astronomical formulas. Nothing is smoothed or made up."}}, {"@type": "Question", "name": "Which dates and places can I choose?", "acceptedAnswer": {"@type": "Answer", "text": "Any town, island, cabin or address. Weather goes back to 1940 for nights and days, and to 1950 for whole years. The sun and moon work for any date."}}, {"@type": "Question", "name": "What does shipping cost, and how long does it take?", "acceptedAnswer": {"@type": "Answer", "text": "Shipping is included in the price. Each poster is printed to order in Europe and arrives in about a week."}}, {"@type": "Question", "name": "Does it come with a frame?", "acceptedAnswer": {"@type": "Answer", "text": "You choose: unframed (fits standard 30×40, 50×70 and 70×100 cm frames), ready to hang in a natural, white or black oak frame (30×40 and 50×70), or with a wooden hanger."}}, {"@type": "Question", "name": "What if something is wrong with my print?", "acceptedAnswer": {"@type": "Answer", "text": "Personal prints are made for you, so they cannot be returned. If the print is damaged or wrong, write to us and we print a new one free."}}, {"@type": "Question", "name": "When does the shop open?", "acceptedAnswer": {"@type": "Answer", "text": "On 15 January 2027. You can design your poster now: the design stays in the page's link, so you can save it and order when we open."}}]}</script>
 <link rel="icon" href="img/symbol.svg" type="image/svg+xml">
 <link rel="icon" href="img/ikon.jpg" sizes="512x512">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
 :root{--bg:#efe8da;--ink:#34332f;--soft:#5f5b53;--line:#d3c9b4;--acc:#a5532f;--cyan:#1f3f6b;--accink:#a5532f}
 *{box-sizing:border-box;min-width:0}
@@ -96,7 +96,24 @@ footer{font-size:14px;color:var(--soft)}
 @media(max-width:760px){.hero,.stage,.gift{grid-template-columns:1fr} .hero img{max-height:60vh} .lead{font-size:18px} .ctas .btn{flex:1 1 100%} nav a:not(.shop){display:none} h1{max-width:none}}
 </style>
 
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 1.12.2026: personal-first front page */
+.hero img.flat{box-shadow:0 18px 40px -24px #0007;max-height:72vh;width:auto;max-width:100%;margin:0 auto;aspect-ratio:766/1072;object-fit:contain;background:#ebe5d8}
+.hero figure{text-align:center}
+.occ{grid-template-columns:repeat(4,minmax(0,1fr))}
+.occ-c,.mini{text-decoration:none;color:inherit}
+.occ-c img,.mini img{aspect-ratio:5/7;object-fit:cover;box-shadow:0 14px 30px -22px #0007}
+.occ-c:hover h3,.mini:hover h3{text-decoration:underline}
+.occ-c .more{color:var(--accink)}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px}
+.mini h3{font-size:18px!important;margin:10px 0 0}.mini p{font-size:14px!important;margin:0 0 4px}.mini .meta{font-size:13px;color:var(--soft)}
+.trust{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.opens a{color:inherit}
+#own .places{margin:4px 0 6px}
+@media(max-width:860px){.occ{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.trust{grid-template-columns:1fr!important}.hero figure{order:-1}.hero img.flat{max-height:40vh}}
+</style>
+<link href="fonts/fonts.css" rel="stylesheet">
 <style id="variant">
 :root{--bg:#f7f5f0;--ink:#1f1f1d;--acc:#a5532f;--accink:#a5532f;--line:#dcd8cf;--soft:#66625b}
 body{background:var(--bg)!important;font-family:'Inter',system-ui,sans-serif!important;font-size:16px;line-height:1.65}
@@ -126,62 +143,55 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
 <body>
 <header>
   <a class="brand" href="#"><svg class="mark" viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M4 22a18 18 0 0 1 36 0M10 22a12 12 0 0 1 24 0M16 22a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="0" y1="22.4" x2="44" y2="22.4" stroke="currentColor" stroke-width="1.3"/><circle cx="22" cy="3.2" r="2.3" fill="#a5532f"/></svg><span class="wm">Almanakk Nordik</span></a>
-  <nav><a href="#prints">Posters</a><a href="#collection">Wallpaper</a><a href="#yours">Your year</a><a class="shop" href="#buy">Shop</a></nav>
+  <nav><a href="#gifts">Gifts</a><a href="#prints">Posters</a><a href="#collection">Wallpaper</a><a href="about/">About</a><a class="shop" href="#gifts">Design yours</a></nav>
 </header>
-<p class="opens">The shop opens on 15 January 2027. Have a look around and design your poster in the meantime.</p>
+<p class="opens">The shop opens on 15 January 2027. Design your poster now, and <a href="#signup">get a note when it opens</a>.</p>
 <main>
 <section class="band hero">
   <div>
-    <p class="log">Observed · measured · printed</p>
-    <h1>A real year of sky, printed.</h1>
-    <p class="lead">Posters and wallpaper drawn from the measured rain, sun and wind of one place, or the moon and sun as they crossed one year. Nothing is invented.</p>
-    <div class="ctas"><a class="btn" href="#prints">Shop posters</a><a class="btn ghost" href="#own">Your place and year</a></div>
-    <p class="micro">30 Nordic places · 30×40 and 50×70 cm · from NOK&nbsp;449</p>
+    <p class="log">Measured · computed · printed</p>
+    <h1>The sky on the day that mattered.</h1>
+    <p class="lead">The moon, the sun and the weather on a birth, a wedding or a day you never want to forget. Real data, for the exact place.</p>
+    <div class="ctas"><a class="btn" href="#gifts">Design yours</a><a class="btn ghost" href="#prints">See all posters</a></div>
+    <p class="micro">Free shipping · 30×40 to 70×100 cm · from NOK&nbsp;449</p>
   </div>
-  <figure><img id="hero-img" src="img/rom_regnogsol_tromso.jpg" width="960" height="1200" alt="Framed poster Regn og sol, Tromsø 2025, in cyanotype blue on a sage wall"><figcaption id="hero-cap">Regn og sol · Tromsø 2025 · one square per day</figcaption></figure>
+  <figure><a href="the-night/"><img id="hero-img" class="flat" src="img/plakat_natten_oslo.jpg" width="766" height="1072" alt="The Night poster for Ella, born 27 February 2021 in Oslo: the moon that night and the nights around it"></a><figcaption id="hero-cap">The Night · Ella · Oslo, 27 February 2021</figcaption></figure>
+</section>
+
+<section class="band" id="gifts">
+  <p class="log">Gifts</p>
+  <h2>What are you celebrating?</h2>
+  <div class="grid occ">
+    <a class="card occ-c" href="the-night/"><img src="img/plakat_natten_oslo.jpg" alt="The Night poster" loading="lazy" width="766" height="1072"><h3>A birth</h3><p>The moon and the weather on the night they were born.</p><span class="more">Design yours →</span></a>
+    <a class="card occ-c" href="the-day/"><img src="img/plakat_dagen_oslo.jpg" alt="Our Day poster" loading="lazy" width="766" height="1072"><h3>A wedding</h3><p>The sun and the moon across the sky on your day.</p><span class="more">Design yours →</span></a>
+    <a class="card occ-c" href="sun-spiral/"><img src="img/plakat_solspiral.jpg" alt="Sun Spiral poster" loading="lazy" width="900" height="1260"><h3>A first home</h3><p>A year of daylight where you live, with your day in rust.</p><span class="more">Design yours →</span></a>
+    <a class="card occ-c" href="light-map/"><img src="img/plakat_lyskart.jpg" alt="Light Map poster" loading="lazy" width="900" height="1260"><h3>In memory</h3><p>The light of their year, with the day and the minute marked.</p><span class="more">Design yours →</span></a>
+  </div>
+  <p class="micro" style="margin-top:18px">Coming in 2027: milestones from a birth date, like the 10,000th day and the night the moon comes home.</p>
 </section>
 
 <section class="band trust" aria-label="Why Almanakk Nordik">
-  <div><b>Real data</b><span>Measured weather from Open-Meteo. Sun and moon computed for the exact place.</span></div>
-  <div><b>Your place</b><span>30 Nordic places ready, from Longyearbyen to Copenhagen.</span></div>
-  <div><b>Heavy matte paper</b><span>30×40 or 50×70 cm, made to fit standard frames.</span></div>
-  <div><b>Printed in Europe</b><span>Printed to order and shipped to your door. Secure checkout.</span></div>
+  <div><b>Real data</b><span>Measured weather and computed sky for the exact place.</span></div>
+  <div><b>Free shipping</b><span>Printed to order in Europe, at your door in about a week.</span></div>
+  <div><b>Ready for the wall</b><span>Heavy matte paper. Unframed, in oak, or on a hanger.</span></div>
 </section>
 
 <section class="band" id="prints">
-  <p class="log">Posters · 30×40 and 50×70 cm</p>
-  <h2>Posters</h2>
-  <div class="grid">
-    <div class="card poster"><img src="img/rom_regnogsol_oslo.jpg" alt="Regn og sol poster for Oslo 2025 in a black frame" loading="lazy"><h3><a href="regn-og-sol/">Regn og sol</a></h3><p class="sub">Rain and Sun</p><p>A year of rain and sunshine as paper-white traces in cyanotype blue. One square per day.</p><p class="meta"><b>NOK 449</b> · 30×40 &nbsp; <b>NOK 549</b> · 50×70</p><a class="more" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Choose your place →</a></div>
-    <div class="card poster"><img id="sb-img" src="img/rom_solensbuer_bergen.jpg" alt="Solens buer poster for Bergen 2027 in a black frame" loading="lazy"><h3><a href="solens-buer/">Solens buer</a></h3><p class="sub">Sun Paths</p><p>The sun's path across your sky once a week through 2027. Midsummer in rust.</p><p class="meta"><b>NOK 449</b> · 30×40 &nbsp; <b>NOK 549</b> · 50×70</p><a class="more" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Choose your place →</a></div>
-    <div class="card poster"><img src="img/plakat_maanen2027.jpg" alt="The Moon 2027 poster" loading="lazy" style="object-position:center 20%"><h3><a href="maanen-2027/">Månen 2027</a></h3><p class="sub">The Moon 2027</p><p>Every night of 2027 as the moon will look. Full moons printed in rust.</p><p><span class="tag">Coming soon</span></p></div>
+  <p class="log">Posters</p>
+  <h2>All posters</h2>
+  <div class="grid small">
+    <a class="card mini" href="the-night/"><img src="img/plakat_natten_oslo.jpg" alt="" loading="lazy" width="766" height="1072"><h3>The Night</h3><p>The moon on the night that mattered.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="the-day/"><img src="img/plakat_dagen_oslo.jpg" alt="" loading="lazy" width="766" height="1072"><h3>Our Day</h3><p>The sun and moon on your day.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="full-moons/"><img src="img/plakat_fullmaaner_oslo.jpg" alt="" loading="lazy" width="766" height="1072"><h3>Full Moons</h3><p>Every full moon of a year.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="wind-flower/"><img src="img/plakat_vindblomst_oslo.jpg" alt="" loading="lazy" width="766" height="1072"><h3>Wind Flower</h3><p>A year of wind, or one storm.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="sun-spiral/"><img src="img/plakat_solspiral.jpg" alt="" loading="lazy" width="900" height="1260"><h3>Sun Spiral</h3><p>A year of daylight around your day.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="light-map/"><img src="img/plakat_lyskart.jpg" alt="" loading="lazy" width="900" height="1260"><h3>Light Map</h3><p>The sun's height, your minute marked.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="tide-ring/"><img src="img/plakat_tidevann.jpg" alt="" loading="lazy" width="900" height="1260"><h3>Tide Ring</h3><p>The tide around your day.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="snow-crystal/"><img src="img/plakat_snokrystall.jpg" alt="" loading="lazy" width="900" height="1260"><h3>Snow Crystal</h3><p>A snowflake grown from your day.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="regn-og-sol/"><img src="img/plakat_regnogsol_cyanotypi.jpg" alt="" loading="lazy"><h3>Regn og sol</h3><p>A year of rain and sun in blue.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="solens-buer/"><img id="sb-img" src="img/plakat_solensbuer.jpg" alt="" loading="lazy"><h3>Solens buer</h3><p>The sun's path, week by week.</p><span class="meta">From NOK 449</span></a>
+    <a class="card mini" href="#signup"><img src="img/plakat_maanen2027.jpg" alt="" loading="lazy"><h3>Månen 2027</h3><p>Every night of 2027.</p><span class="meta">Coming soon · get a note</span></a>
   </div>
-  <div class="findbar"><p class="log" id="places-head">Find your place</p><button type="button" class="near" id="near">◎ Nearest to me</button></div>
-  <div class="places" id="places"></div>
-  <p class="micro" id="near-st" aria-live="polite"></p>
-</section>
-
-<section class="band line gift">
-  <img src="img/detalj_regnogsol.jpg" alt="Close-up of the Regn og sol print and its data caption" loading="lazy">
-  <div>
-    <p class="log">A gift with a place in it</p>
-    <h2>The year they will remember, from the sky above them.</h2>
-    <ul><li>The hometown, the cabin, the city where they met</li><li>The year of a wedding, a birth or a new home</li><li>Each print names the place, year and coordinates</li></ul>
-    <a class="btn" href="#own">Make a poster of their year</a>
-  </div>
-</section>
-
-<section class="band line" id="collection">
-  <p class="log">Wallpaper · fabric · murals</p>
-  <h2>Wallpaper</h2>
-  <div class="grid">
-    <div class="card"><img src="img/regnvev.jpg" alt="Rain Weave pattern in indigo and gold" loading="lazy"><h3><a href="rain-weave/">Rain Weave</a></h3><p>A woven year. Golden weft for sunshine, blue warp for rain, one crossing per day.</p></div>
-    <div class="card"><img src="img/vindroser.jpg" alt="Wind Roses pattern" loading="lazy"><h3><a href="wind-roses/">Wind Roses</a></h3><p>One rose per week. The petals point to where the wind came from; the colour is the temperature.</p></div>
-    <div class="card"><img src="img/landskap.jpg" alt="Year Landscape contour lines" loading="lazy"><h3><a href="year-landscape/">Year Landscape</a></h3><p>Every hour of a year's temperature drawn as contour lines. From across the room it reads like wood grain.</p></div>
-    <div class="card"><img src="img/maane.jpg" alt="Moon Calendar with moon phases" loading="lazy"><h3><a href="moon-calendar/">Moon Calendar</a></h3><p>Every night of the year as the moon actually looked, one month per row.</p></div>
-    <div class="card"><img src="img/solbuer.jpg" alt="Sun Paths mural with arcs of the sun through the year" loading="lazy"><h3><a href="sun-paths/">Sun Paths</a></h3><p>The sun's path across the sky through a year, from the low winter arc to midsummer.</p></div>
-  </div>
-  <p class="micro" style="margin-top:22px">As wallpaper by the roll or a mural made to the size of your wall. <a href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">See wallpaper and murals →</a></p>
 </section>
 
 <section class="band line" id="yours">
@@ -194,25 +204,37 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
       <div><label for="place">Place</label><input id="place" value="Oslo" autocomplete="off" list="place-list"><datalist id="place-list"></datalist></div>
       <div class="row"><div><label for="year">Year</label><select id="year"></select></div><div><label for="way">Colour</label><select id="way"></select></div></div>
       <div><label>Pattern</label><div class="seg" id="motif"><button type="button" data-m="vev" aria-pressed="true">Rain Weave</button><button type="button" data-m="rose" aria-pressed="false">Wind Roses</button></div></div>
-      <button class="go" type="submit">Weave my year</button>
+      <button class="go" type="submit">Show my year</button>
       <div class="status" id="st" aria-live="polite"></div>
       <p class="micro">Like it? <a href="#own">Get your year as a poster →</a></p>
-      <p class="micro">New: <a href="wind-flower/">design a Wind Flower poster</a>, a year of wind in your city or the day a storm came through.</p>
-      <p class="micro">Or <a href="the-day/">Our Day</a>: the sun and the moon across the sky on your wedding day, the day you met or your first day at home.</p>
-      <p class="micro">Also made to order: <a href="the-night/">The Night</a> (the moon and weather on the night you were born), <a href="full-moons/">Full Moons</a> (every full moon of a year) and <a href="solens-buer/">Solens buer</a> for any place and year.</p>
-      <p class="micro">From the mathematics of nature, for a name and a date: <a href="sun-spiral/">Sun Spiral</a>, <a href="light-map/">Light Map</a>, <a href="tide-ring/">Tide Ring</a> and <a href="snow-crystal/">Snow Crystal</a>.</p>
     </form>
   </div>
   <div class="keys" id="keys"></div>
+</section>
+
+<section class="band line" id="collection">
+  <p class="log">Wallpaper · murals</p>
+  <h2>Wallpaper</h2>
+  <div class="grid">
+    <div class="card"><img src="img/regnvev.jpg" alt="Rain Weave pattern in indigo and gold" loading="lazy"><h3><a href="rain-weave/">Rain Weave</a></h3><p>Sunshine and rain woven, one crossing per day.</p></div>
+    <div class="card"><img src="img/vindroser.jpg" alt="Wind Roses pattern" loading="lazy"><h3><a href="wind-roses/">Wind Roses</a></h3><p>One rose per week, coloured by temperature.</p></div>
+    <div class="card"><img src="img/landskap.jpg" alt="Year Landscape contour lines" loading="lazy"><h3><a href="year-landscape/">Year Landscape</a></h3><p>A year of temperature as contour lines.</p></div>
+    <div class="card"><img src="img/maane.jpg" alt="Moon Calendar with moon phases" loading="lazy"><h3><a href="moon-calendar/">Moon Calendar</a></h3><p>Every night of a year, one month per row.</p></div>
+    <div class="card"><img src="img/solbuer.jpg" alt="Sun Paths mural with arcs of the sun through the year" loading="lazy"><h3><a href="sun-paths/">Sun Paths</a></h3><p>The sun's arc, from winter to midsummer.</p></div>
+  </div>
+  <p style="margin-top:22px"><a class="btn ghost" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">Ask about wallpaper</a></p>
 </section>
 
 <section class="band line" id="buy">
   <p class="log">Shop</p>
   <h2>Choose your print</h2>
   <div class="buy">
-    <div><h3>Posters, 30 Nordic places</h3><p>Regn og sol and Solens buer for 30 places across the Nordics. Heavy matte paper, printed and shipped in Europe.</p><p class="price">From NOK 449</p><a class="btn" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_POSTERS">Shop posters on Etsy</a></div>
-    <div><h3>Wallpaper and murals</h3><p>The collection as wallpaper and wall murals, printed to order in Riga.</p><p class="price">Mural from NOK 590 / m²</p><a class="btn ghost" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">Shop wallpaper on Etsy</a></div>
-    <div id="own"><span class="tag" style="align-self:flex-start">Made for you</span><h3>Your place and year</h3><p>Any place, any year from 1950, drawn from its own weather and sky. Printed and shipped in about a week.</p>
+    <div><h3>Posters made for you</h3><p>A name, a date and a place. Designed in your browser, printed in Europe.</p><p class="price">From NOK 449</p><a class="btn" href="#gifts">Design yours</a></div>
+    <div><h3>Wallpaper and murals</h3><p>The collection by the roll, or a mural made to the size of your wall.</p><p class="price">Mural from NOK 590 / m²</p><a class="btn ghost" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">Ask about wallpaper</a></div>
+    <div id="own"><span class="tag" style="align-self:flex-start">Your place and year</span><h3>Regn og sol or Solens buer</h3><p>Any place, any year from 1950.</p>
+      <div class="findbar"><p class="log" id="places-head">Ready-made places</p><button type="button" class="near" id="near">◎ Nearest to me</button></div>
+      <div class="places" id="places"></div>
+      <p class="micro" id="near-st" aria-live="polite"></p>
       <form id="order">
         <div><label for="o-place">Place</label><input id="o-place" value="" placeholder="e.g. Bergen, Tromsø, Visby" required autocomplete="off" maxlength="80"></div>
         <div class="row"><div><label for="o-year">Year</label><select id="o-year"></select></div>
@@ -222,24 +244,33 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
           <option value="solensbuer-30x40">Solens buer · 30×40 · NOK 449</option>
           <option value="solensbuer-50x70">Solens buer · 50×70 · NOK 549</option>
         </select></div></div>
-        <button class="go" type="submit">Buy my year</button>
-        <p class="st" id="o-st" role="status"></p>
+        <button class="go" type="submit">Order</button>
+        <div class="st" id="o-st" role="status"></div>
       </form>
     </div>
   </div>
 </section>
 
+<section class="band line about-s" id="about">
+  <p class="log">About</p>
+  <h2>Bringing nature and people a little closer.</h2>
+  <p class="lead">A small studio in Norway. We turn the sky and weather of the days you remember into calm prints, from open data and astronomy. Nothing is invented, and nothing is printed before you order it.</p>
+  <p><a href="about/">Read more about us →</a></p>
+</section>
+
 <section class="band line faq" id="faq">
   <h2>Questions</h2>
-  <details><summary>Is the weather really from that place and year?</summary><p>Yes. Rain, sunshine, wind and temperature come from Open-Meteo's open historical weather data (CC BY 4.0) for the coordinates of the place. The sun and moon are calculated with astronomical formulas. Nothing is smoothed or made up.</p></details>
-  <details><summary>Can I get a place that is not on the list?</summary><p>Yes. Use “Your place and year” above. Any town, island or cabin with a name works, for any year from 1950.</p></details>
-  <details><summary>Where are the posters printed?</summary><p>They are printed to order in Europe on heavy matte paper and shipped directly to you.</p></details>
-  <details><summary>Does it come with a frame?</summary><p>The posters come unframed in standard 30×40 and 50×70 cm sizes, so they fit ready-made frames.</p></details>
+  <details><summary>Is the weather really from that place and day?</summary><p>Yes. Rain, sunshine, wind and temperature come from Open-Meteo's open historical weather data (CC BY 4.0) for the coordinates of the place. The sun and moon are calculated with astronomical formulas. Nothing is smoothed or made up.</p></details>
+  <details><summary>Which dates and places can I choose?</summary><p>Any town, island, cabin or address. Weather goes back to 1940 for nights and days, and to 1950 for whole years. The sun and moon work for any date.</p></details>
+  <details><summary>What does shipping cost, and how long does it take?</summary><p>Shipping is included in the price. Each poster is printed to order in Europe and arrives in about a week.</p></details>
+  <details><summary>Does it come with a frame?</summary><p>You choose: unframed (fits standard 30×40, 50×70 and 70×100 cm frames), ready to hang in a natural, white or black oak frame (30×40 and 50×70), or with a wooden hanger.</p></details>
+  <details><summary>What if something is wrong with my print?</summary><p>Personal prints are made for you, so they cannot be returned. If the print is damaged or wrong, write to us and we print a new one free.</p></details>
+  <details><summary>When does the shop open?</summary><p>On 15 January 2027. You can design your poster now: the design stays in the page's link, so you can save it and order when we open.</p></details>
 </section>
 </main>
 <footer class="band line">
-  <p class="log">Almanakk Nordik · Designed in Norway · hei@almanakknordik.com</p>
-  <p>Weather data from Open-Meteo.com (CC BY 4.0). Moon and sun computed from astronomical formulas.</p>
+  <p class="log">Almanakk Nordik · <a href="mailto:hei@almanakknordik.com">hei@almanakknordik.com</a></p>
+  <p>Weather data from Open-Meteo.com (CC BY 4.0). Moon and sun computed from astronomical formulas. <a href="about/">About</a> · <a href="privacy/">Privacy and contact</a></p>
 </footer>
 <script>
 {
@@ -275,13 +306,7 @@ function render(hit){
   $('places').innerHTML=local.map(chip).join('')+(local.length?'<span class="sep"></span>':'')+rest.map(chip).join('');
   fixLinks();
 }
-if(C[cc]){
-  const [name,hero,city,sb]=C[cc];
-  $('places-head').textContent='Places in '+name;
-  if(cc!=='NO'){ $('hero-img').src=`img/rom_regnogsol_${hero}.jpg`; $('hero-img').alt=`Framed poster Regn og sol, ${city} 2025`;
-    $('hero-cap').textContent=`Regn og sol · ${city} 2025 · one square per day`; }
-  if(sb){ $('sb-img').src=`img/rom_solensbuer_${sb}.jpg`; $('sb-img').alt=`Solens buer poster for ${city} 2027 in a black frame`; }
-}
+if(C[cc]) $('places-head').textContent='Ready-made places in '+C[cc][0];
 render();
 // Nearest place: asks the browser for a location only when the visitor presses the button; worked out on the page.
 $('near').addEventListener('click',()=>{
@@ -397,8 +422,9 @@ $('o-product').addEventListener('change',fillYears); fillYears();
 $('order').addEventListener('submit',async e=>{e.preventDefault(); const st=$('o-st'); st.textContent='Opening checkout …';
   try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({product:$('o-product').value,place:$('o-place').value.trim()||'Oslo',year:$('o-year').value})});
     const j=await r.json(); if(j.url){location.href=j.url;} else st.textContent=j.error||'Something went wrong. Try again.';}
-  catch(_){st.innerHTML='The shop opens on 15 January 2027. <a href="mailto:hei@almanakknordik.com?subject=Tell%20me%20when%20the%20shop%20opens">Tell me when it opens →</a>';}});
+  catch(_){st.innerHTML='<p class="micro">The shop opens on 15 January 2027. Leave your e-mail and we tell you the day it opens.</p><div id="o-nl"></div>'; import('./js/nyhetsbrev.js').then(m=>m.signup(document.getElementById('o-nl'),{button:'Tell me'}));}});
 }
 </script>
+<script type="module">import { signupBand } from './js/nyhetsbrev.js'; signupBand();</script>
 </body>
 </html>

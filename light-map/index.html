@@ -16,9 +16,8 @@
 <link rel="icon" href="../img/symbol.svg" type="image/svg+xml">
 <link rel="icon" href="../img/ikon.jpg" sizes="512x512">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Light Map", "description": "A contour map of the sun’s height over every hour of a year where you live, with your day and your minute marked. Live preview.", "image": "https://almanakknordik.com/img/plakat_lyskart.jpg", "brand": {"@type": "Brand", "name": "Almanakk Nordik"}, "url": "https://almanakknordik.com/light-map/"}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Light Map", "description": "A contour map of the sun’s height over every hour of a year where you live, with your day and your minute marked. Live preview.", "image": "https://almanakknordik.com/img/plakat_lyskart.jpg", "brand": {"@type": "Brand", "name": "Almanakk Nordik"}, "url": "https://almanakknordik.com/light-map/", "offers": {"@type": "AggregateOffer", "priceCurrency": "NOK", "lowPrice": 449, "highPrice": 749, "offerCount": 3, "availability": "https://schema.org/PreOrder", "availabilityStarts": "2027-01-15", "url": "https://almanakknordik.com/light-map/"}}</script>
+<link href="../fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--bg:#efe8da;--ink:#34332f;--soft:#6b675e;--line:#d3c9b4;--acc:#a5532f;--cyan:#1f3f6b;--accink:#a5532f}
 *{box-sizing:border-box;min-width:0}
@@ -119,7 +118,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <body>
 <header>
   <a class="brand" href="../"><svg class="mark" viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M4 22a18 18 0 0 1 36 0M10 22a12 12 0 0 1 24 0M16 22a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="0" y1="22.4" x2="44" y2="22.4" stroke="currentColor" stroke-width="1.3"/><circle cx="22" cy="3.2" r="2.3" fill="#a5532f"/></svg><span class="wm">Almanakk Nordik</span></a>
-  <nav><a href="../#prints">Posters</a><a href="../#collection">Wallpaper</a><a href="../#yours">Your year</a><a class="shop" href="../#buy">Shop</a></nav>
+  <nav><a href="../#gifts">Gifts</a><a href="../#prints">Posters</a><a href="../#collection">Wallpaper</a><a href="../about/">About</a><a class="shop" href="../#gifts">Design yours</a></nav>
 </header>
 <main>
 <section class="band">
@@ -177,6 +176,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <footer class="band line">
   <p class="log">Almanakk Nordik · hei@almanakknordik.com</p>
   <p>Nothing is invented. Weather data from Open-Meteo.com (CC BY 4.0). Moon and sun computed from astronomical formulas. Designed in Norway.</p>
+  <p><a href="../about/">About</a> · <a href="../privacy/">Privacy and contact</a></p>
 </footer>
 <script type="module">
 // The same drawing code as the print files (../js/ is a copy of the order worker's src/).
@@ -193,5 +193,6 @@ konfig({product:'lyskart', name:'Light Map', fields:['navn','date','time','sprak
   title:c=>c.navn?`${c.navn}, ${c.name}`:c.name, detail:c=>`${c.date}${c.time?' '+c.time:''} · ${COL[c.farge]}`,
   payload:c=>({navn:c.navn,date:c.date,time:c.time,sprak:c.sprak,farge:c.farge})});
 </script>
+<script type="module">import { ux } from '../js/ux.js'; ux();</script>
 </body>
 </html>
