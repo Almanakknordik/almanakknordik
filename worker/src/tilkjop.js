@@ -1,4 +1,4 @@
-// Tilkjøp (Curly 30.11.2026): ramme eller plakatoppheng, valgt i konfiguratoren og sendt til Gelato sammen med plakaten.
+// Tilkjøp (30.11.2026): ramme eller plakatoppheng, valgt i konfiguratoren og sendt til Gelato sammen med plakaten.
 // Samme fil brukes i nettleseren (js/tilkjop.js) til valg, forhåndsvisning og pris.
 // Priser 30.11.2026 (fra Gelato-prisene i tråden «Skriv Etsy-annonser for nye serier"):
 //  - Eikeramme, natur, hvit eller svart (samme pris): plakat med ramme koster 1 199 kr i 30×40 og 1 999 kr i 50×70. Ingen ramme i 70×100.

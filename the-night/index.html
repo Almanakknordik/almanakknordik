@@ -150,13 +150,13 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
     </fieldset>
 
     <fieldset><legend>4 · Size</legend>
-      <div class="seg" id="z"><button type="button" data-v="30x40" aria-pressed="false">30×40 cm<small>NOK 449</small></button><button type="button" data-v="50x70" aria-pressed="true">50×70 cm<small>NOK 649</small></button></div>
+      <div class="seg" id="z"><button type="button" data-v="30x40" aria-pressed="false">30×40 cm<small>NOK 449</small></button><button type="button" data-v="50x70" aria-pressed="true">50×70 cm<small>NOK 649</small></button><button type="button" data-v="70x100" aria-pressed="false">70×100 cm<small>NOK 749</small></button></div>
     </fieldset>
 
     <div class="sum"><div><b id="sum-t"></b><br><span id="sum-d"></span></div><b id="sum-p">NOK 649</b></div>
     <button class="go" type="submit" id="buy">Order this poster</button>
     <p class="status" id="o-st" role="status"></p>
-    <p class="micro">Printed to order in Europe and shipped in about a week. Frame not included; the poster fits standard frames.</p>
+    <p class="micro">Printed to order in Europe and shipped in about a week. Choose a frame or a hanger above, or use your own: the poster fits standard frames.</p>
   </form>
 </section>
 
@@ -168,7 +168,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 
 <section class="band line">
   <p class="log">More from the almanac</p>
-  <div class="more"><a href="../the-day/">Our Day</a><a href="../full-moons/">Full Moons</a><a href="../solens-buer/">Solens buer</a><a href="../wind-flower/">Wind Flower</a><a href="../maanen-2027/">Månen 2027</a><a href="../regn-og-sol/">Regn og sol</a><a href="../rain-weave/">Rain Weave</a><a href="../wind-roses/">Wind Roses</a><a href="../year-landscape/">Year Landscape</a><a href="../moon-calendar/">Moon Calendar</a><a href="../sun-paths/">Sun Paths</a></div>
+  <div class="more"><a href="../the-day/">Our Day</a><a href="../full-moons/">Full Moons</a><a href="../solens-buer/">Solens buer</a><a href="../wind-flower/">Wind Flower</a><a href="../maanen-2027/">Månen 2027</a><a href="../regn-og-sol/">Regn og sol</a><a href="../rain-weave/">Rain Weave</a><a href="../wind-roses/">Wind Roses</a><a href="../year-landscape/">Year Landscape</a><a href="../moon-calendar/">Moon Calendar</a><a href="../sun-paths/">Sun Paths</a><a href="../sun-spiral/">Sun Spiral</a><a href="../light-map/">Light Map</a><a href="../tide-ring/">Tide Ring</a><a href="../snow-crystal/">Snow Crystal</a></div>
 </section>
 </main>
 <footer class="band line">
@@ -186,6 +186,7 @@ $('date').max=max; if(!$('date').value) $('date').value='2020-06-20';
 for(let h=0;h<24;h++) $('hour').insertAdjacentHTML('beforeend',`<option value="${h}">${String(h).padStart(2,'0')}:00</option>`);
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
 const wx={};
+if(!$('date').value){$('date').value='2019-05-14';}
 konfig({product:'natten', name:'The Night', fields:['navn','date','hour','sprak'],
   check:c=>!/^\d{4}-\d{2}-\d{2}$/.test(c.date)||c.date<'1940-01-01'||c.date>max?'Choose a date from 1940 until a week ago.':'',
   draw:async c=>{const h=c.hour===''?null:+c.hour, k=`${c.lat},${c.lon},${c.date},${h}`;

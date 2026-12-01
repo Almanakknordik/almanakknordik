@@ -2,6 +2,9 @@
 export const PAPER='#ebe5d6', INK='#33332f', RUST='#a5532f', RUST_DARK='#c86a46', CYAN='#24426b';
 export const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const coord=(lat,lon)=>`${Math.abs(lat).toFixed(2)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(2)}°${lon>=0?'E':'W'}`;
+// Papirformat i tegneenheter (høyde alltid 1050): [x, bredde]. 50x70 = 750 bred; 30x40 (3:4) litt bredere; 70x100 (7:10) litt smalere.
+export const paperBox=size=>size==='30x40'?[-18.75,787.5]:size==='70x100'?[7.5,735]:[0,750];
+export const SIZES=['30x40','50x70','70x100'];
 export const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 export const dateEN=(y,m,d)=>`${d} ${MONTHS[m-1]} ${y}`;
 // Jost-tekst (titler, stedsnavn) og Inter-etikett (versaler, sporing 0,3 em).
@@ -30,3 +33,18 @@ export const LANGS={
 };
 export const lang=l=>LANGS[l]||LANGS.en;
 export const dateIn=(l,y,m,d)=>{const L=lang(l);return L.date(y,m,d,L.months);};
+
+// Kreditering som lisensene krever, i liten skrift nederst på plakaten (under bunnteksten, y ≤ 987).
+// Værdata: CC BY 4.0. Stedsoppslag via OpenStreetMap: ODbL.
+export const CREDIT_WEATHER = 'Weather data: ECMWF IFS and Copernicus ERA5 via Open-Meteo (CC BY 4.0)';
+export const CREDIT_PLACE = 'Place © OpenStreetMap contributors';
+export const CREDIT_TIDE = 'Tide data: Kartverket (CC BY 4.0)';
+// caption: forklaringslinjen (se captions.js). align 'end' legger linjen nede til høyre (Vindblomst med loddrett tekst).
+export function withCredit(svg, {weather=false, tide=false, place=false, caption='', align='middle', size='50x70'}={}){
+  const credit=[weather&&CREDIT_WEATHER, tide&&CREDIT_TIDE, place&&CREDIT_PLACE].filter(Boolean).join(' · ');
+  const parts=[caption, credit].filter(Boolean); if(!parts.length) return svg;
+  const [vx,vw]=paperBox(size), x=align==='end'?vx+vw-40:375, a=align==='end'?'end':'middle';
+  const lines=parts.join(' · ').length>130||align==='end'&&parts.length>1?parts:[parts.join(' · ')];
+  const t=lines.map((l,i)=>`<text x="${x}" y="${1034-(lines.length-1-i)*10}" text-anchor="${a}" font-family="Inter" font-size="6.5" fill="#8b8f86" fill-opacity="0.75">${esc(l)}</text>`).join('');
+  return svg.replace(/<\/svg>\s*$/, t+'</svg>');
+}

@@ -3,7 +3,7 @@
 // Alt er beregnet (ingen værdata), så alle datoer fungerer, også et bryllup som ikke har skjedd ennå.
 import { moonState, moonSvg, moonAlt } from './moon.js';
 import { sunpos } from './render.js';
-import { coord, footer, dateIn, lang, RUST } from './brand.js';
+import { coord, footer, dateIn, lang, RUST, paperBox } from './brand.js';
 
 export const ANLEDNINGER = {           // tittel og standard klokkeslett når kunden ikke oppgir et
   bryllup: { tittel: 'Our wedding day',  time: 14 },   // «Dagen vi giftet oss»
@@ -39,7 +39,7 @@ export function dagen({anledning='bryllup', tittel='', navn='', place, lat, lon,
   const N=288, sun=[], moon=[];
   for(let i=0;i<=N;i++){ const ms=t0+i*864e5/N; sun.push([X(i/N),Y(sunpos(ms,lat,lon)[1])]); moon.push([X(i/N),Y(moonAlt(ms,lat,lon))]); }
   const path=pts=>'M'+pts.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join('L');
-  const [vx,vw]=size==='30x40'?[-18.75,787.5]:[0,750];   // 30x40 er 3:4: litt bredere papir
+  const [vx,vw]=paperBox(size);
   const o=[`<rect x="${vx}" width="${vw}" height="1050" fill="${c.bg}"/>`,
     `<defs><clipPath id="opp"><rect x="${vx}" y="0" width="${vw}" height="${YH}"/></clipPath><clipPath id="ned"><rect x="${vx}" y="${YH}" width="${vw}" height="${1050-YH}"/></clipPath></defs>`];
   // månens vei: prikket. Solens vei: heltrukket. Begge svake under horisonten.

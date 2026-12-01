@@ -1,7 +1,7 @@
 // «Natten du ble født» (The night you were born): månen og været én bestemt natt på ett sted.
 // Etter merkevareguiden: ingen tittel på forsiden, bare navn/sted, dato og koordinater, og været som ekstra linje.
 import { moonState, moonSvg } from './moon.js';
-import { PAPER, INK, RUST, coord, footer, lang, dateIn } from './brand.js';
+import { PAPER, INK, RUST, coord, footer, lang, dateIn, paperBox } from './brand.js';
 const DARK='#22303a', LIT='#f3eee2';
 const num=v=>v.toFixed(1).replace('-','−');
 export function skyWord(w,l='en'){ const S=lang(l).sky; if(w.snow>0.05) return S[6]; if(w.rain>0.1) return w.rain>2?S[5]:S[4];
@@ -10,7 +10,7 @@ export function windWord(ms,l='en'){ return lang(l).wind[ms<1.6?0:ms<5.5?1:ms<10
 export function natten({navn='', place, lat, lon, date, hour=null, weather, sprak='en', coords=true, size='50x70'}){
   const [Y,M,D]=date.split('-').map(Number), off=(weather?.utcOffset)||0;
   const ms=Date.UTC(Y,M-1,D,hour==null?23:hour,0)-off*1e3, s=moonState(ms);
-  const [vx,vw]=size==='30x40'?[-18.75,787.5]:[0,750];   // 30x40 er 3:4
+  const [vx,vw]=paperBox(size);
   const o=[`<rect x="${vx}" width="${vw}" height="1050" fill="${PAPER}"/>`];
   // datafelt 16–82 % av høyden: stor måne og syklusen rundt (14 netter før og etter, natten i rust)
   o.push(`<circle cx="375" cy="460" r="212" fill="none" stroke="${INK}" stroke-width=".6" opacity=".35"/>`);

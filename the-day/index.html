@@ -159,13 +159,13 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
     </fieldset>
 
     <fieldset><legend>6 · Size</legend>
-      <div class="seg" id="z"><button type="button" data-v="30x40" aria-pressed="false">30×40 cm<small>NOK 449</small></button><button type="button" data-v="50x70" aria-pressed="true">50×70 cm<small>NOK 649</small></button></div>
+      <div class="seg" id="z"><button type="button" data-v="30x40" aria-pressed="false">30×40 cm<small>NOK 449</small></button><button type="button" data-v="50x70" aria-pressed="true">50×70 cm<small>NOK 649</small></button><button type="button" data-v="70x100" aria-pressed="false">70×100 cm<small>NOK 749</small></button></div>
     </fieldset>
 
     <div class="sum"><div><b id="sum-t"></b><br><span id="sum-d"></span></div><b id="sum-p">NOK 649</b></div>
     <button class="go" type="submit" id="buy">Order this poster</button>
     <p class="status" id="o-st" role="status"></p>
-    <p class="micro">Printed to order in Europe and shipped in about a week. Frame not included; the poster fits standard frames.</p>
+    <p class="micro">Printed to order in Europe and shipped in about a week. Choose a frame or a hanger above, or use your own: the poster fits standard frames.</p>
   </form>
 </section>
 
@@ -192,8 +192,9 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 // The same drawing code as the print files (../js/ is a copy of the order worker's src/).
 import { dagen, ANLEDNINGER } from '../js/dagen.js';
 import { lang } from '../js/brand.js';
-const PLACES=[["Oslo",59.91,10.75,"Europe/Oslo",true],["Stockholm",59.33,18.07,"Europe/Stockholm",true],["København",55.68,12.57,"Europe/Copenhagen",true],["Berlin",52.52,13.4,"Europe/Berlin",true],["Hamburg",53.55,9.99,"Europe/Berlin",true],["München",48.14,11.58,"Europe/Berlin",true],["Bergen",60.39,5.32,"Europe/Oslo",true],["Göteborg",57.71,11.97,"Europe/Stockholm",true],["Helsinki",60.17,24.94,"Europe/Helsinki",true],["Köln",50.94,6.96,"Europe/Berlin",true],["Frankfurt",50.11,8.68,"Europe/Berlin",true],["Trondheim",63.43,10.4,"Europe/Oslo",false],["Stavanger",58.97,5.73,"Europe/Oslo",false],["Kristiansand",58.15,8.0,"Europe/Oslo",false],["Tromsø",69.65,18.96,"Europe/Oslo",false],["Bodø",67.28,14.4,"Europe/Oslo",false],["Ålesund",62.47,6.15,"Europe/Oslo",false],["Drammen",59.74,10.2,"Europe/Oslo",false],["Fredrikstad",59.22,10.93,"Europe/Oslo",false],["Tønsberg",59.27,10.41,"Europe/Oslo",false],["Lillehammer",61.12,10.47,"Europe/Oslo",false],["Hamar",60.79,11.07,"Europe/Oslo",false],["Molde",62.74,7.16,"Europe/Oslo",false],["Arendal",58.46,8.77,"Europe/Oslo",false],["Haugesund",59.41,5.27,"Europe/Oslo",false],["Svolvær",68.23,14.57,"Europe/Oslo",false],["Alta",69.97,23.27,"Europe/Oslo",false],["Kirkenes",69.73,30.05,"Europe/Oslo",false],["Longyearbyen",78.22,15.65,"Arctic/Longyearbyen",false],["Malmö",55.6,13.0,"Europe/Stockholm",false],["Aarhus",56.16,10.2,"Europe/Copenhagen",false],["Reykjavík",64.15,-21.94,"Atlantic/Reykjavik",false],["Tórshavn",62.01,-6.77,"Atlantic/Faroe",false],["Hemsedal",60.86,8.55,"Europe/Oslo",false],["Larkollen",59.32,10.67,"Europe/Oslo",false]]; // [name, lat, lon, time zone, big city]
-const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRICE={'30x40':449,'50x70':649};
+import { tilvalg } from '../js/tilvalg.js';
+const PLACES=[["Oslo",59.91,10.75,"Europe/Oslo",true],["Stockholm",59.33,18.07,"Europe/Stockholm",true],["Copenhagen",55.68,12.57,"Europe/Copenhagen",true],["Berlin",52.52,13.4,"Europe/Berlin",true],["Hamburg",53.55,9.99,"Europe/Berlin",true],["Munich",48.14,11.58,"Europe/Berlin",true],["Bergen",60.39,5.32,"Europe/Oslo",true],["Gothenburg",57.71,11.97,"Europe/Stockholm",true],["Helsinki",60.17,24.94,"Europe/Helsinki",true],["Cologne",50.94,6.96,"Europe/Berlin",true],["Frankfurt",50.11,8.68,"Europe/Berlin",true],["Trondheim",63.43,10.4,"Europe/Oslo",false],["Stavanger",58.97,5.73,"Europe/Oslo",false],["Kristiansand",58.15,8.0,"Europe/Oslo",false],["Tromsø",69.65,18.96,"Europe/Oslo",false],["Bodø",67.28,14.4,"Europe/Oslo",false],["Ålesund",62.47,6.15,"Europe/Oslo",false],["Drammen",59.74,10.2,"Europe/Oslo",false],["Fredrikstad",59.22,10.93,"Europe/Oslo",false],["Tønsberg",59.27,10.41,"Europe/Oslo",false],["Lillehammer",61.12,10.47,"Europe/Oslo",false],["Hamar",60.79,11.07,"Europe/Oslo",false],["Molde",62.74,7.16,"Europe/Oslo",false],["Arendal",58.46,8.77,"Europe/Oslo",false],["Haugesund",59.41,5.27,"Europe/Oslo",false],["Svolvær",68.23,14.57,"Europe/Oslo",false],["Alta",69.97,23.27,"Europe/Oslo",false],["Kirkenes",69.73,30.05,"Europe/Oslo",false],["Longyearbyen",78.22,15.65,"Arctic/Longyearbyen",false],["Malmö",55.6,13.0,"Europe/Stockholm",false],["Aarhus",56.16,10.2,"Europe/Copenhagen",false],["Reykjavík",64.15,-21.94,"Atlantic/Reykjavik",false],["Tórshavn",62.01,-6.77,"Atlantic/Faroe",false],["Hemsedal",60.86,8.55,"Europe/Oslo",false],["Larkollen",59.32,10.67,"Europe/Oslo",false]]; // [name, lat, lon, time zone, big city]
+const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRICE={'30x40':449,'50x70':649,'70x100':749};
 const $=id=>document.getElementById(id);
 const S={occ:'bryllup',col:'grafitt',z:'50x70',place:'Oslo',other:null,coords:true};
 const big=PLACES.filter(p=>p[4]),rest=PLACES.filter(p=>!p[4]);
@@ -210,15 +211,15 @@ function opts(){const p=chosen(); if(!p) return null; const d=$('date').value; i
 let last=null;
 function draw(){const o=opts()||last; if(!o) return; last=o;
   $('pname').placeholder=o._name;
-  try{$('poster').innerHTML=dagen(o);}catch(e){$('st').textContent='Could not draw that date. Try another.';return;}
+  try{$('poster').innerHTML=tv.decorate(dagen(o),{place:o.place,date:o.date},S.z);}catch(e){$('st').textContent='Could not draw that date. Try another.';return;}
   $('frame').classList.toggle('small',S.z==='30x40');
   const L=lang(o.sprak), title=o.anledning==='egen'?(o.tittel||'Your title'):(L.occ[o.anledning]||ANLEDNINGER[o.anledning].tittel);
   $('sum-t').textContent=`${title}, ${o.place}`;
-  $('sum-d').textContent=`Our Day · ${o.date}${o._time?' '+o._time:''} · ${S.col==='natt'?'Night':'Light'} · ${S.z.replace('x','×')} cm · unframed`;
-  $('sum-p').textContent='NOK '+PRICE[S.z];
+  $('sum-d').textContent=`Our Day · ${o.date}${o._time?' '+o._time:''} · ${S.col==='natt'?'Night':'Light'} · ${S.z.replace('x','×')} cm · ${tv.label()}`;
+  $('sum-p').textContent=tvTotal(); tv.note('nok',S.z,(c,v)=>'NOK '+v,PRICE[S.z]);
   try{const q=new URLSearchParams({occ:S.occ,date:o.date,col:S.col,lang:o.sprak,z:S.z,place:S.place==='*'?(S.other?S.other.query:''):S.place});
     for(const [k,id] of [['time','time'],['title','title'],['names','names'],['name','pname']]) if($(id).value.trim()) q.set(k,$(id).value.trim());
-    if(!S.coords) q.set('nc','1'); history.replaceState(null,'','?'+q+'#make');}catch(_){}
+    if(!S.coords) q.set('nc','1'); tv.query(q); history.replaceState(null,'','?'+q+'#make');}catch(_){}
 }
 
 // Places: street addresses via OpenStreetMap (Nominatim, one search after typing stops), towns via Open-Meteo as fallback,
@@ -244,6 +245,8 @@ function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest
   for(const x of $(id).children) x.setAttribute('aria-pressed',x===b); if(key==='occ') $('title-box').classList.toggle('hide',S.occ!=='egen'); draw();});}
 const press=(id,key)=>{for(const x of $(id).children) x.setAttribute('aria-pressed',x.dataset.v===S[key]);};
 seg('occ','occ'); seg('col','col'); seg('z','z');
+const tv=tilvalg({pattern:'dagen', onChange:()=>draw()});
+const tvTotal=()=>{const ap=tv.price('nok',S.z,PRICE[S.z]);return ap==null?`NOK ${PRICE[S.z]} + ${tv.label()}`:`NOK ${PRICE[S.z]+ap}`;};
 let tm; const later=(fn,ms)=>{clearTimeout(tm);tm=setTimeout(fn,ms);};
 $('place').addEventListener('change',()=>{S.place=$('place').value; $('other-box').classList.toggle('hide',S.place!=='*'); $('st').textContent='';
   if(S.place==='*'){$('other').focus(); if($('other').value.trim()) findOther();} else draw();});
@@ -258,11 +261,11 @@ $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();}
 $('f').addEventListener('submit',async e=>{e.preventDefault(); const o=opts(),st=$('o-st');
   if(!o){st.textContent='Choose a place and a date first.';return;}
   if(o.anledning==='egen'&&!o.tittel){st.textContent='Write a title first.';$('title').focus();return;}
-  const order={product:`dagen-${S.z}`,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords};
+  const order={product:`dagen-${S.z}`,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords,...tv.payload()};
   st.textContent='Opening checkout …';
   try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
   catch(_){const body=`Hello,\n\nI would like to order this Our Day poster:\n\n${$('sum-t').textContent}\n${$('sum-d').textContent}\nNames: ${o.navn||'-'}\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
-    st.innerHTML=`Online checkout opens soon. <a href="mailto:hei@almanakknordik.com?subject=${encodeURIComponent('Order: Our Day · '+$('sum-t').textContent)}&body=${encodeURIComponent(body)}">Send the order by e-mail instead →</a> It is written for you.`;}});
+    st.innerHTML=`The shop opens on 15 January 2027. Your design is kept in this page’s link, so you can bookmark it and come back. <a href="mailto:hei@almanakknordik.com?subject=Tell%20me%20when%20the%20shop%20opens">Tell me when it opens →</a>`;}});
 
 // start from the link, so a finished poster can be shared
 const Q=new URLSearchParams(location.search);

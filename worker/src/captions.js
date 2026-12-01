@@ -1,4 +1,4 @@
-// Forklaringslinje (Curly 30.11.2026): én kort linje på engelsk nederst i kanten, i dempet farge, som sier hva plakaten viser.
+// Forklaringslinje (30.11.2026): én kort linje på engelsk nederst i kanten, i dempet farge, som sier hva plakaten viser.
 // På som standard; kunden kan skjule den. Kreditering som lisensen krever (f.eks. Kartverket på tidevann) står alltid, se withCredit.
 // Samme fil brukes i nettleseren (js/captions.js), så forhåndsvisningen viser nøyaktig samme tekst som trykket.
 import { MONTHS } from './brand.js';
