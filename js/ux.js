@@ -5,6 +5,8 @@
 //  3) Phone: a bar at the bottom with a small preview, price and Order, shown while the big preview is out of sight
 //  4) «Share this design»: the page link holds the whole design
 //  5) Before the shop opens: newsletter sign-up instead of an e-mail link
+//  6) A row of all nine posters at the top of the configurator: switch poster and keep place, date, name, size and frame
+//  7) Phone: the preview stays at the top of the screen while you change things below it, so every change shows at once
 import { signup, signupBand } from './nyhetsbrev.js';
 const $ = id => document.getElementById(id);
 
@@ -22,6 +24,21 @@ const CSS = `
 .mbar .mt span{display:block;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mbar button{min-height:46px;padding:0 20px;background:var(--ink);color:var(--bg);border:0;font:500 12px 'Inter',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
 @media(min-width:761px){.mbar{display:none!important}}
+.pickwrap{grid-column:1/-1;min-width:0}
+.pick{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;margin:0 0 18px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.pick a{flex:none;width:66px;text-decoration:none;color:var(--ink);font-size:12px;line-height:1.3;text-align:center}
+.pick img{display:block;width:66px;height:92px;object-fit:cover;border:1px solid var(--line);margin-bottom:6px;opacity:.85}
+.pick a:hover img{opacity:1;border-color:var(--ink)}
+.pick a[aria-current] img{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
+.pick a[aria-current]{font-weight:600}
+.pick-h{font-size:13px;font-weight:500;margin:0 0 8px}
+@media(max-width:760px){
+  .wall{position:sticky!important;top:0;z-index:20;height:46vh;padding:10px!important;box-shadow:0 10px 16px -14px #0006;align-items:center}
+  .wall .frame{width:min(100%,calc((46vh - 20px) * .68))!important}
+  .wall .frame.small{width:min(100%,calc((46vh - 20px) * .62))!important}
+  .wall .frame.a-hanger{margin-top:6%}
+  .pick a{width:62px}.pick img{width:62px;height:87px}
+}
 `;
 
 export function ux() {
@@ -29,6 +46,26 @@ export function ux() {
   if (!form || !make) return;
   if (!make.id) make.id = 'make';
   document.head.insertAdjacentHTML('beforeend', `<style>${CSS}</style>`);
+
+  // 6) poster picker
+  const PICK=[['the-night','The Night','plakat_natten_oslo.jpg'],['the-day','Our Day','plakat_dagen_oslo.jpg'],['full-moons','Full Moons','plakat_fullmaaner_oslo.jpg'],
+    ['sun-spiral','Sun Spiral','plakat_solspiral.jpg'],['light-map','Light Map','plakat_lyskart.jpg'],['snow-crystal','Snow Crystal','plakat_snokrystall.jpg'],
+    ['tide-ring','Tide Ring','plakat_tidevann.jpg'],['wind-flower','Wind Flower','plakat_vindblomst_oslo.jpg'],['solens-buer','Solens buer','plakat_solensbuer.jpg']];
+  const here = location.pathname.split('/').filter(Boolean).pop();
+  const DAY = ['the-night','the-day','sun-spiral','light-map','snow-crystal','tide-ring'];
+  const carry = to => {   // what one poster can hand to the next: the rest each page sets itself
+    const Q = new URLSearchParams(location.search), q = new URLSearchParams();
+    for (const k of ['place','z','valuta','ramme','nc','fx']) if (Q.get(k)) q.set(k, Q.get(k));
+    const d = Q.get('date') || $('date')?.value; if (d && DAY.includes(here) && DAY.includes(to)) q.set('date', d);
+    const who = Q.get('navn') || Q.get('names'); if (who) q.set(to === 'the-day' ? 'names' : 'navn', who);
+    const s = q.toString(); return `../${to}/${s ? '?' + s : ''}#make`;
+  };
+  const pick = document.createElement('div');
+  pick.innerHTML = '<p class="pick-h">Choose a poster</p><div class="pick" role="navigation" aria-label="Posters">' + PICK.map(([slug, name, img]) =>
+    `<a href="../${slug}/" data-to="${slug}"${slug === here ? ' aria-current="page"' : ''}><img src="../img/${img}" alt="" loading="lazy">${name}</a>`).join('') + '</div>';
+  pick.className = 'pickwrap'; make.prepend(pick);
+  pick.addEventListener('click', e => { const a = e.target.closest('a[data-to]'); if (a && a.dataset.to !== here) { e.preventDefault(); location.href = carry(a.dataset.to); } });
+  { const row = pick.querySelector('.pick'), cur = row.querySelector('[aria-current]'); if (cur) row.scrollLeft = cur.offsetLeft - row.clientWidth / 2 + cur.offsetWidth / 2; }
 
   // 1) calls to action
   const hero = document.querySelector('main > section.band');
