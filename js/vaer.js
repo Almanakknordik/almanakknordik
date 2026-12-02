@@ -77,7 +77,11 @@ const byLon = lon => { const h = Math.round(lon / 15); return h === 0 ? 'Etc/GMT
 export const tzFor = (cc, lon) => TZ[String(cc || '').toUpperCase()] || byLon(lon);
 
 // Place search: Nominatim first (street addresses), then Photon. {name, lat, lon, found, street, town, tz} or throws 'nf'.
+// Places picked from the suggestion list (js/stedsforslag.js): the exact point, so search() does not guess again.
+const picked = new Map();
+export const remember = (label, place) => picked.set(label, place);
 export async function search(q) {
+  if (picked.has(q)) return picked.get(q);
   let p = null;
   try { const r = await (await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&accept-language=en&q=' + encodeURIComponent(q))).json();
     if (r && r.length) { const a = r[0].address || {}, town = a.city || a.town || a.village || a.hamlet || a.municipality || '';

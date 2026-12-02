@@ -425,6 +425,7 @@ $('order').addEventListener('submit',async e=>{e.preventDefault(); const st=$('o
   catch(_){st.innerHTML='<p class="micro">The shop opens on 15 January 2027. Leave your e-mail and we tell you the day it opens.</p><div id="o-nl"></div>'; import('./js/nyhetsbrev.js').then(m=>m.signup(document.getElementById('o-nl'),{button:'Tell me'}));}});
 }
 </script>
-<script type="module">import { signupBand } from './js/nyhetsbrev.js'; signupBand();</script>
+<script type="module">import { signupBand } from './js/nyhetsbrev.js'; import { stedsforslag } from './js/stedsforslag.js'; signupBand();
+document.getElementById('place').removeAttribute('list'); stedsforslag(document.getElementById('place'), { onPick: () => document.getElementById('f').requestSubmit() }); stedsforslag(document.getElementById('o-place'), { exact: false });</script>
 </body>
 </html>

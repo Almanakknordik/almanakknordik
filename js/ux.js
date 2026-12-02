@@ -6,8 +6,10 @@
 //  4) «Share this design»: the page link holds the whole design
 //  5) Before the shop opens: newsletter sign-up instead of an e-mail link
 //  6) A row of all nine posters at the top of the configurator: switch poster and keep place, date, name, size and frame
+//  8) A list of matching places under «Place or address» while you type
 //  7) Phone: the preview stays at the top of the screen while you change things below it, so every change shows at once
 import { signup, signupBand } from './nyhetsbrev.js';
+import { stedsforslag } from './stedsforslag.js';
 const $ = id => document.getElementById(id);
 
 const CSS = `
@@ -46,6 +48,9 @@ export function ux() {
   if (!form || !make) return;
   if (!make.id) make.id = 'make';
   document.head.insertAdjacentHTML('beforeend', `<style>${CSS}</style>`);
+
+  // 8) suggestions while typing a place or address
+  for (const id of ['other', 'dplace']) stedsforslag($(id));
 
   // 6) poster picker
   const PICK=[['the-night','The Night','plakat_natten_oslo.jpg'],['the-day','Our Day','plakat_dagen_oslo.jpg'],['full-moons','Full Moons','plakat_fullmaaner_oslo.jpg'],
