@@ -1,0 +1,16 @@
+/* Tekstskala, 2. desember 2026: større tekst og tydelige nivåer.
+   Lastes etter <style id="variant"> på alle sider. */
+h1,h2{font-weight:400!important}
+h1{font-size:clamp(46px,6.4vw,88px)!important;line-height:1!important;letter-spacing:-.02em!important}
+h2{font-size:clamp(34px,4vw,52px)!important;line-height:1.06!important;letter-spacing:-.015em!important}
+h3,.faq summary{font-weight:500!important;letter-spacing:0!important}
+h3{font-size:24px!important;line-height:1.2!important}
+.faq summary{font-size:20px!important}
+.mini h3{font-size:20px!important}
+.lead{font-size:20px!important;line-height:1.5!important;color:var(--ink)!important}
+.card p,.trust span{font-size:16px!important;line-height:1.55!important}
+.log,.tag,nav a{font-size:13px!important;letter-spacing:.14em!important}
+.btn,.go,.card .more{font-size:14px!important;font-weight:600!important;letter-spacing:.1em!important}
+.band{padding-top:clamp(36px,5vw,80px)!important;padding-bottom:clamp(36px,5vw,80px)!important}
+.band.hero{padding-top:clamp(20px,4vw,56px)!important}
+@media(max-width:600px){.lead{font-size:18px!important}h3{font-size:22px!important}}
