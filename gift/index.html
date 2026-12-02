@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift card · Almanakk Nordik</title>
+<meta name="description" content="Design the poster someone gave you: type the code from your gift card and choose the day, the place and the words.">
+<link rel="canonical" href="https://almanakknordik.com/gift/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Almanakk Nordik">
+<meta property="og:title" content="Gift card">
+<meta property="og:description" content="Design the poster someone gave you: type the code from your gift card and choose the day, the place and the words.">
+<meta property="og:url" content="https://almanakknordik.com/gift/">
+<meta property="og:image" content="https://almanakknordik.com/img/plakat_natten_oslo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../img/ikon.jpg" sizes="512x512">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--bg:#efe8da;--ink:#34332f;--soft:#6b675e;--line:#d3c9b4;--acc:#a5532f;--cyan:#1f3f6b;--accink:#a5532f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) url(../img/papir.jpg);color:var(--ink);font:18px/1.6 Cardo,Georgia,serif;overflow-x:clip}
+.log{font:13px/1.6 'Anonymous Pro',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(5vw,16px);max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand b{letter-spacing:.22em;font-size:17px}.brand small{display:block;letter-spacing:.6em;font-size:10px;color:var(--soft)}
+nav a{color:var(--ink);text-decoration:none;font:13px "Anonymous Pro",monospace;letter-spacing:.14em;text-transform:uppercase;margin-left:clamp(10px,2vw,24px)}
+h1{font-size:clamp(38px,6.5vw,76px);line-height:1.02;margin:0 0 18px;font-weight:400;text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:0 0 14px;font-weight:400}
+h3{font-size:24px;margin:12px 0 2px;font-weight:400}
+p{margin:0 0 12px;max-width:62ch}
+.lead{color:var(--soft);font-size:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero img{width:100%;border-radius:4px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.card img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;display:block}
+.card p{color:var(--soft);font-size:17px}
+.poster img{aspect-ratio:5/7;box-shadow:0 18px 40px -24px #0007}
+.hero img{box-shadow:0 18px 40px -24px #0007}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+.fig{position:relative;aspect-ratio:28/13;border-radius:4px;overflow:hidden;background:#ece6da;box-shadow:0 14px 40px -20px #0006}
+.fig.tall{aspect-ratio:8/13}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13px;color:var(--soft);margin-top:8px}
+form{display:grid;gap:14px}label{font-size:13px;font-weight:500;display:block;margin-bottom:5px}
+input,select{width:100%;font:16px 'Anonymous Pro',monospace;padding:11px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);min-height:44px}
+
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;font:500 14px 'Anonymous Pro',monospace;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{min-height:48px;font:15px 'Anonymous Pro',monospace;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);border:0;border-radius:4px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{font-size:13px;color:var(--soft);min-height:1.4em}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px;margin-top:28px}
+.keys b{display:block;margin-bottom:4px}.keys span{color:var(--soft);font-size:15px}
+.line{border-top:1px solid var(--line)}
+.buy{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.buy div{border:1px solid var(--line);border-radius:4px;padding:20px}
+.buy .price{font-size:22px;font-weight:700}
+a{color:var(--accink)}
+footer{font-size:13px;color:var(--soft)}
+@media(max-width:760px){.hero,.stage{grid-template-columns:1fr} nav{display:none}}
+
+.pat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.pat img{width:100%;border-radius:4px;display:block;box-shadow:0 18px 40px -24px #0007}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px}
+@media(max-width:760px){.pat{grid-template-columns:1fr}}
+</style>
+<style id="variant">
+:root{--bg:#f7f5f0;--ink:#1f1f1d;--acc:#a5532f;--accink:#a5532f;--line:#dcd8cf;--soft:#66625b}
+body{background:var(--bg)!important;font-family:'Inter',system-ui,sans-serif!important;font-size:16px;line-height:1.65}
+h1,h2,h3,.faq summary,.card .meta b,.buy .price{font-family:'Jost',system-ui,sans-serif!important;font-weight:300!important;letter-spacing:-0.01em}
+h1{font-size:clamp(40px,5.6vw,72px)!important;line-height:1.04}
+h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margin-top:16px}
+.log,nav a,.btn,.go,.seg button,input,select,.card .meta,.card .more,.tag,.places a,label,.micro,.cap,.trust b,footer .log{font-family:'Inter',system-ui,sans-serif!important;font-weight:500}
+.log,nav a,.btn,.go,.card .more,.tag{letter-spacing:.18em!important;font-size:12px!important}
+.btn,.go{border-radius:0!important;min-height:48px} .buy>div,.places a,input,select,.seg button{border-radius:0!important;background:transparent!important}
+.seg button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.places a{font-size:13px!important}
+.hero img,.card img,.fig,.gift img{border-radius:0!important;box-shadow:none!important}
+.lead{font-size:17px!important} .card p,.trust span{font-size:15px!important}
+.sub{font-style:normal!important;font-size:14px!important}
+.brand{text-decoration:none;display:flex;align-items:center;gap:12px;color:var(--ink)} .brand .mark{flex:none} .brand .wm{font-family:'Jost',sans-serif;font-weight:400;font-size:15px;letter-spacing:.32em;color:var(--ink);text-transform:uppercase;white-space:nowrap}
+.brand .wm small{display:block;font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.5em;color:var(--soft);margin-top:2px}
+.btn{display:inline-flex;align-items:center;min-height:48px;text-transform:uppercase;padding:0 22px;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:0}
+nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px clamp(10px,2vw,24px)} nav a{margin-left:0!important} nav a.shop{border:1px solid var(--ink);padding:9px 14px}
+@media(max-width:760px){nav{display:flex!important} nav a:not(.shop){display:none}}
+
+[hidden]{display:none!important}
+.gift-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+#card svg{width:100%;height:auto;display:block;box-shadow:0 18px 40px -24px #0007;background:#f7f5f0}
+#card:empty{display:none}
+.redeem{display:flex;gap:8px;flex-wrap:wrap;max-width:460px}
+.redeem input{flex:1 1 200px;text-transform:uppercase;letter-spacing:.2em;min-height:48px}
+.redeem button,.acts button{min-height:48px;padding:0 22px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;font:500 12px 'Inter',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.acts button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.status{font-size:15px;min-height:1.4em;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px;margin-top:28px}
+.steps b{display:block;margin-bottom:4px;font-family:'Jost',sans-serif;font-weight:300;font-size:20px}.steps span{color:var(--soft);font-size:15px}
+@media(max-width:760px){.gift-wrap{grid-template-columns:1fr}}
+@media print{header,footer,#signup,.gift-text,.steps{display:none!important} .gift-wrap{display:block} #card svg{box-shadow:none;width:105mm}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><svg class="mark" viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M4 22a18 18 0 0 1 36 0M10 22a12 12 0 0 1 24 0M16 22a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="0" y1="22.4" x2="44" y2="22.4" stroke="currentColor" stroke-width="1.3"/><circle cx="22" cy="3.2" r="2.3" fill="#a5532f"/></svg><span class="wm">Almanakk Nordik</span></a>
+  <nav><a href="../#gifts">Gifts</a><a href="../#prints">Posters</a><a href="../#collection">Wallpaper</a><a href="../gift/">About</a><a class="shop" href="../#gifts">Design yours</a></nav>
+</header>
+<main>
+<section class="band gift-wrap">
+  <div class="gift-text">
+    <p class="log">Gift card</p>
+    <h1 id="h">Design your gift.</h1>
+    <p class="lead" id="lead">Someone gave you a poster of the sky on a day that matters to you. Type the code from your card, then choose the day, the place and the words.</p>
+    <form class="redeem" id="redeem" novalidate><label for="code" class="log" style="flex-basis:100%;margin:0">Your code</label><input id="code" autocomplete="off" placeholder="XXXX-XXXX" maxlength="9" inputmode="text"><button type="submit">Start</button></form>
+    <p class="status" id="st" role="status"></p>
+    <div class="acts" id="acts" hidden><button type="button" id="print">Print the card</button><button type="button" class="ghost" id="copy">Copy the link</button></div>
+  </div>
+  <div id="card"></div>
+</section>
+<section class="band steps" aria-label="How it works">
+  <div><b>1 · Your code</b><span>The code on the card holds the poster, its size and any frame. It is already paid for, shipping included.</span></div>
+  <div><b>2 · Your day</b><span>Pick the date and the place yourself. The preview changes as you go.</span></div>
+  <div><b>3 · To your door</b><span>Printed in Europe close to you and sent to the address you choose.</span></div>
+</section>
+</main>
+<footer class="band line">
+  <p class="log">Almanakk Nordik · hei@almanakknordik.com</p>
+  <p>Nothing is invented. Weather data from Open-Meteo.com (CC BY 4.0). Moon and sun computed from astronomical formulas. Designed in Norway.</p>
+  <p><a href="../about/">About</a> · <a href="../privacy/">Privacy and contact</a></p>
+</footer>
+<script type="module">
+import { giftCard, cleanCode } from '../js/gavekort.js';
+import { signupBand } from '../js/nyhetsbrev.js';
+const API='https://bestill.almanakknordik.com/gavekort', $=id=>document.getElementById(id), Q=new URLSearchParams(location.search);
+const st=$('st'), say=t=>{st.textContent=t;};
+const offline='The gift card service is not open yet. It opens with the shop on 15 January. Questions: hei@almanakknordik.com';
+async function get(q){ const r=await fetch(API+'?'+q); if(!r.ok&&r.status!==400) throw new Error(r.status); return r.json(); }
+// The giver comes back here from payment (?s=): show the card with its code, ready to print or send.
+async function issued(s){
+  $('h').textContent='Your gift card is ready.'; $('lead').textContent='Print it, or send the link. The person you give it to designs the poster with the code.';
+  $('redeem').hidden=true; say('Making your card …');
+  for(let i=0;i<10;i++){
+    let g; try{ g=await get('s='+encodeURIComponent(s)); }catch(e){ say(offline); return; }
+    if(g.code){ $('card').innerHTML=giftCard({...g,product:g.product,code:g.code}); say(`Code ${g.code}. Keep it safe: it can be used once.`); $('acts').hidden=false;
+      const link=`https://almanakknordik.com/gift/?code=${g.code}`;
+      $('print').onclick=()=>print();
+      $('copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(link); say('Link copied: '+link); }catch(_){ say(link); } };
+      return; }
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  say('Your payment went through, but the card is taking longer than usual. Reload in a minute, or write to hei@almanakknordik.com with your receipt.');
+}
+// The recipient types the code: check it and open the right configurator in gift mode.
+async function redeem(raw){
+  const code=cleanCode(raw); $('code').value=code;
+  if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)){ say('The code has 8 letters and numbers, like ABCD-2345.'); $('code').focus(); return; }
+  say('Checking the code …'); let g;
+  try{ g=await get('code='+encodeURIComponent(code)); }catch(e){ say(offline); return; }
+  if(g.used){ say('This code has already been used. If that seems wrong, write to hei@almanakknordik.com.'); return; }
+  if(!g.ok||!g.slug){ say('We could not find that code. Check the letters and try again.'); return; }
+  const q=new URLSearchParams({gave:code,z:g.size}); if(g.tilkjop&&g.tilkjop!=='ingen') q.set('ramme',g.tilkjop);
+  location.href=`../${g.slug}/?${q}`;
+}
+$('redeem').addEventListener('submit',e=>{e.preventDefault(); redeem($('code').value);});
+if(Q.get('s')) issued(Q.get('s')); else if(Q.get('code')) redeem(Q.get('code'));
+signupBand();
+</script>
+</body>
+</html>

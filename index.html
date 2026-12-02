@@ -167,7 +167,7 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
     <a class="card occ-c" href="sun-spiral/"><img src="img/plakat_solspiral.jpg" alt="Sun Spiral poster" loading="lazy" width="900" height="1260"><h3>A first home</h3><p>A year of daylight where you live, with your day in rust.</p><span class="more">Design yours →</span></a>
     <a class="card occ-c" href="light-map/"><img src="img/plakat_lyskart.jpg" alt="Light Map poster" loading="lazy" width="900" height="1260"><h3>In memory</h3><p>The light of their year, with the day and the minute marked.</p><span class="more">Design yours →</span></a>
   </div>
-  <p class="micro" style="margin-top:18px">Coming in 2027: milestones from a birth date, like the 10,000th day and the night the moon comes home.</p>
+  <p class="micro" style="margin-top:18px">Milestones from a birth date, like the 10,000th day and the year the moon comes home. <a href="milestones/">Find their milestones →</a> · Got a gift card? <a href="gift/">Design your gift →</a></p>
 </section>
 
 <section class="band trust" aria-label="Why Almanakk Nordik">
@@ -222,7 +222,7 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
     <div class="card"><img src="img/maane.jpg" alt="Moon Calendar with moon phases" loading="lazy"><h3><a href="moon-calendar/">Moon Calendar</a></h3><p>Every night of a year, one month per row.</p></div>
     <div class="card"><img src="img/solbuer.jpg" alt="Sun Paths mural with arcs of the sun through the year" loading="lazy"><h3><a href="sun-paths/">Sun Paths</a></h3><p>The sun's arc, from winter to midsummer.</p></div>
   </div>
-  <p style="margin-top:22px"><a class="btn ghost" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">Ask about wallpaper</a></p>
+  <p style="margin-top:22px"><a class="btn ghost" href="mailto:hei@almanakknordik.com?subject=Wallpaper">Ask about wallpaper</a></p>
 </section>
 
 <section class="band line" id="buy">
@@ -230,7 +230,7 @@ h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margi
   <h2>Choose your print</h2>
   <div class="buy">
     <div><h3>Posters made for you</h3><p>A name, a date and a place. Designed in your browser, printed in Europe.</p><p class="price">From NOK 449</p><a class="btn" href="#gifts">Design yours</a></div>
-    <div><h3>Wallpaper and murals</h3><p>The collection by the roll, or a mural made to the size of your wall.</p><p class="price">Mural from NOK 590 / m²</p><a class="btn ghost" href="ETSY_SHOP_URL?section_id=ETSY_SECTION_WALLPAPER">Ask about wallpaper</a></div>
+    <div><h3>Wallpaper and murals</h3><p>The collection by the roll, or a mural made to the size of your wall.</p><p class="price">Mural from NOK 590 / m²</p><a class="btn ghost" href="mailto:hei@almanakknordik.com?subject=Wallpaper">Ask about wallpaper</a></div>
     <div id="own"><span class="tag" style="align-self:flex-start">Your place and year</span><h3>Regn og sol or Solens buer</h3><p>Any place, any year from 1950.</p>
       <div class="findbar"><p class="log" id="places-head">Ready-made places</p><button type="button" class="near" id="near">◎ Nearest to me</button></div>
       <div class="places" id="places"></div>
@@ -286,9 +286,12 @@ let cc=(q||'').toUpperCase();
 if(!C[cc]){ let tz=''; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(_){}
   cc=TZ[tz]||LANG[(navigator.language||'').slice(0,2).toLowerCase()]||''; }
 const $=id=>document.getElementById(id);
-const url=p=>`ETSY_SHOP_URL?search_query=${encodeURIComponent(p)}`;
-// Until the Etsy shop is open (ETSY_SHOP_URL not yet replaced), send buyers to the own-place order form instead of a broken link.
+// The Etsy shop opens around 10 Dec. Until ETSY_SHOP_URL is replaced, place links go to the own-place order form
+// (with the place filled in), so no link on the page is dead.
 const SHOP_LIVE=!'ETSY_SHOP_URL'.startsWith('ETSY');
+const url=p=>SHOP_LIVE?`ETSY_SHOP_URL?search_query=${encodeURIComponent(p)}`:'#own';
+document.addEventListener('click',e=>{ const a=e.target.closest('a[href="#own"]'); const o=$('o-place');
+  if(a&&o&&!SHOP_LIVE&&(a.closest('#places')||(a.closest('#near-st')&&!/own place/.test(a.textContent)))) o.value=a.textContent.trim(); });
 function fixLinks(){
   if(SHOP_LIVE) return;
   document.querySelectorAll('a[href^="ETSY"]').forEach(a=>{

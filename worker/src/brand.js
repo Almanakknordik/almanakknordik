@@ -34,13 +34,24 @@ export const LANGS={
 export const lang=l=>LANGS[l]||LANGS.en;
 export const dateIn=(l,y,m,d)=>{const L=lang(l);return L.date(y,m,d,L.months);};
 
+// Kundens egen linje: plasseres 46 enheter over bunntekstens tittel (Jost 30), i tittelens farge. Maks 60 tegn.
+export const LINE_MAX=60;
+export function ownLine(svg, line){
+  const t=String(line||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,LINE_MAX); if(!t) return svg;
+  const hits=[...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-family="Jost" font-weight="400" font-size="30" text-anchor="middle" fill="([^"]+)"/g)];
+  const h=hits[hits.length-1], x=h?h[1]:375, y=h?+h[2]-46:884, fill=h?h[3]:'#8b8f86';
+  return svg.replace(/<\/svg>\s*$/, `<text x="${x}" y="${y}" font-family="Jost" font-weight="300" font-size="19" text-anchor="middle" fill="${fill}" fill-opacity="0.9">${esc(t)}</text></svg>`);
+}
+
 // Kreditering som lisensene krever, i liten skrift nederst på plakaten (under bunnteksten, y ≤ 987).
 // Værdata: CC BY 4.0. Stedsoppslag via OpenStreetMap: ODbL.
 export const CREDIT_WEATHER = 'Weather data: ECMWF IFS and Copernicus ERA5 via Open-Meteo (CC BY 4.0)';
 export const CREDIT_PLACE = 'Place © OpenStreetMap contributors';
 export const CREDIT_TIDE = 'Tide data: Kartverket (CC BY 4.0)';
 // caption: forklaringslinjen (se captions.js). align 'end' legger linjen nede til høyre (Vindblomst med loddrett tekst).
-export function withCredit(svg, {weather=false, tide=false, place=false, caption='', align='middle', size='50x70'}={}){
+// line: kundens egen linje (2.12.2026), Jost Light rett over navnet/stedet i bunnteksten, i samme farge.
+export function withCredit(svg, {weather=false, tide=false, place=false, caption='', align='middle', size='50x70', line=''}={}){
+  svg=ownLine(svg,line);
   const credit=[weather&&CREDIT_WEATHER, tide&&CREDIT_TIDE, place&&CREDIT_PLACE].filter(Boolean).join(' · ');
   const parts=[caption, credit].filter(Boolean); if(!parts.length) return svg;
   const [vx,vw]=paperBox(size), x=align==='end'?vx+vw-40:375, a=align==='end'?'end':'middle';

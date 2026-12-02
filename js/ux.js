@@ -10,6 +10,8 @@
 //  7) Phone: the preview stays at the top of the screen while you change things below it, so every change shows at once
 import { signup, signupBand } from './nyhetsbrev.js';
 import { stedsforslag } from './stedsforslag.js';
+import { seOppCard } from './seopp.js';
+import { PLACES } from './konfig.js';
 const $ = id => document.getElementById(id);
 
 const CSS = `
@@ -26,6 +28,10 @@ const CSS = `
 .mbar .mt span{display:block;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mbar button{min-height:46px;padding:0 20px;background:var(--ink);color:var(--bg);border:0;font:500 12px 'Inter',system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
 @media(min-width:761px){.mbar{display:none!important}}
+.seopp{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.seopp-img svg{display:block;width:120px;height:auto;box-shadow:0 8px 18px -12px #0007}
+.seopp b{display:block;font-weight:500;font-size:15px}.seopp span{display:block;font-size:13.5px;color:var(--soft);line-height:1.45}
+#f.giftmode .seopp{display:none}
 .pickwrap{grid-column:1/-1;min-width:0}
 .pick{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;margin:0 0 18px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .pick a{flex:none;width:66px;text-decoration:none;color:var(--ink);font-size:12px;line-height:1.3;text-align:center}
@@ -96,8 +102,8 @@ export function ux() {
       const fs = d.querySelector('fieldset'); if (fs) fs.querySelector('legend').textContent = 'Change or leave out';
       sum.before(d);
     }
-    let n = 0;
-    for (const lg of form.querySelectorAll(':scope > fieldset > legend')) lg.textContent = lg.textContent.replace(/^\s*\d+\s*·/, `${++n} ·`);
+    const renumber = () => { let n = 0; for (const lg of form.querySelectorAll(':scope > fieldset > legend')) if (/^\s*\d+\s*·/.test(lg.textContent)) { const t = lg.textContent.replace(/^\s*\d+\s*·/, `${++n} ·`); if (t !== lg.textContent) lg.textContent = t; } };
+    renumber(); new MutationObserver(renumber).observe(form, { childList: true });
   }
 
   // 4) share
@@ -138,6 +144,16 @@ export function ux() {
     io.observe(wall); io.observe(buy); io.observe(form);
     img.addEventListener('click', () => wall.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     bar.querySelector('button').addEventListener('click', () => { (sum || buy).scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => buy.click(), 350); });
+  }
+
+  // 9) «Look up» card: shown under the order button for the chosen place, included in the parcel
+  if (sum && !/regn-og-sol/.test(location.pathname)) {
+    sum.insertAdjacentHTML('beforebegin', `<div class="seopp" id="seopp"><div class="seopp-img" id="seopp-img"></div><div><b>Included: a Look up card</b><span>The next full moons over your place, and three things to notice this month. So the poster also sends you outside.</span></div></div>`);
+    const show = d => { if (!d || !Number.isFinite(d.lat)) return; const k = `${d.lat},${d.lon}`; if (show.k === k) return; show.k = k;
+      try { $('seopp-img').innerHTML = seOppCard({ name: d.name, lat: d.lat, lon: d.lon, tz: d.tz || 'Europe/Oslo' }); } catch (_) {} };
+    document.addEventListener('an:place', e => show(e.detail));
+    const qp = new URLSearchParams(location.search).get('place'), p = PLACES.find(x => x[0] === qp) || PLACES[0];
+    setTimeout(() => { if (!show.k) show({ name: p[0], lat: p[1], lon: p[2], tz: p[3] }); }, 1500);
   }
 
   // 5) sign-up where the order message says the shop is not open yet

@@ -43,6 +43,7 @@ export function konfig(cfg){
     if(my!==seq) return;
     svg=tv.decorate(svg,{place:c.name,year:+c.year||null,date:c.date,version:c.version,style:c.style,...(cfg.capArgs?cfg.capArgs(c):{})},S.z);
     $('poster').innerHTML=svg; $('frame').classList.toggle('small',S.z==='30x40');
+    document.dispatchEvent(new CustomEvent('an:place',{detail:{name:c._name,lat:c.lat,lon:c.lon,tz:c.tz}}));   // «Look up»-kortet (ux.js)
     if(/^Could not|^Choose/.test($('st').textContent)) $('st').textContent='';
     $('sum-t').textContent=cfg.title(c); $('sum-d').textContent=`${cfg.name} · ${cfg.detail(c)} · ${S.z.replace('x','×')} cm · ${tv.label()}`; $('sum-p').textContent=total();
     try{const q=new URLSearchParams({place:S.place==='*'?(S.other?S.other.query:''):S.place,z:S.z,valuta:S.cur});
