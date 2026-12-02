@@ -63,14 +63,19 @@ export function visning(){
   const tog=wall.querySelector('.vis-tog');
   tog.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; mode=b.dataset.m; try{localStorage.setItem('an-vis',mode);}catch(_){} layout();});
   let cur={size:'50x70',kind:'none',frame:'eik'};
-  function outer(){ const [w,h]=PAPER[cur.size]||PAPER['50x70'];
+  // Papirformatet tas fra tegningen som faktisk vises (viewBox), ikke bare fra valget: mens en ny tegning lages,
+  // eller når datoen er ugyldig og den gamle står, får papiret aldri et annet format enn bildet på det.
+  const shown=()=>{const svg=poster.tagName.toLowerCase()==='svg'?poster:poster.querySelector('svg'), vb=svg&&svg.viewBox&&svg.viewBox.baseVal;
+    if(!vb||!vb.width||!vb.height) return cur.size; const a=vb.width/vb.height;
+    return Math.abs(a-.75)<.01?'30x40':Math.abs(a-.7)<.006?'70x100':Math.abs(a-5/7)<.006?'50x70':cur.size;};
+  function outer(){ const [w,h]=PAPER[shown()]||PAPER['50x70'];
     if(cur.kind==='frame') return {w:w+2*(FACE-LIP), h:h+2*(FACE-LIP), top:0};
     if(cur.kind==='hanger') return {w:w+2*OVER, h:h+2*(RAIL-CLAMP), top:8};   // snoren over
     return {w, h, top:0}; }
   function layout(){
     for(const x of tog.children) x.setAttribute('aria-pressed',x.dataset.m===mode);
     wall.classList.toggle('vis-room',mode==='room');
-    const [pw,ph]=PAPER[cur.size]||PAPER['50x70'], o=outer();
+    const size=shown(), [pw,ph]=PAPER[size]||PAPER['50x70'], o=outer();
     fr.style.setProperty('--pw',pw); fr.style.setProperty('--ph',ph);
     const F=FRAMES[cur.frame]||FRAMES.eik; F.forEach((c,i)=>fr.style.setProperty('--f'+i,c));
     fr.style.setProperty('width','auto','important');
@@ -78,15 +83,21 @@ export function visning(){
     const W=wall.clientWidth-padX, Hmax=(matchMedia('(max-width:760px)').matches?wall.clientHeight-padY:Math.min(innerHeight*.78,900))||600;
     let cm;
     if(mode==='room'){
-      const sw=Math.min(W, Hmax*ROOM.ratio); stage.style.width=sw+'px'; stage.style.height=(sw/ROOM.ratio)+'px';
-      cm=sw*ROOM.perCm;
-      fr.style.left=(sw*ROOM.cx-o.w*cm/2+(cur.kind==='hanger'?OVER*cm:0))+'px';
-      fr.style.top=(sw/ROOM.ratio*ROOM.bottom-o.h*cm)+'px';
+      // På smal skjerm fyller rommet hele flaten og zoomes inn rundt plakaten (kommoden er fortsatt med som målestokk),
+      // ellers blir 30×40 et frimerke. På PC vises hele bildet.
+      const narrow=W<520, sw=narrow?W:Math.min(W, Hmax*ROOM.ratio), sh=narrow?Hmax:sw/ROOM.ratio; stage.style.width=sw+'px'; stage.style.height=sh+'px';
+      const bw=narrow?Math.max(sw, sh*ROOM.ratio):sw, per=bw*ROOM.perCm, Z=narrow?Math.max(1,Math.min(1.9,.56*sh/((o.h+o.top)*per))):1;
+      const pw2=bw*Z, ph2=pw2/ROOM.ratio, clamp=(v,lo)=>Math.min(0,Math.max(lo,v));
+      const ox=clamp(sw/2-pw2*ROOM.cx, sw-pw2), oy=clamp(.64*sh-ph2*ROOM.bottom, sh-ph2);
+      stage.style.backgroundSize=`${pw2}px ${ph2}px`; stage.style.backgroundPosition=`${ox}px ${oy}px`;
+      cm=pw2*ROOM.perCm;
+      fr.style.left=(ox+pw2*ROOM.cx-o.w*cm/2+(cur.kind==='hanger'?OVER*cm:0))+'px';
+      fr.style.top=(oy+ph2*ROOM.bottom-o.h*cm)+'px';
     } else {
-      stage.style.width=''; stage.style.height='';
+      stage.style.width=''; stage.style.height=''; stage.style.backgroundSize=''; stage.style.backgroundPosition='';
       fr.style.left=''; fr.style.top='';
       // nærbilde: så stort som plassen gir, men 30×40 litt mindre enn de store, så størrelsene føles forskjellige
-      const maxW=Math.min(W*.86, cur.size==='30x40'?380:cur.size==='50x70'?440:470);
+      const maxW=Math.min(W*.86, size==='30x40'?380:size==='50x70'?440:470);
       cm=Math.min(maxW/o.w, Hmax*.9/(o.h+o.top));
     }
     wall.style.setProperty('--cm',cm.toFixed(3)+'px');
@@ -95,6 +106,7 @@ export function visning(){
     stage.style.paddingTop=mode==='room'?'':(o.top*cm)+'px';
   }
   new ResizeObserver(()=>layout()).observe(wall);
+  new MutationObserver(()=>layout()).observe(poster,{childList:true,attributes:true,attributeFilter:['viewBox']});
   addEventListener('resize',layout);
   return {update(next){ cur={...cur,...next}; layout(); }};
 }

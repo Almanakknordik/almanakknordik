@@ -38,8 +38,13 @@ export const dateIn=(l,y,m,d)=>{const L=lang(l);return L.date(y,m,d,L.months);};
 export const LINE_MAX=60;
 export function ownLine(svg, line){
   const t=String(line||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,LINE_MAX); if(!t) return svg;
-  const hits=[...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-family="Jost" font-weight="400" font-size="30" text-anchor="middle" fill="([^"]+)"/g)];
-  const h=hits[hits.length-1], x=h?h[1]:375, y=h?+h[2]-46:884, fill=h?h[3]:'#8b8f86';
+  // Tittelen (Jost 400/30) kan ha flere attributter imellom (Vindblomst har letter-spacing), så hvert attributt leses for seg.
+  const hits=[...svg.matchAll(/<text\b[^>]*>/g)].map(m=>m[0]).filter(t=>/font-family="Jost"/.test(t)&&/font-weight="400"/.test(t)&&/font-size="30"/.test(t)&&/text-anchor="middle"/.test(t))
+    .map(t=>[t,(t.match(/ x="([\d.]+)"/)||[])[1],(t.match(/ y="([\d.]+)"/)||[])[1],(t.match(/ fill="([^"]+)"/)||[])[1]]).filter(h=>h[1]&&h[2]&&h[3]);
+  // Uten Jost 30-tittel (f.eks. Vindblomst Headline/Vertical): tittelfargen fra første Jost-tekst, og linjen rett over bunnteksten.
+  const tags=[...svg.matchAll(/<text\b[^>]*>/g)].map(m=>m[0]), jost=tags.find(t=>/font-family="Jost"/.test(t)&&!/fill-opacity/.test(t));
+  const foot=tags.filter(t=>!/transform=/.test(t)&&/font-family="Inter"/.test(t)&&!/font-size="6\.5"/.test(t)).map(t=>+((t.match(/ y="([\d.]+)"/)||[])[1])).filter(y=>y>900&&y<1000);
+  const h=hits[hits.length-1], x=h?h[1]:375, y=h?+h[2]-46:foot.length?Math.min(...foot)-34:884, fill=h?h[3]:((jost||'').match(/ fill="([^"]+)"/)||[])[1]||'#8b8f86';
   return svg.replace(/<\/svg>\s*$/, `<text x="${x}" y="${y}" font-family="Jost" font-weight="300" font-size="19" text-anchor="middle" fill="${fill}" fill-opacity="0.9">${esc(t)}</text></svg>`);
 }
 

@@ -66,7 +66,7 @@ export function ux() {
   const DAY = ['the-night','the-day','sun-spiral','light-map','snow-crystal','tide-ring'];
   const carry = to => {   // what one poster can hand to the next: the rest each page sets itself
     const Q = new URLSearchParams(location.search), q = new URLSearchParams();
-    for (const k of ['place','z','valuta','ramme','nc','fx']) if (Q.get(k)) q.set(k, Q.get(k));
+    for (const k of ['place','z','valuta','ramme','nc','fx','linje','name']) if (Q.get(k)) q.set(k, Q.get(k));   // linje: kundens egen linje
     const d = Q.get('date') || $('date')?.value; if (d && DAY.includes(here) && DAY.includes(to)) q.set('date', d);
     const who = Q.get('navn') || Q.get('names'); if (who) q.set(to === 'the-day' ? 'names' : 'navn', who);
     const s = q.toString(); return `../${to}/${s ? '?' + s : ''}#make`;

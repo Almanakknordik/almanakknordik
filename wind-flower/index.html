@@ -279,7 +279,8 @@ function draw(){
   const svg=$('poster'), small=S.z==='30x40';
   // Papiret per størrelse (som brand.js paperBox): 30×40 (3:4) litt bredere, 70×100 (7:10) litt smalere enn 5:7.
   svg.setAttribute('viewBox',small?'-18.75 0 787.5 1050':S.z==='70x100'?'7.5 0 735 1050':'0 0 750 1050');
-  const cap=tv?tv.decorate('<svg></svg>',{place:c.name,year:c.year,date:c.date,version:c.kind,style:S.s},S.z).slice(5,-6):'';
+  // hele tegningen sendes med, så egen linje får tittelens farge og plass (som i trykket); bare tilleggene tas ut
+  const cap=tv?tv.decorate(`<svg>${inner}</svg>`,{place:c.name,year:c.year,date:c.date,version:c.kind,style:S.s},S.z).slice(5+inner.length,-6):'';
   svg.innerHTML=`<title id="ptitle">Poster preview: ${esc(label(c))}</title><rect x="-20" y="0" width="790" height="1050" fill="${NIGHT}"/>${inner}${cap}`;
   svg.querySelectorAll('text[data-fit]').forEach(el=>{const max=+el.dataset.fit,w=el.getComputedTextLength?el.getComputedTextLength():0;
     if(w>max){const f=parseFloat(el.getAttribute('font-size'))*max/w;el.setAttribute('font-size',f1(f));el.setAttribute('letter-spacing',f1(parseFloat(el.getAttribute('letter-spacing'))*max/w));}});

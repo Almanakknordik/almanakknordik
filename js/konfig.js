@@ -36,21 +36,31 @@ export function konfig(cfg){
   const chosen=()=>{if(S.place!=='*'){const p=PLACES.find(p=>p[0]===S.place);return {name:p[0],lat:p[1],lon:p[2],tz:p[3]};} return S.other;};
   const ctx=()=>{const p=chosen(); if(!p) return null; const c={...S,_name:p.name,name:$('pname').value.trim()||p.name,lat:p.lat,lon:p.lon,tz:p.tz,size:S.z};
     for(const id of cfg.fields||[]) c[id]=$(id).value.trim(); return c;};
+  // Lenken (adressefeltet) lagres også når tegningen feiler, så størrelse, ramme og egen linje ikke går tapt (2.12.2026)
+  function saveLink(){
+    try{const q=new URLSearchParams({place:S.place==='*'?(S.other?S.other.query:''):S.place,z:S.z,valuta:S.cur});
+      for(const k of Object.keys(cfg.segs||{})) q.set(k,S[k]);
+      for(const id of cfg.fields||[]) if($(id).value.trim()) q.set(id,$(id).value.trim());
+      if($('pname').value.trim()) q.set('name',$('pname').value.trim()); if(!S.coords) q.set('nc','1'); tv.query(q);
+      history.replaceState(null,'','?'+q+'#make');}catch(_){}
+  }
+  // En lenke med ugyldig dato eller sted skal ikke gi tom plakat: vis eksempeldagen i Oslo, meldingen forteller hva som må endres.
+  const EXAMPLE=()=>cfg.product==='tidevann'?'2027-06-21':'2025-06-21';
+  async function example(c){ try{ const p=PLACES[0], f={...c,_name:p[0],name:c.name===c._name?p[0]:c.name,lat:p[1],lon:p[2],tz:p[3]};
+      if('date' in f) f.date=EXAMPLE(); if(cfg.check&&cfg.check(f)) return;
+      $('poster').innerHTML=tv.decorate(await cfg.draw(f),{place:f.name,year:+f.year||null,date:f.date,version:f.version,style:f.style,...(cfg.capArgs?cfg.capArgs(f):{})},S.z);
+    }catch(_){} }
   let seq=0;
   async function draw(){const c=ctx(); if(!c) return; const my=++seq; $('pname').placeholder=c._name;
-    const err=cfg.check?cfg.check(c):''; if(err){$('st').textContent=err; return;}
-    let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='nodata'?(cfg.noData||'There is no preview for that yet. Try a place from the list.'):e.message==='data'?'Could not fetch the weather just now. Try again in a moment.':'Could not draw that. Try another choice.';return;}
+    const err=cfg.check?cfg.check(c):''; if(err){$('st').textContent=err; saveLink(); if(!$('poster').querySelector('svg')) await example(c); return;}
+    let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='nodata'?(cfg.noData||'There is no preview for that yet. Try a place from the list.'):e.message==='data'?'Could not fetch the weather just now. Try again in a moment.':'Could not draw that. Try another choice.'; if(my===seq){ saveLink(); if(!$('poster').querySelector('svg')) await example(c); } return;}
     if(my!==seq) return;
     svg=tv.decorate(svg,{place:c.name,year:+c.year||null,date:c.date,version:c.version,style:c.style,...(cfg.capArgs?cfg.capArgs(c):{})},S.z);
     $('poster').innerHTML=svg; $('frame').classList.toggle('small',S.z==='30x40');
     document.dispatchEvent(new CustomEvent('an:place',{detail:{name:c._name,lat:c.lat,lon:c.lon,tz:c.tz}}));   // «Look up»-kortet (ux.js)
     if(/^Could not|^Choose/.test($('st').textContent)) $('st').textContent='';
     $('sum-t').textContent=cfg.title(c); $('sum-d').textContent=`${cfg.name} · ${cfg.detail(c)} · ${S.z.replace('x','×')} cm · ${tv.label()}`; $('sum-p').textContent=total();
-    try{const q=new URLSearchParams({place:S.place==='*'?(S.other?S.other.query:''):S.place,z:S.z,valuta:S.cur});
-      for(const k of Object.keys(cfg.segs||{})) q.set(k,S[k]);
-      for(const id of cfg.fields||[]) if($(id).value.trim()) q.set(id,$(id).value.trim());
-      if($('pname').value.trim()) q.set('name',$('pname').value.trim()); if(!S.coords) q.set('nc','1'); tv.query(q);
-      history.replaceState(null,'','?'+q+'#make');}catch(_){}
+    saveLink();
   }
   async function findOther(){const q=$('other').value.trim(),st=$('st'); if(!q) return; st.textContent='Looking up the place …';
     try{S.other=await geocode(q); st.textContent=`Found: ${S.other.found}.`; draw();}
@@ -84,7 +94,7 @@ export function konfig(cfg){
   for(const [k,v] of Object.entries(cfg.segs||{})) if([...$(v.id).children].some(x=>x.dataset.v===Q.get(k))) S[k]=Q.get(k);
   for(const id of cfg.fields||[]) if(Q.get(id)) $(id).value=Q.get(id);
   // An example day, so the preview is never empty when the page opens (midsummer; tides use the 2027 tables).
-  if($('date')&&!$('date').value) $('date').value=cfg.product==='tidevann'?'2027-06-21':'2025-06-21';
+  if($('date')&&!$('date').value) $('date').value=EXAMPLE();
   if(Q.get('name')) $('pname').value=Q.get('name').slice(0,40);
   if(Q.get('nc')==='1'){S.coords=false;$('coords').checked=false;}
   press();
