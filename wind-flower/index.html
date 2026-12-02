@@ -275,8 +275,8 @@ function draw(){
   const c=current()||last; if(!c) return; last=c;
   const inner=c.kind==='year'?yearPoster(S.s,c.name,c.year,c.lat,c.lon,c.H):dayPoster(S.s,c.name,c.title,c.storm,c.date,c.lat,c.lon,c.hrs);
   const svg=$('poster'), small=S.z==='30x40';
-  // 30x40 is 3:4, the design is 5:7: the paper gets a little more width on each side.
-  svg.setAttribute('viewBox',small?'-18.75 0 787.5 1050':'0 0 750 1050');
+  // Papiret per størrelse (som brand.js paperBox): 30×40 (3:4) litt bredere, 70×100 (7:10) litt smalere enn 5:7.
+  svg.setAttribute('viewBox',small?'-18.75 0 787.5 1050':S.z==='70x100'?'7.5 0 735 1050':'0 0 750 1050');
   const cap=tv?tv.decorate('<svg></svg>',{place:c.name,year:c.year,date:c.date,version:c.kind,style:S.s},S.z).slice(5,-6):'';
   svg.innerHTML=`<title id="ptitle">Poster preview: ${esc(label(c))}</title><rect x="-20" y="0" width="790" height="1050" fill="${NIGHT}"/>${inner}${cap}`;
   svg.querySelectorAll('text[data-fit]').forEach(el=>{const max=+el.dataset.fit,w=el.getComputedTextLength?el.getComputedTextLength():0;

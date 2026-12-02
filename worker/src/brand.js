@@ -44,6 +44,7 @@ export function ownLine(svg, line){
 }
 
 // Kreditering som lisensene krever, i liten skrift nederst på plakaten (under bunnteksten, y ≤ 987).
+// Siste grunnlinje y=1013 (2.12.2026, før 1034): minst 3 % fri kant nederst, så ramme og oppheng ikke dekker linjen.
 // Værdata: CC BY 4.0. Stedsoppslag via OpenStreetMap: ODbL.
 export const CREDIT_WEATHER = 'Weather data: ECMWF IFS and Copernicus ERA5 via Open-Meteo (CC BY 4.0)';
 export const CREDIT_PLACE = 'Place © OpenStreetMap contributors';
@@ -56,6 +57,6 @@ export function withCredit(svg, {weather=false, tide=false, place=false, caption
   const parts=[caption, credit].filter(Boolean); if(!parts.length) return svg;
   const [vx,vw]=paperBox(size), x=align==='end'?vx+vw-40:375, a=align==='end'?'end':'middle';
   const lines=parts.join(' · ').length>130||align==='end'&&parts.length>1?parts:[parts.join(' · ')];
-  const t=lines.map((l,i)=>`<text x="${x}" y="${1034-(lines.length-1-i)*10}" text-anchor="${a}" font-family="Inter" font-size="6.5" fill="#8b8f86" fill-opacity="0.75">${esc(l)}</text>`).join('');
+  const t=lines.map((l,i)=>`<text x="${x}" y="${1013-(lines.length-1-i)*9.5}" text-anchor="${a}" font-family="Inter" font-size="6.5" fill="#8b8f86" fill-opacity="0.75">${esc(l)}</text>`).join('');
   return svg.replace(/<\/svg>\s*$/, t+'</svg>');
 }
