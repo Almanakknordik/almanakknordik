@@ -231,6 +231,9 @@ function flower(H,cx,cy,s){const P=pol(cx,cy),sec=Array.from({length:16},()=>[0,
 // Day: 24 petals, one per hour (midnight on top, clockwise), length = mean wind (20 m/s = full), colour = gusts
 // (sage, gold at 20 m/s, light rust 20-28, dark rust over 28 m/s). The needle points to where the day's wind came from.
 function dayFlower(hrs,cx,cy,s){const P=pol(cx,cy);let o='',u=0,v=0;
+  // own date: the hourly wind is fetched when the poster is made, so the preview shows a quiet placeholder flower
+  if(!hrs){for(let h=0;h<24;h++) o+=petal(P,h*15,5.6,48*s,(150+60*Math.abs(Math.sin(h*0.7+1)))*s,MUTED,3);
+    return `<g opacity=".28">${o}</g><circle cx="${cx}" cy="${cy}" r="${f1(52*s)}" fill="${DARK}"/>`;}
   hrs.forEach(([d,sp,g],h)=>{const r=(70+225*Math.min(1,sp/20))*s,col=g<20?mix(Math.min(1,g/20)):g<28?'#c86a46':'#a5532f';
     o+=petal(P,h*15,5.6,48*s,r-18*s,col,3);u+=sp*Math.sin(d*Math.PI/180);v+=sp*Math.cos(d*Math.PI/180);});
   const [x,y]=P(Math.atan2(u,v)*180/Math.PI,40*s);
@@ -324,8 +327,13 @@ async function findOther(){const q=$('other').value.trim(); if(!q) return; const
 async function loadOwn(){const q=$('dplace').value.trim(),d=$('date').value,st=$('st');
   if(!q||!d){st.textContent='Choose a place and a date.';return;}
   if(d>maxDay||d<'1950-01-01'){st.textContent='Choose a date between 1950 and last week.';return;}
-  S.own=null; draw();
-  st.textContent='A preview of your own day is not ready yet: the flower is drawn from that day’s measured wind, hour by hour, when the poster is made. Pick a storm above to see how a day looks.';}
+  const L=PLACES.find(p=>p[0].toLowerCase()===q.toLowerCase()); let p;
+  if(L) p={name:L[0],lat:L[2],lon:L[3]};
+  else { st.textContent='Looking up the place …';
+    try{p=await geocode(q);}catch(e){S.own=null;draw();st.textContent=e.message==='nf'?'Place not found. Try another name.':'Could not look up the place just now. Try again in a moment.';return;}
+    if($('dplace').value.trim()!==q||$('date').value!==d) return; }
+  S.own={name:p.name,lat:p.lat,lon:p.lon,date:d,query:q,hrs:null}; draw();
+  st.textContent=(p.found?foundNote(p)+' ':'')+'The flower in the preview is a placeholder: yours is drawn from that day’s measured wind, hour by hour, when the poster is made. Your text, place and date are shown as they will be printed.';}
 
 // ---- controls ----
 function seg(id,key,after){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset[key];
