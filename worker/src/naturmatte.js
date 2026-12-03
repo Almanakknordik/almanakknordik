@@ -11,7 +11,7 @@ import { coord, footer, paperBox, lang, dateIn, RUST, RUST_DARK } from './brand.
 import { SPEED, HARBOURS } from './tidevann-data.js';
 
 // Dempede, skandinaviske fargeveier: [papir, blekk, aksent]
-export const NM_FARGER = { grafitt:['#ebe5d6','#33332f',RUST], mose:['#dfe2d2','#2e3a2f',RUST], natt:['#1f2a36','#e3dccb',RUST_DARK] };
+export const NM_FARGER = { grafitt:['#ebe5d6','#33332f',RUST], mose:['#2c3a2e','#dfdcc6',RUST_DARK], natt:['#1f2a36','#e3dccb',RUST_DARK] };
 const TXT = {
   en:{dl:(h,m)=>`${h} h ${m} min of daylight`, sun:(a)=>`sun ${Math.abs(a).toFixed(1)}° ${a<0?'below':'above'} the horizon`, spring:'spring tide', neap:'neap tide', noTide:'Tides are only available for the Norwegian coast.'},
   no:{dl:(h,m)=>`${h} t ${m} min dagslys`, sun:(a)=>`sola ${Math.abs(a).toFixed(1).replace('.',',')}° ${a<0?'under':'over'} horisonten`, spring:'springflo', neap:'nippflo'},
