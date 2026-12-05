@@ -5,6 +5,7 @@
 import { moonState, moonAlt } from './moon.js';
 import { coord, footer, RUST, RUST_DARK, paperBox } from './brand.js';
 import { tzOffsetMin } from './dagen.js';
+import { formVal } from './formspec.js';
 
 export const SCHEMES = {
   grafitt:   ['#ebe5d6','#33332f',RUST],
@@ -37,14 +38,15 @@ export function fullMoons(year, lat, lon, tz='Europe/Oslo'){
   return res;
 }
 
-export function fullmaaner({name, year, lat, lon, tz='Europe/Oslo', farge='grafitt', coords=true, size='50x70'}){
+export function fullmaaner({name, year, lat, lon, tz='Europe/Oslo', farge='grafitt', coords=true, size='50x70', f1:F1, f2:F2}){
+  const mr=formVal('fullmaaner','f1',F1), lw=formVal('fullmaaner','f2',F2);
   const [bg,ink,acc]=SCHEMES[farge]||SCHEMES.grafitt, a=fullMoons(year,lat,lon,tz);
   const [vx,vw]=paperBox(size);
   const x0=110,x1=640,yt=170,yb=860, Y=v=>yt+(HI-Math.max(LO,Math.min(HI,v)))/(HI-LO)*(yb-yt), yh=Y(0);
   const o=[`<rect x="${vx}" width="${vw}" height="1050" fill="${bg}"/>`,`<line x1="75" y1="${yh.toFixed(1)}" x2="675" y2="${yh.toFixed(1)}" stroke="${ink}" stroke-width=".8"/>`];
   a.forEach(({alt},k)=>{const x=(x0+k*(x1-x0)/(a.length-1)).toFixed(1), y=Y(alt).toFixed(1);
-    o.push(`<line x1="${x}" y1="${yh.toFixed(1)}" x2="${x}" y2="${y}" stroke="${ink}" stroke-width=".5" stroke-opacity=".8"/>`);
-    o.push(alt>=0?`<circle cx="${x}" cy="${y}" r="17" fill="${acc}"/>`:`<circle cx="${x}" cy="${y}" r="16.4" fill="none" stroke="${acc}" stroke-width="1.2"/>`);});
+    o.push(`<line x1="${x}" y1="${yh.toFixed(1)}" x2="${x}" y2="${y}" stroke="${ink}" stroke-width="${String(+(.5*lw).toFixed(3)).replace(/^0\./,".")}" stroke-opacity=".8"/>`);
+    o.push(alt>=0?`<circle cx="${x}" cy="${y}" r="${mr}" fill="${acc}"/>`:`<circle cx="${x}" cy="${y}" r="${+(mr-.6).toFixed(2)}" fill="none" stroke="${acc}" stroke-width="1.2"/>`);});
   o.push(footer(name, coords?`${year} · ${coord(lat,lon)}`:String(year), null, ink));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} 0 ${vw} 1050" width="${vw}" height="1050">${o.join('')}</svg>`;
 }

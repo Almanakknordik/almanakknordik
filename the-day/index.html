@@ -195,6 +195,8 @@ import { dagen, ANLEDNINGER } from '../js/dagen.js';
 import { lang } from '../js/brand.js';
 import { tilvalg } from '../js/tilvalg.js';
 import { search } from '../js/vaer.js';
+import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
+const FM=formSteg('dagen');
 const PLACES=[["Oslo",59.91,10.75,"Europe/Oslo",true],["Stockholm",59.33,18.07,"Europe/Stockholm",true],["Copenhagen",55.68,12.57,"Europe/Copenhagen",true],["Berlin",52.52,13.4,"Europe/Berlin",true],["Hamburg",53.55,9.99,"Europe/Berlin",true],["Munich",48.14,11.58,"Europe/Berlin",true],["Bergen",60.39,5.32,"Europe/Oslo",true],["Gothenburg",57.71,11.97,"Europe/Stockholm",true],["Helsinki",60.17,24.94,"Europe/Helsinki",true],["Cologne",50.94,6.96,"Europe/Berlin",true],["Frankfurt",50.11,8.68,"Europe/Berlin",true],["Trondheim",63.43,10.4,"Europe/Oslo",false],["Stavanger",58.97,5.73,"Europe/Oslo",false],["Kristiansand",58.15,8.0,"Europe/Oslo",false],["Tromsø",69.65,18.96,"Europe/Oslo",false],["Bodø",67.28,14.4,"Europe/Oslo",false],["Ålesund",62.47,6.15,"Europe/Oslo",false],["Drammen",59.74,10.2,"Europe/Oslo",false],["Fredrikstad",59.22,10.93,"Europe/Oslo",false],["Tønsberg",59.27,10.41,"Europe/Oslo",false],["Lillehammer",61.12,10.47,"Europe/Oslo",false],["Hamar",60.79,11.07,"Europe/Oslo",false],["Molde",62.74,7.16,"Europe/Oslo",false],["Arendal",58.46,8.77,"Europe/Oslo",false],["Haugesund",59.41,5.27,"Europe/Oslo",false],["Svolvær",68.23,14.57,"Europe/Oslo",false],["Alta",69.97,23.27,"Europe/Oslo",false],["Kirkenes",69.73,30.05,"Europe/Oslo",false],["Longyearbyen",78.22,15.65,"Arctic/Longyearbyen",false],["Malmö",55.6,13.0,"Europe/Stockholm",false],["Aarhus",56.16,10.2,"Europe/Copenhagen",false],["Reykjavík",64.15,-21.94,"Atlantic/Reykjavik",false],["Tórshavn",62.01,-6.77,"Atlantic/Faroe",false],["Hemsedal",60.86,8.55,"Europe/Oslo",false],["Larkollen",59.32,10.67,"Europe/Oslo",false]]; // [name, lat, lon, time zone, big city]
 const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRICE={'30x40':449,'50x70':649,'70x100':749};
 const $=id=>document.getElementById(id);
@@ -209,7 +211,7 @@ function chosen(){ // the place the poster is drawn for, or null while it is bei
 function opts(){const p=chosen(); if(!p) return null; const d=$('date').value; if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
   const [hh,mm]=($('time').value||'').split(':');
   return {anledning:S.occ,tittel:$('title').value.trim(),navn:$('names').value.trim(),place:$('pname').value.trim()||p.name,lat:p.lat,lon:p.lon,tz:p.tz,
-    date:d,hour:hh===undefined||hh===''?null:+hh,minute:+(mm||0),farge:S.col,sprak:$('lang').value,coords:S.coords,size:S.z,_name:p.name,_time:$('time').value};}
+    date:d,hour:hh===undefined||hh===''?null:+hh,minute:+(mm||0),farge:S.col,sprak:$('lang').value,coords:S.coords,size:S.z,f1:$('f1').value,f2:$('f2').value,_name:p.name,_time:$('time').value};}
 let last=null;
 function draw(){const o=opts()||last; if(!o) return; last=o;
   $('pname').placeholder=o._name;
@@ -222,6 +224,7 @@ function draw(){const o=opts()||last; if(!o) return; last=o;
   $('sum-p').textContent=tvTotal(); tv.note('nok',S.z,(c,v)=>'NOK '+v,PRICE[S.z]);
   try{const q=new URLSearchParams({occ:S.occ,date:o.date,col:S.col,lang:o.sprak,z:S.z,place:S.place==='*'?(S.other?S.other.query:''):S.place});
     for(const [k,id] of [['time','time'],['title','title'],['names','names'],['name','pname']]) if($(id).value.trim()) q.set(k,$(id).value.trim());
+    for(const f of ['f1','f2']) if($(f).value!==$(f).defaultValue) q.set(f,$(f).value);
     if(!S.coords) q.set('nc','1'); tv.query(q); history.replaceState(null,'','?'+q+'#make');}catch(_){}
 }
 
@@ -254,7 +257,7 @@ $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();}
 $('f').addEventListener('submit',async e=>{e.preventDefault(); const o=opts(),st=$('o-st');
   if(!o){st.textContent='Choose a place and a date first.';return;}
   if(o.anledning==='egen'&&!o.tittel){st.textContent='Write a title first.';$('title').focus();return;}
-  const order={product:`dagen-${S.z}`,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords,...tv.payload()};
+  const order={product:`dagen-${S.z}`,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords,f1:o.f1,f2:o.f2,...tv.payload()};
   st.textContent='Opening checkout …';
   try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
   catch(_){const body=`Hello,\n\nI would like to order this Our Day poster:\n\n${$('sum-t').textContent}\n${$('sum-d').textContent}\nNames: ${o.navn||'-'}\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
@@ -273,6 +276,7 @@ const pl=Q.get('place');
 if(pl&&PLACES.some(p=>p[0]===pl)){S.place=pl;$('place').value=pl;draw();}
 else if(pl){S.place='*';$('place').value='*';$('other').value=pl;$('other-box').classList.remove('hide');findOther();}
 else{$('place').value=S.place;draw();}
+FM.wire({draw:()=>{last=null;draw();}});
 document.fonts&&document.fonts.ready.then(()=>{last=null;draw();});
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>

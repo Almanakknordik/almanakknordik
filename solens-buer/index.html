@@ -177,12 +177,15 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <script type="module">
 // The same drawing code as the print files (../js/ is a copy of the order worker's src/).
 import { konfig } from '../js/konfig.js';
+import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { solensBuer } from '../js/render.js';
 const $=id=>document.getElementById(id), now=new Date().getFullYear();
 for(let y=now+5;y>=1950;y--) $('year').insertAdjacentHTML('beforeend',`<option${y===now+1?' selected':''}>${y}</option>`);
-konfig({product:'solensbuer', name:'Solens buer', tier50:'m', fields:['year'],
-  draw:async c=>solensBuer({name:c.name,year:+c.year,lat:c.lat,lon:c.lon,coords:c.coords,size:c.size}),
-  title:c=>`${c.name} ${c.year}`, detail:c=>'graphite and rust', payload:c=>({year:+c.year})});
+const FM=formSteg('solensbuer');
+const K=konfig({product:'solensbuer', name:'Solens buer', tier50:'m', fields:['year',...FM.ids],
+  draw:async c=>solensBuer({f1:c.f1,f2:c.f2,name:c.name,year:+c.year,lat:c.lat,lon:c.lon,coords:c.coords,size:c.size}),
+  title:c=>`${c.name} ${c.year}`, detail:c=>'graphite and rust', payload:c=>({f1:c.f1,f2:c.f2,year:+c.year})});
+FM.wire(K);
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>
 </body>

@@ -24,7 +24,8 @@ import { caption } from './captions.js';
 import { giftCard, newCode, cleanCode, GIFT_NAMES, GIFT_SLUG } from './gavekort.js';
 import { seOppCard } from './seopp.js';
 import { ADDONS, addonPrice, gelatoAddonEnv, addonUid } from './tilkjop.js';
-import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER, formVal } from './naturmatte.js';
+import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } from './naturmatte.js';
+import { FORM, formVal } from './formspec.js';
 import { bolger, STILER as BOLGE_STILER } from './bolger.js';   // «Where Two Waves Meet» (5.12.2026, skjult side two-waves)
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
 const NM_SLUG={solspiral:'sun-spiral',lyskart:'light-map',tidevann:'tide-ring',snokrystall:'snow-crystal'};
@@ -155,6 +156,7 @@ async function checkout(req, env){
   // Tidssonen kom før fra Open-Meteo; nå fra geokoderen, nettleseren eller et oppslag på punktet.
   if(['dagen','fullmaaner','natten','vindblomst',...NM].includes(prod.pattern)) extra['metadata[tz]']=p.timezone||(typeof b.tz==='string'&&b.tz.length<60&&okTz(b.tz)?b.tz:await timeZoneAt(p.lat,p.lon));
   if(p.source==='osm') extra['metadata[osm]']='1';
+  if(FORM[prod.pattern]&&!NM.includes(prod.pattern)){ extra['metadata[f1]']=String(formVal(prod.pattern,'f1',b.f1)); extra['metadata[f2]']=String(formVal(prod.pattern,'f2',b.f2)); }   // «Shape it» (5.12.2026)
   if(b.forklaring===false) extra['metadata[forklaring]']='0';   // forklaringslinjen er på som standard
   const linje=String(b.linje||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,LINE_MAX); if(linje) extra['metadata[linje]']=linje;   // kundens egen linje (2.12.2026)
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
@@ -259,14 +261,14 @@ async function fulfil(s, env){
     : prod.pattern==='vindblomst'
     ? await vindblomstSvg(m, prod.size, lat, lon, year)
     : prod.pattern==='dagen'
-    ? dagen({anledning:m.anledning, tittel:m.tittel||'', navn:m.navn||'', place:m.name, lat, lon, date:m.date, hour, minute:Number(m.minute)||0, tz:m.tz||'Europe/Oslo', farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
+    ? dagen({f1:m.f1, f2:m.f2, anledning:m.anledning, tittel:m.tittel||'', navn:m.navn||'', place:m.name, lat, lon, date:m.date, hour, minute:Number(m.minute)||0, tz:m.tz||'Europe/Oslo', farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
     : prod.pattern==='natten'
-    ? natten({navn:m.navn||'', place:m.name, lat, lon, date:m.date, hour, weather:await nightWeather(lat,lon,m.date,hour??23,m.tz||await timeZoneAt(lat,lon)), sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
+    ? natten({f1:m.f1, f2:m.f2, navn:m.navn||'', place:m.name, lat, lon, date:m.date, hour, weather:await nightWeather(lat,lon,m.date,hour??23,m.tz||await timeZoneAt(lat,lon)), sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
     : prod.pattern==='regnogsol'
     ? regnOgSol({name:m.name, year, lat, lon, size:prod.size, ...(await yearOfWeather(lat,lon,year))})
     : prod.pattern==='fullmaaner'
-    ? fullmaaner({name:m.name, year, lat, lon, tz:m.tz||'Europe/Oslo', farge:m.farge, coords:m.coords!=='0', size:prod.size})
-    : solensBuer({name:m.name, year, lat, lon, coords:m.coords!=='0', size:prod.size});
+    ? fullmaaner({f1:m.f1, f2:m.f2, name:m.name, year, lat, lon, tz:m.tz||'Europe/Oslo', farge:m.farge, coords:m.coords!=='0', size:prod.size})
+    : solensBuer({f1:m.f1, f2:m.f2, name:m.name, year, lat, lon, coords:m.coords!=='0', size:prod.size});
   // Kreditering (CC BY 4.0 / ODbL) på plakater med værdata eller stedsoppslag
   const cap = m.forklaring==='0' ? '' : caption(prod.pattern, {place:m.name, year, date:m.date, version:m.version, temp:nmTemp});
   const svgOut = withCredit(svg, {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1',
@@ -298,8 +300,8 @@ async function vindblomstSvg(m, size, lat, lon, year){
   if(m.version==='day'){
     const w=await windHours(lat,lon,m.date,m.date,tz);
     const hrs=w.speed.slice(0,24).map((sp,i)=>[w.dir[i]??0, sp??0, w.gust[i]??0]);
-    return vindblomst({version:'day', style:m.style, size, name:m.name, lat, lon, date:m.date, hrs, title:m.tittel||'', storm:m.storm==='1', coords:m.coords!=='0'});
+    return vindblomst({f1:m.f1, f2:m.f2, version:'day', style:m.style, size, name:m.name, lat, lon, date:m.date, hrs, title:m.tittel||'', storm:m.storm==='1', coords:m.coords!=='0'});
   }
   const w=await windHours(lat,lon,`${year}-01-01`,`${year}-12-31`,tz);
-  return vindblomst({version:'year', style:m.style, size, name:m.name, lat, lon, year, H:hoursToH(w.speed,w.dir), coords:m.coords!=='0'});
+  return vindblomst({f1:m.f1, f2:m.f2, version:'year', style:m.style, size, name:m.name, lat, lon, year, H:hoursToH(w.speed,w.dir), coords:m.coords!=='0'});
 }

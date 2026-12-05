@@ -3,6 +3,8 @@
 // Dagversjon: 24 kronblad (én per time, midnatt øverst), lengde = middelvind (20 m/s = fullt), farge = vindkast, nål = døgnets retning.
 // Tekststil 1 (Classic), 2 (Headline), 5 (Vertical). 50x70 = 750x1050 enheter; 30x40 og 70x100 se paperBox i brand.js.
 import { esc, coord, MONTHS, paperBox } from './brand.js';
+import { formVal } from './formspec.js';
+let PW=1, PO=1;   // «Shape it»: kronbladbredde og omriss (settes av vindblomst() per plakat)
 const NIGHT='#1b2226', DARK='#0d1417', SAGE='#a9b48a', GOLD='#e0a060', LIGHT='#e9dcc0', MUTED='#9aa19a';
 const f1=n=>n.toFixed(1), up=s=>String(s).toLocaleUpperCase('en');
 const fdate=iso=>{const [y,m,d]=iso.split('-').map(Number); return `${d} ${MONTHS[m-1]} ${y}`;};
@@ -22,12 +24,12 @@ export function flower(H,cx,cy,s){const P=pol(cx,cy), sec=Array.from({length:16}
   const tot=sec.flat().reduce((a,b)=>a+b,0); let o='';
   sec.forEach((c,j)=>{const n=c.reduce((a,b)=>a+b,0); if(!n) return;
     const r=(70+230*Math.min(1,Math.sqrt(n/tot/.25)))*s, strong=(c[3]+c[4]+c[5]+c[6])/n;
-    o+=petal(P,j*22.5,9.5,48*s,r-26*s,mix(Math.min(1,strong*2.2)),3*s);});
+    o+=petal(P,j*22.5,9.5*PW,48*s,r-26*s,mix(Math.min(1,strong*2.2)),3*s*PO);});
   return o+`<circle cx="${cx}" cy="${cy}" r="${f1(52*s)}" fill="${DARK}"/>`;}
 
 export function dayFlower(hrs,cx,cy,s){const P=pol(cx,cy); let o='',u=0,v=0;
   hrs.forEach(([d,sp,g],h)=>{const r=(70+225*Math.min(1,sp/20))*s, col=g<20?mix(Math.min(1,g/20)):g<28?'#c86a46':'#a5532f';
-    o+=petal(P,h*15,5.6,48*s,r-18*s,col,3); u+=sp*Math.sin(d*Math.PI/180); v+=sp*Math.cos(d*Math.PI/180);});
+    o+=petal(P,h*15,5.6*PW,48*s,r-18*s,col,3*PO); u+=sp*Math.sin(d*Math.PI/180); v+=sp*Math.cos(d*Math.PI/180);});
   const [x,y]=P(Math.atan2(u,v)*180/Math.PI,40*s);
   return o+`<circle cx="${cx}" cy="${cy}" r="${f1(52*s)}" fill="${DARK}"/><line x1="${cx}" y1="${cy}" x2="${f1(x)}" y2="${f1(y)}" stroke="${LIGHT}" stroke-width="2.5" stroke-linecap="round"/>`;}
 
@@ -53,6 +55,7 @@ function dayInner(st,n,title,storm,iso,la,lo,hrs,sc){const c=sc?coord(la,lo):'',
 // o: {version:'year'|'day', style:'1'|'2'|'5', size:'30x40'|'50x70'|'70x100', name, lat, lon, coords (false = uten koordinater), year, H}  eller  {..., date, hrs, title, storm}
 export function vindblomst(o){
   const st=['1','2','5'].includes(String(o.style))?String(o.style):'1';
+  PW=formVal('vindblomst','f1',o.f1); PO=formVal('vindblomst','f2',o.f2);
   const inner=o.version==='day'?dayInner(st,o.name,o.title||'',!!o.storm,o.date,o.lat,o.lon,o.hrs,o.coords!==false):yearInner(st,o.name,o.year,o.lat,o.lon,o.H,o.coords!==false);
   const [x,w]=paperBox(o.size);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} 0 ${w} 1050" width="${w}" height="1050"><rect x="${x}" width="${w}" height="1050" fill="${NIGHT}"/>${inner}</svg>`;

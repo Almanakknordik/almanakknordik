@@ -180,13 +180,16 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <script type="module">
 // The same drawing code as the print files (../js/ is a copy of the order worker's src/).
 import { konfig } from '../js/konfig.js';
+import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { fullmaaner } from '../js/fullmaaner.js';
 const $=id=>document.getElementById(id), now=new Date().getFullYear();
 for(let y=now+10;y>=1950;y--) $('year').insertAdjacentHTML('beforeend',`<option${y===now+1?' selected':''}>${y}</option>`);
 const COL={grafitt:'Graphite',natt:'Night',cyanotypi:'Cyanotype',kull:'Charcoal'};
-konfig({product:'fullmaaner', name:'Full Moons', fields:['year'], segs:{farge:{id:'farge',def:'grafitt'}},
-  draw:async c=>fullmaaner({name:c.name,year:+c.year,lat:c.lat,lon:c.lon,tz:c.tz,farge:c.farge,coords:c.coords,size:c.size}),
-  title:c=>`${c.name} ${c.year}`, detail:c=>COL[c.farge], payload:c=>({year:+c.year,farge:c.farge})});
+const FM=formSteg('fullmaaner');
+const K=konfig({product:'fullmaaner', name:'Full Moons', fields:['year',...FM.ids], segs:{farge:{id:'farge',def:'grafitt'}},
+  draw:async c=>fullmaaner({f1:c.f1,f2:c.f2,name:c.name,year:+c.year,lat:c.lat,lon:c.lon,tz:c.tz,farge:c.farge,coords:c.coords,size:c.size}),
+  title:c=>`${c.name} ${c.year}`, detail:c=>COL[c.farge], payload:c=>({f1:c.f1,f2:c.f2,year:+c.year,farge:c.farge})});
+FM.wire(K);
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>
 </body>

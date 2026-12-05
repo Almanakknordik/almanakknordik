@@ -1,5 +1,6 @@
 // Tegner plakatene som SVG (750x1050 enheter = 50x70 cm). Samme logikk som byserien.
 import { PAPER, INK, RUST, CYAN, coord, footer, paperBox } from './brand.js';
+import { formVal } from './formspec.js';
 export { coord };
 const wrap=(inner,size='50x70')=>{const [x,w]=paperBox(size); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} 0 ${w} 1050" width="${w}" height="1050"><rect x="${x}" width="${w}" height="1050" fill="${PAPER}"/>${inner}</svg>`;};
 
@@ -33,16 +34,17 @@ export function sunpos(ms, lat, lon){
   return [az,el];
 }
 function track(year,m,d,lat,lon){const p=[];const base=Date.UTC(year,m,d);for(let k=0;k<1440;k+=3)p.push(sunpos(base+(k-lon*4)*6e4,lat,lon));return p;}
-export function solensBuer({name, year, lat, lon, coords=true, size='50x70'}){
-  const tracks=[]; for(let k=0;k<52;k++){const dt=new Date(Date.UTC(year,0,1+7*k)); tracks.push(track(year,dt.getUTCMonth(),dt.getUTCDate(),lat,lon));}
+export function solensBuer({name, year, lat, lon, coords=true, size='50x70', f1:F1, f2:F2}){
+  const every=Math.round(formVal('solensbuer','f1',F1)), lw=formVal('solensbuer','f2',F2);
+  const tracks=[]; for(let k=0;k<Math.ceil(364/every);k++){const dt=new Date(Date.UTC(year,0,1+every*k)); tracks.push(track(year,dt.getUTCMonth(),dt.getUTCDate(),lat,lon));}
   const mt=track(year,5,21,lat,lon);
   const all=[...tracks.flat(),...mt].filter(p=>p[1]>0);
   const maxel=60, a0=0, a1=360;   // samme skala for alle steder
   const X0=75,X1=675,YB=861,YT=300, sx=a=>X0+(a-a0)/(a1-a0)*(X1-X0), sy=e=>YB-e/maxel*(YB-YT);
   const paths=t=>{const segs=[];let cur=[],prev=null;for(const [az,el] of t){if(el<=0||(prev!==null&&Math.abs(az-prev)>180)){if(cur.length>1)segs.push(cur);cur=[];}if(el>0)cur.push([sx(az),sy(el)]);prev=az;}if(cur.length>1)segs.push(cur);return segs.map(s=>'M'+s.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join(' L'));};
   const o=[];
-  for(const t of tracks)for(const p of paths(t))o.push(`<path d="${p}" fill="none" stroke="${INK}" stroke-width=".8" stroke-opacity=".85"/>`);
-  for(const p of paths(mt))o.push(`<path d="${p}" fill="none" stroke="${RUST}" stroke-width="1.5"/>`);
+  for(const t of tracks)for(const p of paths(t))o.push(`<path d="${p}" fill="none" stroke="${INK}" stroke-width="${String(+(.8*lw).toFixed(3)).replace(/^0\./,".")}" stroke-opacity=".85"/>`);
+  for(const p of paths(mt))o.push(`<path d="${p}" fill="none" stroke="${RUST}" stroke-width="${+(1.5*lw).toFixed(3)}"/>`);
   o.push(`<line x1="${X0}" y1="${YB}" x2="${X1}" y2="${YB}" stroke="${INK}" stroke-width=".8"/>`);
   for(const a of [0,90,180,270,360]){const x=sx(a).toFixed(1);o.push(`<line x1="${x}" y1="${YB}" x2="${x}" y2="${YB+6}" stroke="${INK}" stroke-width=".8"/>`);}
   o.push(footer(name, coords?`${year} · ${coord(lat,lon)}`:String(year)));

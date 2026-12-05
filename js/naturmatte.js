@@ -10,19 +10,9 @@ import { tzOffsetMin } from './dagen.js';
 import { coord, footer, paperBox, lang, dateIn, RUST, RUST_DARK } from './brand.js';
 import { SPEED, HARBOURS } from './tidevann-data.js';
 
-// «Form»-brytere (5.12.2026, inspirert av patturn.studio): to brytere per motiv. Standard = naturens valg (samme bilde som før).
-// Brukes av konfiguratorene (js/form.js) og av workeren (grenser ved bestilling).
-export const FORM={
-  solspiral:[{id:'f1',label:'Seed size',min:.6,max:1.6,step:.05,def:1,unit:'×',help:'Each seed already grows with that day’s daylight. This sets how large they all are.'},
-             {id:'f2',label:'Turn',min:0,max:359,step:1,def:0,unit:'°',help:'Turns the whole spiral. The seeds keep their golden angle and their order.'}],
-  lyskart:  [{id:'f1',label:'A line for every',min:2,max:10,step:1,def:5,unit:'° of sun height',help:'Fewer degrees between the lines gives a denser map of the light.'},
-             {id:'f2',label:'Line weight',min:.5,max:2,step:.05,def:1,unit:'×',help:'From hairlines to bold contours.'}],
-  tidevann: [{id:'f1',label:'Open centre',min:60,max:240,step:1,def:150,unit:'',help:'How much calm water sits in the middle of the ring.'},
-             {id:'f2',label:'Stroke',min:.5,max:2,step:.05,def:1,unit:'×',help:'The width of each day’s line from low to high water.'}],
-  snokrystall:[{id:'f1',label:'Ice grain',min:.3,max:.9,step:.01,def:.55,unit:'',help:'The size of each grain of ice. The crystal itself is grown from that day’s temperature.'},
-             {id:'f2',label:'Turn',min:0,max:59,step:1,def:0,unit:'°',help:'Turns the crystal. Its six arms stay as they grew.'}],
-};
-export const formVal=(p,id,v)=>{const f=(FORM[p]||[]).find(x=>x.id===id); if(!f) return null; const x=Number(v); return Number.isFinite(x)&&v!==''&&v!=null?Math.min(f.max,Math.max(f.min,x)):f.def;};
+// «Form»-brytere: se formspec.js (felles for alle konfiguratorene)
+import { FORM, formVal } from './formspec.js';
+export { FORM, formVal };
 
 // Dempede, skandinaviske fargeveier: [papir, blekk, aksent]
 export const NM_FARGER = { grafitt:['#ebe5d6','#33332f',RUST], mose:['#2c3a2e','#dfdcc6',RUST_DARK], natt:['#1f2a36','#e3dccb',RUST_DARK] };
