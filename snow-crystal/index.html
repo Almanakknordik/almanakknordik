@@ -182,6 +182,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <script type="module">
 // The same drawing code as the print files (../js/ is a copy of the order worker's src/).
 import { konfig } from '../js/konfig.js';
+import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { snokrystall, nearestHarbour } from '../js/naturmatte.js';
 const $=id=>document.getElementById(id);
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
@@ -190,16 +191,18 @@ import { dayMeanTemp } from '../js/naturmatte-vaer.js';
 const max=new Date(Date.now()-7*864e5).toISOString().slice(0,10); $('date').max=max;
 const temps={}, svgs={};
 if(!$('date').value){$('date').value='2021-01-15';}
-konfig({product:'snokrystall', name:'Snow Crystal', noData:'The preview is ready for the places in the list. For another place, the crystal is grown from that day’s measured temperature when the poster is made.', fields:['navn','date','sprak'], segs:{farge:{id:'farge',def:'grafitt'}},
+const FM=formSteg('snokrystall');
+const K=konfig({product:'snokrystall', name:'Snow Crystal', noData:'The preview is ready for the places in the list. For another place, the crystal is grown from that day’s measured temperature when the poster is made.', fields:['navn','date','sprak',...FM.ids], segs:{farge:{id:'farge',def:'grafitt'}},
   check:c=>!ok(c.date)||c.date<'1940-01-01'||c.date>max?'Choose a date from 1940 until a week ago.':'',
   draw:async c=>{const k=`${c.lat},${c.lon},${c.date}`;
     if(temps[k]==null){try{temps[k]=await dayMeanTemp(c.lat,c.lon,c.date,c.tz);}catch(e){throw e.message==='nodata'?e:new Error('data');}}
-    const a={navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,temp:temps[k],farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size}, sk=JSON.stringify(a);
+    const a={f1:c.f1,f2:c.f2,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,temp:temps[k],farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size}, sk=JSON.stringify(a);
     if(!svgs[sk]){$('st').textContent='Growing the crystal …'; await new Promise(r=>setTimeout(r,40)); svgs[sk]=snokrystall(a); if($('st').textContent==='Growing the crystal …') $('st').textContent='';}
     return svgs[sk];},
   capArgs:c=>({temp:temps[`${c.lat},${c.lon},${c.date}`]}),
   title:c=>c.navn?`${c.navn}, ${c.name}`:c.name, detail:c=>`${c.date} · ${COL[c.farge]}`,
-  payload:c=>({navn:c.navn,date:c.date,sprak:c.sprak,farge:c.farge})});
+  payload:c=>({f1:c.f1,f2:c.f2,navn:c.navn,date:c.date,sprak:c.sprak,farge:c.farge})});
+FM.wire(K);
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>
 </body>

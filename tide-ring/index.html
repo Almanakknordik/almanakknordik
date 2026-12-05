@@ -182,16 +182,19 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <script type="module">
 // The same drawing code as the print files (../js/ is a copy of the order worker's src/).
 import { konfig } from '../js/konfig.js';
+import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { tidevann, nearestHarbour } from '../js/naturmatte.js';
 const $=id=>document.getElementById(id);
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
 const COL={grafitt:'Graphite',mose:'Moss',natt:'Night'}, ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
 if(!$('date').value){$('date').value='2027-08-21';}
-konfig({product:'tidevann', name:'Tide Ring', tier50:'m', fields:['navn','date','sprak'], segs:{farge:{id:'farge',def:'natt'}},
+const FM=formSteg('tidevann');
+const K=konfig({product:'tidevann', name:'Tide Ring', tier50:'m', fields:['navn','date','sprak',...FM.ids], segs:{farge:{id:'farge',def:'natt'}},
   check:c=>!ok(c.date)||c.date<'1900-01-01'?'Choose a date.':nearestHarbour(c.lat,c.lon)?'':'Tide Ring is only for places near the Norwegian coast: Oslo, Bergen, Stavanger, Trondheim, Tromsø, Bodø, Kristiansand, Ålesund and towns near them.',
-  draw:async c=>tidevann({navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,tz:c.tz,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size}),
+  draw:async c=>tidevann({f1:c.f1,f2:c.f2,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,tz:c.tz,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size}),
   title:c=>c.navn?`${c.navn}, ${c.name}`:c.name, detail:c=>`${c.date} · ${COL[c.farge]}`,
-  payload:c=>({navn:c.navn,date:c.date,sprak:c.sprak,farge:c.farge})});
+  payload:c=>({f1:c.f1,f2:c.f2,navn:c.navn,date:c.date,sprak:c.sprak,farge:c.farge})});
+FM.wire(K);
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>
 </body>

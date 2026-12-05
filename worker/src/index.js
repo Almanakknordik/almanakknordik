@@ -24,7 +24,7 @@ import { caption } from './captions.js';
 import { giftCard, newCode, cleanCode, GIFT_NAMES, GIFT_SLUG } from './gavekort.js';
 import { seOppCard } from './seopp.js';
 import { ADDONS, addonPrice, gelatoAddonEnv, addonUid } from './tilkjop.js';
-import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } from './naturmatte.js';
+import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER, formVal } from './naturmatte.js';
 import { bolger, STILER as BOLGE_STILER } from './bolger.js';   // «Where Two Waves Meet» (5.12.2026, skjult side two-waves)
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
 const NM_SLUG={solspiral:'sun-spiral',lyskart:'light-map',tidevann:'tide-ring',snokrystall:'snow-crystal'};
@@ -133,7 +133,8 @@ async function checkout(req, env){
     if(hour!==''&&!(hour>=0&&hour<=23&&minute>=0&&minute<=59)) return json({error:'Ugyldig klokkeslett'},400);
     if(prod.pattern==='tidevann'&&!nearestHarbour(Number(b.lat),Number(b.lon))) return json({error:'Tidevann finnes bare for norske havner'},400);
     extra={'metadata[date]':date,'metadata[hour]':prod.pattern==='lyskart'?String(hour):'','metadata[minute]':String(minute),'metadata[navn]':clean(b.navn,40),'metadata[sprak]':sprak,
-           'metadata[farge]':NM_FARGER[b.farge]?b.farge:(prod.pattern==='tidevann'?'natt':'grafitt'),'metadata[coords]':b.coords===false?'0':''};
+           'metadata[farge]':NM_FARGER[b.farge]?b.farge:(prod.pattern==='tidevann'?'natt':'grafitt'),'metadata[coords]':b.coords===false?'0':'',
+           'metadata[f1]':String(formVal(prod.pattern,'f1',b.f1)),'metadata[f2]':String(formVal(prod.pattern,'f2',b.f2))};   // «Shape it»-bryterne (5.12.2026)
   } else if(prod.pattern==='bolger'){
     const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n), okd=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Date.parse(d+'T00:00:00Z')>=Date.UTC(1900,0,1)&&Date.parse(d+'T00:00:00Z')<=Date.UTC(now+5,11,31);
     const d1=String(b.dato1||''), d2=String(b.dato2||''), date=String(b.date||'');
@@ -248,7 +249,7 @@ async function fulfil(s, env){
   if(m.gave){ const g=await readGift(env,m.gave); if(g){ g.used=true; g.usedBy=s.id; g.usedAt=new Date().toISOString(); await env.FILES.put(`gavekort/${g.code}.json`,JSON.stringify(g)); } }
   const hour = m.hour===''||m.hour==null ? null : Number(m.hour);
   const nmTemp = prod.pattern==='snokrystall' ? await dayMeanTemp(lat,lon,m.date,m.tz||'Europe/Oslo') : null;
-  const nmArgs={navn:m.navn||'', place:m.name, lat, lon, date:m.date, tz:m.tz||'Europe/Oslo', farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size};
+  const nmArgs={navn:m.navn||'', place:m.name, lat, lon, date:m.date, tz:m.tz||'Europe/Oslo', farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size, f1:m.f1, f2:m.f2};
   const svg = prod.pattern==='bolger' ? await bolger({navn1:m.navn1||'', navn2:m.navn2||'', dato1:m.dato1, dato2:m.dato2, place:m.name, lat, lon, date:m.date, L:m.L, S:m.S, R:m.R, variant:m.variant,
                                                     stil:m.stil, farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size, res:2000})
     : prod.pattern==='solspiral' ? solspiral(nmArgs)

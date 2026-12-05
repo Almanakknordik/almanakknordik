@@ -182,17 +182,20 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <script type="module">
 // The same drawing code as the print files (../js/ is a copy of the order worker's src/).
 import { konfig } from '../js/konfig.js';
+import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { lyskart, nearestHarbour } from '../js/naturmatte.js';
 const $=id=>document.getElementById(id);
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
 const COL={grafitt:'Graphite',mose:'Moss',natt:'Night'}, ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
 if(!$('date').value){$('date').value='1988-07-03';$('time').value='04:20';}
-konfig({product:'lyskart', name:'Light Map', fields:['navn','date','time','sprak'], segs:{farge:{id:'farge',def:'grafitt'}},
+const FM=formSteg('lyskart');
+const K=konfig({product:'lyskart', name:'Light Map', fields:['navn','date','time','sprak',...FM.ids], segs:{farge:{id:'farge',def:'grafitt'}},
   check:c=>ok(c.date)&&c.date>='1900-01-01'?'':'Choose a date.',
   draw:async c=>{const [h,m]=(c.time||'').split(':');
-    return lyskart({navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,hour:c.time?+h:null,minute:c.time?+m:0,tz:c.tz,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size});},
+    return lyskart({f1:c.f1,f2:c.f2,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,hour:c.time?+h:null,minute:c.time?+m:0,tz:c.tz,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size});},
   title:c=>c.navn?`${c.navn}, ${c.name}`:c.name, detail:c=>`${c.date}${c.time?' '+c.time:''} · ${COL[c.farge]}`,
-  payload:c=>({navn:c.navn,date:c.date,time:c.time,sprak:c.sprak,farge:c.farge})});
+  payload:c=>({f1:c.f1,f2:c.f2,navn:c.navn,date:c.date,time:c.time,sprak:c.sprak,farge:c.farge})});
+FM.wire(K);
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>
 </body>
