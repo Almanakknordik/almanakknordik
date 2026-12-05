@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Two Waves Meet · a poster you shape yourself · Almanakk Nordik</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Two wave fields, one for each of you, drawn from your birth dates. Shape the waves yourself and watch the poster change as you drag.">
+<link rel="icon" href="../img/symbol.svg" type="image/svg+xml">
+<link rel="icon" href="../img/ikon.jpg" sizes="512x512">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--bg:#efe8da;--ink:#34332f;--soft:#6b675e;--line:#d3c9b4;--acc:#a5532f;--cyan:#1f3f6b;--accink:#a5532f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) url(../img/papir.jpg);color:var(--ink);font:18px/1.6 Cardo,Georgia,serif;overflow-x:clip}
+.log{font:13px/1.6 'Anonymous Pro',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(5vw,16px);max-width:1240px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand b{letter-spacing:.22em;font-size:17px}.brand small{display:block;letter-spacing:.6em;font-size:10px;color:var(--soft)}
+nav a{color:var(--ink);text-decoration:none;font:13px "Anonymous Pro",monospace;letter-spacing:.14em;text-transform:uppercase;margin-left:clamp(10px,2vw,24px)}
+h1{font-size:clamp(38px,6.5vw,76px);line-height:1.02;margin:0 0 18px;font-weight:400;text-wrap:balance;max-width:16ch}
+h2{font-size:clamp(28px,3.6vw,42px);line-height:1.1;margin:0 0 14px;font-weight:400}
+h3{font-size:24px;margin:12px 0 2px;font-weight:400}
+p{margin:0 0 12px;max-width:62ch}
+.lead{color:var(--soft);font-size:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero img{width:100%;border-radius:4px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+.card img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:4px;display:block}
+.card p{color:var(--soft);font-size:17px}
+.poster img{aspect-ratio:5/7;box-shadow:0 18px 40px -24px #0007}
+.hero img{box-shadow:0 18px 40px -24px #0007}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+.fig{position:relative;aspect-ratio:28/13;border-radius:4px;overflow:hidden;background:#ece6da;box-shadow:0 14px 40px -20px #0006}
+.fig.tall{aspect-ratio:8/13}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13px;color:var(--soft);margin-top:8px}
+form{display:grid;gap:14px}label{font-size:13px;font-weight:500;display:block;margin-bottom:5px}
+input,select{width:100%;font:16px 'Anonymous Pro',monospace;padding:11px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);min-height:44px}
+
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;font:500 14px 'Anonymous Pro',monospace;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{min-height:48px;font:15px 'Anonymous Pro',monospace;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--bg);border:0;border-radius:4px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{font-size:13px;color:var(--soft);min-height:1.4em}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px;margin-top:28px}
+.keys b{display:block;margin-bottom:4px}.keys span{color:var(--soft);font-size:15px}
+.line{border-top:1px solid var(--line)}
+.buy{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.buy div{border:1px solid var(--line);border-radius:4px;padding:20px}
+.buy .price{font-size:22px;font-weight:700}
+a{color:var(--accink)}
+footer{font-size:13px;color:var(--soft)}
+@media(max-width:760px){.hero,.stage{grid-template-columns:1fr} nav{display:none}}
+
+.pat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.pat img{width:100%;border-radius:4px;display:block;box-shadow:0 18px 40px -24px #0007}
+.more{display:flex;flex-wrap:wrap;gap:8px 20px}
+@media(max-width:760px){.pat{grid-template-columns:1fr}}
+</style>
+<style id="variant">
+:root{--bg:#f7f5f0;--ink:#1f1f1d;--acc:#a5532f;--accink:#a5532f;--line:#dcd8cf;--soft:#66625b}
+body{background:var(--bg)!important;font-family:'Inter',system-ui,sans-serif!important;font-size:16px;line-height:1.65}
+h1,h2,h3,.faq summary,.card .meta b,.buy .price{font-family:'Jost',system-ui,sans-serif!important;font-weight:300!important;letter-spacing:-0.01em}
+h1{font-size:clamp(40px,5.6vw,72px)!important;line-height:1.04}
+h2{font-size:clamp(28px,3.2vw,40px)!important} h3{font-size:21px!important;margin-top:16px}
+.log,nav a,.btn,.go,.seg button,input,select,.card .meta,.card .more,.tag,.places a,label,.micro,.cap,.trust b,footer .log{font-family:'Inter',system-ui,sans-serif!important;font-weight:500}
+.log,nav a,.btn,.go,.card .more,.tag{letter-spacing:.18em!important;font-size:12px!important}
+.btn,.go{border-radius:0!important;min-height:48px} .buy>div,.places a,input,select,.seg button{border-radius:0!important;background:transparent!important}
+.seg button[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.places a{font-size:13px!important}
+.hero img,.card img,.fig,.gift img{border-radius:0!important;box-shadow:none!important}
+.lead{font-size:17px!important} .card p,.trust span{font-size:15px!important}
+.sub{font-style:normal!important;font-size:14px!important}
+.brand{text-decoration:none;display:flex;align-items:center;gap:12px;color:var(--ink)} .brand .mark{flex:none} .brand .wm{font-family:'Jost',sans-serif;font-weight:400;font-size:15px;letter-spacing:.32em;color:var(--ink);text-transform:uppercase;white-space:nowrap}
+.brand .wm small{display:block;font-family:'Inter',sans-serif;font-size:9px;letter-spacing:.5em;color:var(--soft);margin-top:2px}
+.btn{display:inline-flex;align-items:center;min-height:48px;text-transform:uppercase;padding:0 22px;margin-top:10px;background:var(--ink);color:var(--bg);text-decoration:none;border-radius:0}
+nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px clamp(10px,2vw,24px)} nav a{margin-left:0!important} nav a.shop{border:1px solid var(--ink);padding:9px 14px}
+@media(max-width:760px){nav{display:flex!important} nav a:not(.shop){display:none}}
+</style>
+<link href="../fonts/skala.css" rel="stylesheet">
+<style>
+.cfg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.wall{background:#e4dfd4;padding:clamp(22px,5vw,64px);display:flex;justify-content:center;position:sticky;top:12px}
+.frame{background:#151515;padding:clamp(6px,1.1vw,12px);box-shadow:0 22px 40px -22px #0009;width:min(100%,460px);transition:width .3s}
+.frame.small{width:min(78%,360px)}
+.frame svg{display:block;width:100%;height:auto}
+.cfg form{gap:20px}
+.cfg fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+.cfg legend{font-size:13px;font-weight:500;margin-bottom:6px;padding:0}
+.seg button small{display:block;font-size:11px;font-weight:400;color:inherit;opacity:.75;letter-spacing:0}
+.seg button{padding:8px 6px}
+.hide{display:none!important}
+.sum{border-top:1px solid var(--line);padding-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sum b{font-family:'Jost',sans-serif;font-weight:300;font-size:26px}
+.sum span{font-size:14px;color:var(--soft)}
+.go{width:100%}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.how b{display:block;font-family:'Jost',sans-serif;font-weight:400;font-size:18px;margin-bottom:4px}
+.how span{color:var(--soft);font-size:15px}
+.micro{font-size:14px;color:var(--soft)}
+.chk{display:flex!important;align-items:center;gap:10px;font-size:15px;font-weight:400!important;cursor:pointer}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--ink)}
+.opt{font-weight:400;color:var(--soft)}
+.sl{display:grid;gap:2px}.sl .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}.sl output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl small{color:var(--soft);font-size:13px;line-height:1.45}
+input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-color:#a5532f}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns button{min-height:44px;padding:0 16px;font:500 14px Inter,system-ui,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btns button:hover{border-color:var(--ink)}
+@media(max-width:760px){.cfg{grid-template-columns:1fr}.wall{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../"><svg class="mark" viewBox="0 0 44 24" width="40" height="22" aria-hidden="true"><path d="M4 22a18 18 0 0 1 36 0M10 22a12 12 0 0 1 24 0M16 22a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="0" y1="22.4" x2="44" y2="22.4" stroke="currentColor" stroke-width="1.3"/><circle cx="22" cy="3.2" r="2.3" fill="#a5532f"/></svg><span class="wm">Almanakk Nordik</span></a>
+  <nav><a href="../#gifts">Gifts</a><a href="../#prints">Posters</a><a href="../#collection">Wallpaper</a><a href="../about/">About</a><a class="shop" href="../#gifts">Design yours</a></nav>
+</header>
+<main>
+<section class="band">
+  <p class="log">Poster · shaped by you</p>
+  <h1>Where Two Waves Meet</h1>
+  <p class="lead">Two wave fields, one for each of you. The day of the year you were each born sets your wavelength, and the days between your birthdays set how far apart you start. Then shape the waves yourself and watch the poster change as you drag.</p>
+</section>
+
+<section class="band line cfg" id="make">
+  <div class="wall" aria-label="Preview of your poster"><div class="frame" id="frame"><div id="poster" role="img" aria-label="Poster preview"></div></div></div>
+
+  <form id="f" novalidate>
+    <fieldset><legend>1 · The two of you</legend>
+      <div class="row"><div><label for="navn1">Name</label><input id="navn1" type="text" maxlength="18" value="Ida" autocomplete="off"></div><div><label for="dato1">Born</label><input id="dato1" type="date" min="1900-01-01" value="1991-04-17"></div></div>
+      <div class="row"><div><label for="navn2">Name</label><input id="navn2" type="text" maxlength="18" value="Jonas" autocomplete="off"></div><div><label for="dato2">Born</label><input id="dato2" type="date" min="1900-01-01" value="1993-09-02"></div></div>
+      <div class="row"><div><label for="date">Your day <span class="opt">(wedding, the day you met …)</span></label><input id="date" type="date" min="1900-01-01" value="2027-06-12"></div></div>
+      <div><label for="sprak">Language on the poster</label><select id="sprak"><option value="en">English</option><option value="no">Norsk</option><option value="sv">Svenska</option><option value="da">Dansk</option></select></div>
+    </fieldset>
+
+    <fieldset><legend>2 · Shape the waves</legend>
+      <div class="sl"><div class="top"><label for="L" style="margin:0">Wavelength</label><output id="oL"></output></div><input type="range" id="L" min="5" max="16" step="0.1" value="9"><small id="mL"></small></div>
+      <div class="sl"><div class="top"><label for="S" style="margin:0">Distance between you</label><output id="oS"></output></div><input type="range" id="S" min="10" max="150" step="1" value="70"><small id="mS"></small></div>
+      <div class="sl"><div class="top"><label for="R" style="margin:0">Stillness</label><output id="oR"></output></div><input type="range" id="R" min="0" max="100" step="1" value="40"><small>How quickly the waves calm towards the edge, like rings on still or restless water.</small></div>
+      <input type="hidden" id="nr" value="347">
+      <div class="btns"><button type="button" id="natur">Back to nature’s choice</button><button type="button" id="ny">New variant</button></div>
+    </fieldset>
+
+    <fieldset><legend>3 · Expression</legend>
+      <div class="seg" id="stil"><button type="button" data-v="strek" aria-pressed="true">Line</button><button type="button" data-v="relieff" aria-pressed="false">Relief</button><button type="button" data-v="riso" aria-pressed="false">Riso</button><button type="button" data-v="glod" aria-pressed="false">Glow</button><button type="button" data-v="myk" aria-pressed="false">Soft</button><button type="button" data-v="piksel" aria-pressed="false">Pixel</button></div>
+      <div class="seg" id="farge"><button type="button" data-v="papir" aria-pressed="true">Paper and rust</button><button type="button" data-v="sh" aria-pressed="false">Black and white</button></div>
+    </fieldset>
+
+    <fieldset><legend>4 · Where</legend>
+      <div><select id="place" aria-label="Place"></select></div>
+      <div class="hide" id="other-box"><label for="other">Place or address</label><input id="other" placeholder="A town or a street address" autocomplete="off" maxlength="80"></div>
+      <div class="status" id="st" aria-live="polite"></div>
+    </fieldset>
+
+    <fieldset><legend>5 · Change or leave out</legend>
+      <div><label for="pname">Place name on the poster</label><input id="pname" maxlength="40" autocomplete="off"></div>
+      <label class="chk"><input type="checkbox" id="coords" checked> Show coordinates</label>
+    </fieldset>
+
+    <fieldset><legend>6 · Size</legend>
+      <div class="seg" id="z"><button type="button" data-v="30x40" aria-pressed="false">30×40 cm<small>NOK 449</small></button><button type="button" data-v="50x70" aria-pressed="true">50×70 cm<small>NOK 649</small></button><button type="button" data-v="70x100" aria-pressed="false">70×100 cm<small>NOK 749</small></button></div>
+    </fieldset>
+
+    <div class="sum"><div><b id="sum-t"></b><br><span id="sum-d"></span></div><b id="sum-p">NOK 649</b></div>
+    <button class="go" type="submit" id="buy">Order this poster</button>
+    <p class="status" id="o-st" role="status"></p>
+    <p class="micro">Printed to order in Europe and shipped in about a week. Every variant has its own number, so you can always order yours again.</p>
+  </form>
+</section>
+
+<section class="band line">
+  <p class="log">How to read it</p>
+  <div class="how"><div><b>Two sources</b><span>One ring system for each of you. Where crest meets crest the pattern grows strong; where crest meets trough it falls still.</span></div><div><b>Wavelength</b><span>Set by the day of the year you were born. A spring birthday gives shorter waves than an autumn one.</span></div><div><b>Distance</b><span>Nature’s choice comes from the number of days between your birthdays. You can move it, and always go back.</span></div></div>
+  <p class="micro" style="margin-top:22px">Pure wave mathematics, computed from your dates. Places found with OpenStreetMap; nothing you type is stored.</p>
+</section>
+<section class="band line">
+  <p class="log">How to read it</p>
+  <div class="how"><div><b>The seeds</b><span>One seed per day of the year, 137.5° apart, the golden angle plants use. January 1 is in the middle.</span></div><div><b>Size</b><span>Each seed is as large as that day’s daylight, so long summer days ring the outside in the north.</span></div><div><b>Rust</b><span>Your day, with its daylight in hours and minutes.</span></div></div>
+  <p class="micro" style="margin-top:22px">Daylight computed minute by minute from the sun’s position (NOAA formulas), counted from sunrise to sunset with refraction. Places found with OpenStreetMap; nothing you type is stored.</p>
+</section>
+
+</main>
+<footer class="band line">
+  <p class="log">Almanakk Nordik · hei@almanakknordik.com</p>
+  <p>Nothing is invented. Weather data from Open-Meteo.com (CC BY 4.0). Moon and sun computed from astronomical formulas. Designed in Norway.</p>
+  <p><a href="../about/">About</a> · <a href="../privacy/">Privacy and contact</a></p>
+</footer>
+<script type="module">
+// Samme tegnekode som trykkfilen (../js/ er en kopi av ordre-workerens src/). Skjult side, ikke lenket fra andre sider (5.12.2026).
+import { konfig } from '../js/konfig.js';
+import { bolger, natur, params, ringer } from '../js/bolger.js';
+const $=id=>document.getElementById(id);
+{const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
+const STIL={strek:'Line',relieff:'Relief',riso:'Riso',glod:'Glow',myk:'Soft',piksel:'Pixel'}, FG={papir:'Paper and rust',sh:'Black and white'};
+const ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='1900-01-01', no=v=>String(+v||0).padStart(4,'0');
+let fast=false;
+const MND=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function labels(){
+  const n1=$('navn1').value.trim()||'You', n2=$('navn2').value.trim()||'the other', N=natur($('dato1').value,$('dato2').value);
+  $('oL').textContent=(+$('L').value).toFixed(1); $('oS').textContent=$('S').value; $('oR').textContent=$('R').value+' %';
+  if(ok($('dato1').value)&&ok($('dato2').value)){
+    const P=params({dato1:$('dato1').value,dato2:$('dato2').value,L:$('L').value,S:$('S').value,R:$('R').value,variant:$('nr').value});
+    const d=v=>{const [,m,dd]=v.split('-').map(Number);return `${dd} ${MND[m-1]}`;};
+    $('mL').textContent=`${n1}, born ${d($('dato1').value)}: ${ringer(P.l1)} rings to the edge. ${n2}, born ${d($('dato2').value)}: ${ringer(P.l2)} rings.`;
+    $('mS').textContent=+$('S').value===N.S?`Nature’s choice: the ${N.dager} days between your birthdays.`:`Nature’s choice is ${N.S}, from the ${N.dager} days between your birthdays.`;
+  } else { $('mL').textContent='Fill in both birth dates.'; $('mS').textContent=''; }
+}
+const K=konfig({product:'bolger', name:'Where Two Waves Meet', fields:['navn1','dato1','navn2','dato2','date','sprak','L','S','R','nr'], segs:{stil:{id:'stil',def:'strek'},farge:{id:'farge',def:'papir'}},
+  check:c=>!ok(c.dato1)||!ok(c.dato2)?'Choose both birth dates.':!ok(c.date)?'Choose your day.':'',
+  draw:async c=>{labels(); return bolger({navn1:c.navn1,navn2:c.navn2,dato1:c.dato1,dato2:c.dato2,place:c.name,lat:c.lat,lon:c.lon,date:c.date,L:c.L,S:c.S,R:c.R,variant:c.nr,stil:c.stil,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size,res:fast?240:560});},
+  title:c=>[c.navn1,c.navn2].filter(Boolean).join(' & ')||c.name, detail:c=>`${c.date} · ${STIL[c.stil]} · ${FG[c.farge]} · Variant ${no(c.nr)}`,
+  payload:c=>({navn1:c.navn1,navn2:c.navn2,dato1:c.dato1,dato2:c.dato2,date:c.date,sprak:c.sprak,L:c.L,S:c.S,R:c.R,variant:c.nr,stil:c.stil,farge:c.farge})});
+// Bryterne tegner mens man drar (lav oppløsning), og i full oppløsning når man slipper.
+let raf=0; const live=()=>{if(!raf) raf=requestAnimationFrame(()=>{raf=0; K.draw();});};
+for(const id of ['L','S','R']){ $(id).addEventListener('input',()=>{fast=true; labels(); live();}); $(id).addEventListener('change',()=>{fast=false; K.draw();}); }
+const setNatur=()=>{const N=natur($('dato1').value,$('dato2').value); $('L').value=N.L; $('S').value=N.S; $('R').value=N.R;};
+for(const id of ['dato1','dato2']) $(id).addEventListener('change',()=>{setNatur(); K.draw();});
+$('natur').addEventListener('click',()=>{setNatur(); K.draw();});
+$('ny').addEventListener('click',()=>{$('nr').value=(((+$('nr').value||1)*31+17)%9999)+1; K.draw();});
+if(!new URLSearchParams(location.search).get('S')){ setNatur(); K.draw(); }
+labels();
+</script>
+<script type="module">import { ux } from '../js/ux.js'; ux();</script>
+</body>
+</html>
