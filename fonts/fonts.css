@@ -1,4 +1,4 @@
-/* Jost and Inter (SIL Open Font License, see OFL-*.txt), served from this site so no visitor data goes to Google. */
+/* Jost, Inter and Cormorant Garamond (the last only for the «Romantic» poster layout) (SIL Open Font License, see OFL-*.txt), served from this site so no visitor data goes to Google. */
 /* jost-latin-ext-300-normal */
 @font-face {
   font-family: 'Jost';
@@ -111,3 +111,19 @@
 /* Site-wide header fix for phones (1.12.2026): the wordmark and the «Design yours» button share one line. */
 nav a.shop{white-space:nowrap}
 @media(max-width:480px){.brand .wm{font-size:12px!important;letter-spacing:.2em!important}.brand{gap:8px!important}nav a.shop{padding:8px 10px!important;letter-spacing:.12em!important}}
+
+/* Cormorant Garamond 400 normal + italic, subset to Latin (made 5.12.2026 from google/fonts, OFL) */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(CormorantGaramond-Regular.woff2) format("woff2");
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url(CormorantGaramond-Italic.woff2) format("woff2");
+}

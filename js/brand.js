@@ -1,4 +1,5 @@
 // Merkevareguiden (28.11.2026): Jost + Inter, én rust, forsiden bare sted, år og koordinater.
+import { EGEN_LINJE, kanter } from './layout.js';   // egen linje i valgt layout (5.12.2026)
 export const PAPER='#ebe5d6', INK='#33332f', RUST='#a5532f', RUST_DARK='#c86a46', CYAN='#24426b';
 export const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const coord=(lat,lon)=>`${Math.abs(lat).toFixed(2)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(2)}°${lon>=0?'E':'W'}`;
@@ -38,6 +39,11 @@ export const dateIn=(l,y,m,d)=>{const L=lang(l);return L.date(y,m,d,L.months);};
 export const LINE_MAX=60;
 export function ownLine(svg, line){
   const t=String(line||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,LINE_MAX); if(!t) return svg;
+  // Layout (layout.js): Headline under tittelen øverst, Vertical som egen loddrett linje, Quiet rett over den lille linjen nederst.
+  const lay=(svg.match(/<g data-lay="(\w+)"/)||[])[1];
+  if(lay&&EGEN_LINJE[lay]){ const fill=(svg.match(/<text\b[^>]*font-family="(?:Jost|Inter|Cormorant Garamond)"[^>]*fill="([^"]+)"/)||[])[1]||'#8b8f86', o=EGEN_LINJE[lay];
+    const [L,R]=kanter(svg), a=typeof o.a==='function'?o.a(L,R):o.a;
+    return svg.replace(/<\/svg>\s*$/, `<text ${a} font-family="${o.fam||'Jost'}" font-weight="${o.w||300}" font-size="${o.size||19}"${o.extra||''} fill="${fill}" fill-opacity="0.9">${esc(t)}</text></svg>`); }
   // Tittelen (Jost 400/30) kan ha flere attributter imellom (Vindblomst har letter-spacing), så hvert attributt leses for seg.
   const hits=[...svg.matchAll(/<text\b[^>]*>/g)].map(m=>m[0]).filter(t=>/font-family="Jost"/.test(t)&&/font-weight="400"/.test(t)&&/font-size="30"/.test(t)&&/text-anchor="middle"/.test(t))
     .map(t=>[t,(t.match(/ x="([\d.]+)"/)||[])[1],(t.match(/ y="([\d.]+)"/)||[])[1],(t.match(/ fill="([^"]+)"/)||[])[1]]).filter(h=>h[1]&&h[2]&&h[3]);

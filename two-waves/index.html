@@ -191,6 +191,7 @@ input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-
 <script type="module">
 // Samme tegnekode som trykkfilen (../js/ er en kopi av ordre-workerens src/). Skjult side, ikke lenket fra andre sider (5.12.2026).
 import { konfig } from '../js/konfig.js';
+import { formSteg } from '../js/form.js';   // bare «Layout»-steget her (5.12.2026)
 import { bolger, natur, params, ringer } from '../js/bolger.js';
 const $=id=>document.getElementById(id);
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
@@ -208,11 +209,13 @@ function labels(){
     $('mS').textContent=+$('S').value===N.S?`Nature’s choice: the ${N.dager} days between your birthdays.`:`Nature’s choice is ${N.S}, from the ${N.dager} days between your birthdays.`;
   } else { $('mL').textContent='Fill in both birth dates.'; $('mS').textContent=''; }
 }
-const K=konfig({product:'bolger', name:'Where Two Waves Meet', fields:['navn1','dato1','navn2','dato2','date','sprak','L','S','R','nr'], segs:{stil:{id:'stil',def:'strek'},farge:{id:'farge',def:'papir'}},
+const FM=formSteg('bolger');
+const K=konfig({product:'bolger', name:'Where Two Waves Meet', fields:['navn1','dato1','navn2','dato2','date','sprak','L','S','R','nr',...FM.ids], segs:{stil:{id:'stil',def:'strek'},farge:{id:'farge',def:'papir'}},
   check:c=>!ok(c.dato1)||!ok(c.dato2)?'Choose both birth dates.':!ok(c.date)?'Choose your day.':'',
   draw:async c=>{labels(); return bolger({navn1:c.navn1,navn2:c.navn2,dato1:c.dato1,dato2:c.dato2,place:c.name,lat:c.lat,lon:c.lon,date:c.date,L:c.L,S:c.S,R:c.R,variant:c.nr,stil:c.stil,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size,res:fast?240:560});},
   title:c=>[c.navn1,c.navn2].filter(Boolean).join(' & ')||c.name, detail:c=>`${c.date} · ${STIL[c.stil]} · ${FG[c.farge]} · Variant ${no(c.nr)}`,
   payload:c=>({navn1:c.navn1,navn2:c.navn2,dato1:c.dato1,dato2:c.dato2,date:c.date,sprak:c.sprak,L:c.L,S:c.S,R:c.R,variant:c.nr,stil:c.stil,farge:c.farge})});
+FM.wire(K);
 // Bryterne tegner mens man drar (lav oppløsning), og i full oppløsning når man slipper.
 let raf=0; const live=()=>{if(!raf) raf=requestAnimationFrame(()=>{raf=0; K.draw();});};
 for(const id of ['L','S','R']){ $(id).addEventListener('input',()=>{fast=true; labels(); live();}); $(id).addEventListener('change',()=>{fast=false; K.draw();}); }

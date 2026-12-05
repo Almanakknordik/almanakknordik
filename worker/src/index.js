@@ -13,6 +13,8 @@ import jostL from '../fonts/Jost-Light.ttf';
 import jostR from '../fonts/Jost-Regular.ttf';
 import interR from '../fonts/Inter-Regular.ttf';
 import interM from '../fonts/Inter-Medium.ttf';
+import corR from '../fonts/CormorantGaramond-Regular.ttf';   // «Romantic»-layouten (5.12.2026, OFL)
+import corI from '../fonts/CormorantGaramond-Italic.ttf';
 import { regnOgSol, solensBuer } from './render.js';
 import { geocode, timeZoneAt, yearOfWeather, nightWeather, windHours, dayMeanTemp } from './weather.js';
 import { withCredit, LINE_MAX } from './brand.js';
@@ -26,6 +28,7 @@ import { seOppCard } from './seopp.js';
 import { ADDONS, addonPrice, gelatoAddonEnv, addonUid } from './tilkjop.js';
 import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } from './naturmatte.js';
 import { FORM, formVal } from './formspec.js';
+import { layout, OPPSETT, margVal } from './layout.js';   // «Layout»-steget (5.12.2026)
 import { bolger, STILER as BOLGE_STILER } from './bolger.js';   // «Where Two Waves Meet» (5.12.2026, skjult side two-waves)
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
 const NM_SLUG={solspiral:'sun-spiral',lyskart:'light-map',tidevann:'tide-ring',snokrystall:'snow-crystal'};
@@ -157,6 +160,8 @@ async function checkout(req, env){
   if(['dagen','fullmaaner','natten','vindblomst',...NM].includes(prod.pattern)) extra['metadata[tz]']=p.timezone||(typeof b.tz==='string'&&b.tz.length<60&&okTz(b.tz)?b.tz:await timeZoneAt(p.lat,p.lon));
   if(p.source==='osm') extra['metadata[osm]']='1';
   if(FORM[prod.pattern]&&!NM.includes(prod.pattern)){ extra['metadata[f1]']=String(formVal(prod.pattern,'f1',b.f1)); extra['metadata[f2]']=String(formVal(prod.pattern,'f2',b.f2)); }   // «Shape it» (5.12.2026)
+  if(prod.pattern!=='vindblomst'&&prod.pattern!=='regnogsol'){ if(OPPSETT.includes(b.lay)&&b.lay!=='classic') extra['metadata[lay]']=b.lay;
+    const mg=margVal(b.marg); if(mg!==1) extra['metadata[marg]']=String(mg); }   // «Layout» (5.12.2026)
   if(b.forklaring===false) extra['metadata[forklaring]']='0';   // forklaringslinjen er på som standard
   const linje=String(b.linje||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,LINE_MAX); if(linje) extra['metadata[linje]']=linje;   // kundens egen linje (2.12.2026)
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
@@ -271,11 +276,11 @@ async function fulfil(s, env){
     : solensBuer({f1:m.f1, f2:m.f2, name:m.name, year, lat, lon, coords:m.coords!=='0', size:prod.size});
   // Kreditering (CC BY 4.0 / ODbL) på plakater med værdata eller stedsoppslag
   const cap = m.forklaring==='0' ? '' : caption(prod.pattern, {place:m.name, year, date:m.date, version:m.version, temp:nmTemp});
-  const svgOut = withCredit(svg, {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1',
+  const svgOut = withCredit(layout(svg,{oppsett:m.lay||'classic',marg:margVal(m.marg)}), {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1',
                                   caption:cap, align:prod.pattern==='vindblomst'&&m.style==='5'?'end':'middle', size:prod.size, line:m.linje||''});
   ready ??= initWasm(wasm);  await ready;
   const width = prod.size==='30x40' ? 3543 : 5906;  // 30×40 og 50×70: 300 DPI. 70×100: 5906 px ≈ 214 DPI, så minnebruken ikke blir større enn for 50×70
-  const png = new Resvg(svgOut,{fitTo:{mode:'width',value:width},font:{fontBuffers:[jostL,jostR,interR,interM].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
+  const png = new Resvg(svgOut,{fitTo:{mode:'width',value:width},font:{fontBuffers:[jostL,jostR,interR,interM,corR,corI].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
   const key=`${s.id}.png`; await env.FILES.put(key,png);
   const a=s.shipping_details?.address||s.customer_details.address, name=s.shipping_details?.name||s.customer_details.name;
   const [first,...rest]=String(name).split(' ');
@@ -287,7 +292,7 @@ async function fulfil(s, env){
   };
   // «Look up»-kortet i samme pakke (personlige plakater, når A6-kortets Gelato-produkt er satt)
   if(env.GELATO_UID_SEOPP&&['natten','dagen','fullmaaner',...NM].includes(prod.pattern)){
-    const card=new Resvg(seOppCard({name:m.name, lat, lon, tz:m.tz||'Europe/Oslo'}),{fitTo:{mode:'width',value:1748},font:{fontBuffers:[jostL,jostR,interR,interM].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
+    const card=new Resvg(seOppCard({name:m.name, lat, lon, tz:m.tz||'Europe/Oslo'}),{fitTo:{mode:'width',value:1748},font:{fontBuffers:[jostL,jostR,interR,interM,corR,corI].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
     await env.FILES.put(`${s.id}-seopp.png`,card);
     order.items.push({itemReferenceId:`${s.id}-seopp`, productUid:env.GELATO_UID_SEOPP, quantity:1, files:[{type:'default', url:`${env.PUBLIC_BASE}/files/${s.id}-seopp.png`}]});
   }

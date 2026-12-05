@@ -13,6 +13,7 @@ const curFromLang=()=>{const l=(navigator.languages||[navigator.language||'']).j
 const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRIS='https://bestill.almanakknordik.com/pris';
 const $=id=>document.getElementById(id);
 import { tilvalg } from './tilvalg.js';
+import { layout } from './layout.js';   // Layout-steget (5.12.2026), se form.js
 import { search } from './vaer.js';   // place search via OpenStreetMap, no Open-Meteo   // forklaringslinje og ramme/oppheng (30.11.2026)
 
 const geoCache={};
@@ -48,13 +49,14 @@ export function konfig(cfg){
   const EXAMPLE=()=>cfg.product==='tidevann'?'2027-06-21':'2025-06-21';
   async function example(c){ try{ const p=PLACES[0], f={...c,_name:p[0],name:c.name===c._name?p[0]:c.name,lat:p[1],lon:p[2],tz:p[3]};
       if('date' in f) f.date=EXAMPLE(); if(cfg.check&&cfg.check(f)) return;
-      $('poster').innerHTML=tv.decorate(await cfg.draw(f),{place:f.name,year:+f.year||null,date:f.date,version:f.version,style:f.style,...(cfg.capArgs?cfg.capArgs(f):{})},S.z);
+      $('poster').innerHTML=tv.decorate(layout(await cfg.draw(f),{oppsett:f.lay,marg:f.marg}),{place:f.name,year:+f.year||null,date:f.date,version:f.version,style:f.style,...(cfg.capArgs?cfg.capArgs(f):{})},S.z);
     }catch(_){} }
   let seq=0;
   async function draw(){const c=ctx(); if(!c) return; const my=++seq; $('pname').placeholder=c._name;
     const err=cfg.check?cfg.check(c):''; if(err){$('st').textContent=err; saveLink(); if(!$('poster').querySelector('svg')) await example(c); return;}
     let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='nodata'?(cfg.noData||'There is no preview for that yet. Try a place from the list.'):e.message==='data'?'Could not fetch the weather just now. Try again in a moment.':'Could not draw that. Try another choice.'; if(my===seq){ saveLink(); if(!$('poster').querySelector('svg')) await example(c); } return;}
     if(my!==seq) return;
+    svg=layout(svg,{oppsett:c.lay,marg:c.marg});
     svg=tv.decorate(svg,{place:c.name,year:+c.year||null,date:c.date,version:c.version,style:c.style,...(cfg.capArgs?cfg.capArgs(c):{})},S.z);
     $('poster').innerHTML=svg; $('frame').classList.toggle('small',S.z==='30x40');
     document.dispatchEvent(new CustomEvent('an:place',{detail:{name:c._name,lat:c.lat,lon:c.lon,tz:c.tz}}));   // «Look up»-kortet (ux.js)
@@ -79,7 +81,7 @@ export function konfig(cfg){
   $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();});
   $('f').addEventListener('submit',async e=>{e.preventDefault(); const c=ctx(),st=$('o-st');
     if(!c){st.textContent='Choose a place first.';return;} const err=cfg.check?cfg.check(c):''; if(err){st.textContent=err;return;}
-    const order={product:`${cfg.product}-${S.z}`,currency:S.cur,place:c.name,lat:c.lat,lon:c.lon,tz:c.tz,coords:S.coords,...cfg.payload(c),...tv.payload()};
+    const order={product:`${cfg.product}-${S.z}`,currency:S.cur,place:c.name,lat:c.lat,lon:c.lon,tz:c.tz,coords:S.coords,...cfg.payload(c),...((cfg.fields||[]).includes('lay')?{lay:c.lay,marg:+c.marg}:{}),...tv.payload()};
     st.textContent='Opening checkout …';
     try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
     catch(_){const body=`Hello,\n\nI would like to order this ${cfg.name} poster:\n\n${$('sum-t').textContent}\n${$('sum-d').textContent}\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
