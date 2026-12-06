@@ -130,14 +130,19 @@ input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-
   <div class="wall" aria-label="Preview of your poster"><div class="frame" id="frame"><div id="poster" role="img" aria-label="Poster preview"></div></div></div>
 
   <form id="f" novalidate>
-    <fieldset><legend>1 · Around</legend>
-      <div class="seg" id="kilde"><button type="button" data-v="sol" aria-pressed="true">The sun<small>a day or a moment</small></button><button type="button" data-v="maane" aria-pressed="false">The moon<small>a night</small></button></div>
+    <fieldset><legend>1 · Motif</legend>
+      <div class="seg" id="motiv"><button type="button" data-v="en" aria-pressed="true">One halo<small>your moment</small></button><button type="button" data-v="tre" aria-pressed="false">Three moments<small>of one day</small></button><button type="button" data-v="timer" aria-pressed="false">Hour by hour<small>sunrise to sunset</small></button><button type="button" data-v="maaneder" aria-pressed="false">Every month<small>your day, a year</small></button><button type="button" data-v="fullmaaner" aria-pressed="false">Full moons<small>a year of moon halos</small></button><button type="button" data-v="to" aria-pressed="false">Two of you<small>side by side</small></button></div>
+      <div class="seg" id="kilde"><button type="button" data-v="sol" aria-pressed="true">Around the sun</button><button type="button" data-v="maane" aria-pressed="false">Around the moon</button></div>
     </fieldset>
 
     <fieldset><legend>2 · Yours</legend>
       <div><label for="navn">Name or names <span class="opt">(optional)</span></label><input id="navn" type="text" maxlength="40" value="Astrid" autocomplete="off"></div>
       <div class="row"><div><label for="date">Your day <span class="opt">(birth, wedding …)</span></label><input id="date" type="date" min="1900-01-01" value="2025-03-03"></div>
-        <div><label for="time">Time</label><input id="time" type="time" value="09:40"></div></div>
+        <div id="g-time"><label for="time">Time</label><input id="time" type="time" value="09:40"></div></div>
+      <div class="grp hide" id="g-tre"><div class="row"><div><label for="time2">Second moment</label><input id="time2" type="time" value="15:30"></div><div><label for="time3">Third <span class="opt">(optional)</span></label><input id="time3" type="time" value="19:45"></div></div></div>
+      <div class="grp hide" id="g-to"><div class="row"><div><label for="date2">The other day</label><input id="date2" type="date" min="1900-01-01" value="1991-09-02"></div><div><label for="time2b">Time</label><input id="time2b" type="time" value="16:05"></div></div>
+        <div><label for="place2">The other place</label><select id="place2"></select></div></div>
+      <div class="grp hide" id="g-merker"><label for="merker" id="merker-l">Names of the moments <span class="opt">(optional, separated by commas)</span></label><input id="merker" type="text" maxlength="80" autocomplete="off" value="The ceremony, The toast, The first dance"></div>
       <p class="micro" id="hoyde"></p>
       <div><label for="sprak">Language for dates</label><select id="sprak"><option value="en">English</option><option value="no">Norsk</option><option value="sv">Svenska</option><option value="da">Dansk</option></select></div>
     </fieldset>
@@ -182,29 +187,38 @@ input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-
 </footer>
 <script type="module">
 // Skjult side (6.12.2026), ikke lenket. Samme tegnekode som trykkfilen (../js/halo.js = worker/src/halo.js).
-import { konfig } from '../js/konfig.js';
+import { konfig, PLACES } from '../js/konfig.js';
 import { formSteg } from '../js/form.js';
-import { halo, haloInfo, zoomGrader, UTTRYKK_NAVN, FARGE_NAVN } from '../js/halo.js';
+import { halo, haloInfo, zoomGrader, UTTRYKK_NAVN, FARGE_NAVN, MOTIV_NAVN } from '../js/halo.js';
 const $=id=>document.getElementById(id);
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
+$('place2').innerHTML=PLACES.map(p=>`<option${p[0]==='Berlin'?' selected':''}>${p[0]}</option>`).join('');
 const ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='1900-01-01', okT=t=>/^\d{2}:\d{2}$/.test(t);
 const FM=formSteg('halo');
-// Zoom-bryteren viser hva man ser, ikke et tall
 const zoomTekst=z=>{const g=zoomGrader(z); return g>75?'the whole halo, far away':g>50?'the whole halo':g>34?'the rings and the arc':g>26?'the 22° ring':'close to the sun';};
 const zo=()=>{$('o-f1').textContent=zoomTekst(+$('f1').value);}; $('f1').addEventListener('input',zo); $('form-nat')?.addEventListener('click',()=>setTimeout(zo)); zo();
-const K=konfig({product:'halo', name:'Your Halo', fields:['navn','date','time','sprak',...FM.ids],
-  segs:{kilde:{id:'kilde',def:'sol'},uttrykk:{id:'uttrykk',def:'papir'},farge:{id:'farge',def:'spekter'}},
-  check:c=>!ok(c.date)?'Choose your day.':!okT(c.time)?'Choose a time.':'',
-  draw:async c=>{ zo();
-    const a={date:c.date,time:c.time,lat:c.lat,lon:c.lon,tz:c.tz||'Europe/Oslo',kilde:c.kilde}, i=haloInfo(a), hv=c.kilde==='maane'?'moon':'sun';
-    $('hoyde').textContent=i.up?`The ${hv} stands ${i.se.toFixed(1)}° high${c.kilde==='sol'?(i.cza?' · the arc above shows':' · too high for the arc above')+(i.dogs?'':' · too high for sun dogs'):''}.`:'';
-    try{ return halo({...a,navn:c.navn,place:c.name,uttrykk:c.uttrykk,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size,f1:c.f1,f2:c.f2}); }
+let forrige='en';
+const show=m=>{ $('g-time').classList.toggle('hide',m==='fullmaaner'); $('g-tre').classList.toggle('hide',m!=='tre'); $('g-to').classList.toggle('hide',m!=='to');
+  $('g-merker').classList.toggle('hide',m!=='tre'&&m!=='to'); $('kilde').classList.toggle('hide',m==='maaneder'||m==='fullmaaner'||m==='timer');
+  if(m!==forrige){ if(m==='to') $('merker').value=/,/.test($('merker').value)||!$('merker').value?'Karin & Lukas':$('merker').value; if(m==='tre'&&!/,/.test($('merker').value)) $('merker').value='The ceremony, The toast, The first dance'; forrige=m; }
+  $('merker-l').firstChild.textContent=m==='to'?'The two names ':'Names of the moments '; };
+const K=konfig({product:'halo', name:'Your Halo', fields:['navn','date','time','time2','time3','date2','time2b','place2','merker','sprak',...FM.ids],
+  segs:{motiv:{id:'motiv',def:'en'},kilde:{id:'kilde',def:'sol'},uttrykk:{id:'uttrykk',def:'papir'},farge:{id:'farge',def:'spekter'}},
+  check:c=>!ok(c.date)?'Choose your day.':c.motiv!=='fullmaaner'&&!okT(c.time)?'Choose a time.':c.motiv==='tre'&&!okT(c.time2)?'Choose the second moment.':c.motiv==='to'&&!ok(c.date2)?'Choose the other day.':'',
+  draw:async c=>{ zo(); show(c.motiv);
+    const kl=['maaneder','fullmaaner','timer'].includes(c.motiv)?(c.motiv==='fullmaaner'?'maane':'sol'):c.kilde;
+    const a={date:c.date,time:c.time,lat:c.lat,lon:c.lon,tz:c.tz||'Europe/Oslo',kilde:kl}, hv=kl==='maane'?'moon':'sun';
+    if(c.motiv==='en'){ const i=haloInfo(a); $('hoyde').textContent=i.up?`The ${hv} stands ${i.se.toFixed(1)}° high${kl==='sol'?(i.cza?' · the arc above shows':' · too high for the arc above')+(i.dogs?'':' · too high for sun dogs'):''}.`:''; } else $('hoyde').textContent='';
+    const p2=PLACES.find(p=>p[0]===c.place2)||PLACES[3];
+    try{ return halo({...a,motiv:c.motiv,time2:c.motiv==='to'?c.time2b:c.time2,time3:c.time3,merker:c.merker,date2:c.date2,place2:{name:p2[0],lat:p2[1],lon:p2[2],tz:p2[3]},
+      navn:c.navn,place:c.name,uttrykk:c.uttrykk,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size,f1:c.f1,f2:c.f2}); }
     catch(e){ if(e.message==='sundown'||e.message==='moondown') throw new Error('nodata'); throw e; } },
   noData:'The sun or the moon is below the horizon then. Try another time, or switch between sun and moon.',
-  title:c=>c.navn||c.name, detail:c=>`${c.kilde==='maane'?'Around the moon':'Around the sun'} · ${UTTRYKK_NAVN[c.uttrykk]} · ${FARGE_NAVN[c.farge]}`,
-  capArgs:c=>({kilde:c.kilde}),
-  payload:c=>({kilde:c.kilde,uttrykk:c.uttrykk,farge:c.farge,navn:c.navn,date:c.date,time:c.time,sprak:c.sprak,f1:+c.f1,f2:+c.f2})});
+  title:c=>c.navn||c.name, detail:c=>`${MOTIV_NAVN[c.motiv]} · ${UTTRYKK_NAVN[c.uttrykk]} · ${FARGE_NAVN[c.farge]}`,
+  capArgs:c=>({kilde:c.motiv==='fullmaaner'?'maane':['maaneder','timer'].includes(c.motiv)?'sol':c.kilde}),
+  payload:c=>({motiv:c.motiv,kilde:c.kilde,uttrykk:c.uttrykk,farge:c.farge,navn:c.navn,date:c.date,time:c.time,time2:c.motiv==='to'?c.time2b:c.time2,time3:c.time3,merker:c.merker,date2:c.date2,place2:c.place2,sprak:c.sprak,f1:+c.f1,f2:+c.f2})});
 FM.wire(K);
+show(K.S.motiv);
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>
 </body>

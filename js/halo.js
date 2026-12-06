@@ -4,7 +4,8 @@
 // Bildet er sentrert på solen (asimutal ekvidistant), så hver ring blir en hel sirkel. Zoom (f1) velger hvor mye av himmelen som vises.
 // Ren vektor-SVG (radialgradient, ellipser, linjer, feGaussianBlur), som resvg i ordre-workeren også tegner. Samme fil i js/ og worker/src/.
 // Ærlig: plakaten viser hva iskrystaller ville tegnet, ikke at det faktisk var halo den dagen.
-import { coord, footer, paperBox, dateIn, lang } from './brand.js';
+import { coord, footer, paperBox, dateIn, lang, esc } from './brand.js';
+import { fullMoons } from './fullmaaner.js';
 import { moonAltAz } from './moon.js';
 import { tzOffsetMin } from './dagen.js';
 import { formVal } from './formspec.js';
@@ -79,7 +80,7 @@ export function tegn({se,saz,farge,u,kilde,zoom,styrke,cx=375,cy=450,R=322,pid='
     const op=clamp(I*.95*g,0,A);
     stops.push(`<stop offset="${f3(th/thMax)}" stop-color="${rgb(cc)}" stop-opacity="${f3(op)}"/>`);
     const near=Math.min(...V.map(v=>Math.min(Math.abs(th-v.d22),Math.abs(th-v.d46))));
-    th+=near<2.5?.12:near<8?.4:1.2;
+    th+=Math.max(near<2.5?.12:near<8?.4:1.2, .6/k);   // ikke finere enn ~0,6 px
   }
   const ring=`<radialGradient id="${pid}-r" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${f2(thMax*k)}">${stops.join('')}</radialGradient>`;
   o.push(`<circle cx="${cx}" cy="${cy}" r="${f2(thMax*k)}" fill="url(#${pid}-r)"/>`);
@@ -118,18 +119,78 @@ export function tegn({se,saz,farge,u,kilde,zoom,styrke,cx=375,cy=450,R=322,pid='
 export function haloInfo(a){ const {se,saz}=himmellegeme(a); return {se,saz,dogs:se<58,cza:se<32,up:se>0}; }
 const dagdel=h=>h<5?'night':h<12?'morning':h<17?'day':h<22?'evening':'night';
 
-export function halo({navn='', place, lat, lon, tz='Europe/Oslo', date, time='12:00', kilde='sol', uttrykk='papir', farge='spekter', sprak='en', coords=true, size='50x70', f1:F1, f2:F2}){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||''))) throw new Error('date');
-  const u=U[uttrykk]||U.papir, fg=FARGE_NAVN[farge]?farge:'spekter', kl=kilde==='maane'?'maane':'sol';
-  const {se,saz}=himmellegeme({date,time,lat,lon,tz,kilde:kl});
-  if(se<=0) throw new Error(kl==='maane'?'moondown':'sundown');
-  const zoom=formVal('halo','f1',F1), styrke=formVal('halo','f2',F2);
-  const r=tegn({se,saz,farge:fg,u,kilde:kl,zoom,styrke});
-  const [Y,M,D]=String(date).split('-').map(Number), l=lang(sprak)?sprak:'en', nv=String(navn||'').trim(), hh=String(time).slice(0,5);
-  const l1=nv||(kl==='maane'?'The halo around your moon':`The halo of your ${dagdel(+hh.slice(0,2))}`);
-  const l2=`${nv?place+' · ':''}${dateIn(l,Y,M,D)} · ${hh}`;
-  const l3=`${kl==='maane'?'Moon':'Sun'} ${se.toFixed(1)}° high${coords?' · '+coord(lat,lon):nv?'':' · '+place}`;
+export const MOTIVER=['en','tre','maaneder','fullmaaner','to','timer'];
+export const MOTIV_NAVN={en:'One halo',tre:'Three moments',maaneder:'Your day, every month',fullmaaner:'The year’s full moons',to:'Two of you',timer:'Hour by hour'};
+const okD=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||'')), okT=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t||''));
+const pad=n=>String(n).padStart(2,'0');
+const TX=(x,y,s,t,f,op=.75,anchor='middle')=>`<text x="${f1(x)}" y="${f1(y)}" font-family="Inter" font-weight="500" font-size="${s}" letter-spacing="${f2(s*.2)}" text-anchor="${anchor}" fill="${f}" fill-opacity="${op}">${esc(String(t).toUpperCase())}</text>`;
+// Én celle: haloen hvis sol/måne er over horisonten, ellers en tynn stiplet ring (ærlig: ingen halo da)
+function celle(a,o){
+  const {se,saz}=himmellegeme(a);
+  if(se<=0) return {defs:'',body:`<circle cx="${o.cx}" cy="${o.cy}" r="${f1(o.R*.34)}" fill="none" stroke="${o.u.ink}" stroke-opacity=".25" stroke-width=".8" stroke-dasharray="2 4"/>`,se,ned:true};
+  return {...tegn({se,saz,farge:o.farge,u:o.u,kilde:a.kilde||'sol',zoom:o.zoom,styrke:o.styrke,cx:o.cx,cy:o.cy,R:o.R,pid:o.pid}),se};
+}
+const rute=i=>[135+(i%3)*240, 150+Math.floor(i/3)*205];
+// Høyeste time for månen natten etter en dato (18–06)
+function maaneTopp(date,lat,lon,tz){ let best=null;
+  for(let h=18;h<=30;h++){ const d=h>=24?new Date(Date.parse(date+'T00:00:00Z')+864e5).toISOString().slice(0,10):date, t=`${pad(h%24)}:00`;
+    const {se}=himmellegeme({date:d,time:t,lat,lon,tz,kilde:'maane'}); if(!best||se>best.se) best={se,date:d,time:t}; }
+  return best; }
+// Soloppgang og solnedgang (lokal time, desimal) ved å lete time for time
+function solOppNed(date,lat,lon,tz){ let opp=null, ned=null, prev=null;
+  for(let m=0;m<=24*60;m+=10){ const t=`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`, {se}=himmellegeme({date,time:t,lat,lon,tz});
+    if(prev!=null){ if(prev<=0&&se>0&&opp==null) opp=m/60; if(prev>0&&se<=0) ned=m/60; } prev=se; }
+  return {opp,ned}; }
+
+export function halo({motiv='en', navn='', place, lat, lon, tz='Europe/Oslo', date, time='12:00', time2='', time3='', merker='', date2='', place2=null,
+                      kilde='sol', uttrykk='papir', farge='spekter', sprak='en', coords=true, size='50x70', f1:F1, f2:F2}){
+  if(!okD(date)) throw new Error('date');
+  const mv=MOTIVER.includes(motiv)?motiv:'en', u=U[uttrykk]||U.papir, fg=FARGE_NAVN[farge]?farge:'spekter', kl=kilde==='maane'?'maane':'sol';
+  const zoom=formVal('halo','f1',F1), styrke=formVal('halo','f2',F2), O={u,farge:fg,zoom,styrke};
+  const [Y,M,D]=String(date).split('-').map(Number), l=lang(sprak)?sprak:'en', nv=String(navn||'').trim(), hh=String(time||'12:00').slice(0,5), ink=u.ink;
+  const c=coords?coord(lat,lon):'';
+  let parts=[], l1, l2, l3;
+  if(mv==='en'){
+    const {se,saz}=himmellegeme({date,time:hh,lat,lon,tz,kilde:kl});
+    if(se<=0) throw new Error(kl==='maane'?'moondown':'sundown');
+    parts.push(tegn({se,saz,farge:fg,u,kilde:kl,zoom,styrke}));
+    l1=nv||(kl==='maane'?'The halo around your moon':`The halo of your ${dagdel(+hh.slice(0,2))}`);
+    l2=`${nv?place+' · ':''}${dateIn(l,Y,M,D)} · ${hh}`;
+    l3=`${kl==='maane'?'Moon':'Sun'} ${se.toFixed(1)}° high${c?' · '+c:nv?'':' · '+place}`;
+  } else if(mv==='tre'){
+    const tider=[hh,time2,time3].filter(okT); if(tider.length<2) throw new Error('time');
+    const navnene=String(merker||'').split(',').map(x=>x.trim()).filter(Boolean), n=tider.length, step=n===3?265:330, y0=n===3?170:250;
+    tider.forEach((t,i)=>{ const cy=y0+i*step, p=celle({date,time:t,lat,lon,tz,kilde:kl},{...O,cx:330,cy,R:125,pid:'t'+i});
+      p.body+=(navnene[i]?TX(505,cy-4,10,navnene[i].slice(0,28),ink,.85,'start'):'')+TX(505,cy+(navnene[i]?16:4),9,p.ned?`${t} · ${kl==='maane'?'moon':'sun'} down`:`${t} · ${kl==='maane'?'moon':'sun'} ${p.se.toFixed(0)}°`,ink,.55,'start'); parts.push(p); });
+    l1=nv||place; l2=`${nv?place+' · ':''}${dateIn(l,Y,M,D)}`; l3=n===3?'Three moments of our day':'Two moments of our day'; if(c) l3+=' · '+c;
+  } else if(mv==='maaneder'){
+    const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    for(let i=0;i<12;i++){ const m=((M-1+i)%12)+1, y=Y+Math.floor((M-1+i)/12), dd=Math.min(D,new Date(Date.UTC(y,m,0)).getUTCDate()), [cx,cy]=rute(i);
+      const p=celle({date:`${y}-${pad(m)}-${pad(dd)}`,time:hh,lat,lon,tz,kilde:'sol'},{...O,cx,cy,R:92,pid:'m'+i});
+      p.body+=TX(cx,cy+106,8,p.ned?`${dd} ${MN[m-1]} · sun down`:`${dd} ${MN[m-1]} · ${p.se.toFixed(0)}°`,ink); parts.push(p); }
+    l1=nv||place; l2=`${nv?place+' · ':''}The ${D}${D%10===1&&D!==11?'st':D%10===2&&D!==12?'nd':D%10===3&&D!==13?'rd':'th'} of every month at ${hh}`;
+    l3=`From ${dateIn(l,Y,M,D)}${c?' · '+c:''}`;
+  } else if(mv==='fullmaaner'){
+    const fms=fullMoons(Y,lat,lon,tz).slice(0,12);
+    fms.forEach((fm,i)=>{ const b=maaneTopp(fm.date,lat,lon,tz), [cx,cy]=rute(i), [,mm,dd]=fm.date.split('-').map(Number);
+      const p=celle({date:b.date,time:b.time,lat,lon,tz,kilde:'maane'},{...O,cx,cy,R:92,pid:'f'+i});
+      p.body+=TX(cx,cy+106,8,p.ned?`${dd}.${mm} · moon low`:`${dd}.${mm} · ${p.se.toFixed(0)}°`,ink); parts.push(p); });
+    l1=nv||`${place} ${Y}`; l2=`${nv?place+' · ':''}Every full moon of ${Y} and its halo`; l3=`When the moon stands highest${c?' · '+c:''}`;
+  } else if(mv==='to'){
+    if(!okD(date2)||!place2) throw new Error('date');
+    const t2=okT(time2)?time2:'12:00', [Y2,M2,D2]=date2.split('-').map(Number), navn2=String(merker||'').split(/\s*(?:&|,| and )\s*/).filter(Boolean);
+    const a=celle({date,time:hh,lat,lon,tz,kilde:kl},{...O,cx:200,cy:430,R:150,pid:'d0'}), b=celle({date:date2,time:t2,lat:place2.lat,lon:place2.lon,tz:place2.tz,kilde:kl},{...O,cx:550,cy:430,R:150,pid:'d1'});
+    a.body+=TX(200,620,9,navn2[0]?`${navn2[0]} · ${place}`:place,ink,.85)+TX(200,640,8,`${dateIn(l,Y,M,D)} · ${hh}`,ink,.55);
+    b.body+=TX(550,620,9,navn2[1]?`${navn2[1]} · ${place2.name}`:place2.name,ink,.85)+TX(550,640,8,`${dateIn(l,Y2,M2,D2)} · ${t2}`,ink,.55);
+    parts=[a,b]; l1=nv||`${place} & ${place2.name}`; l2=kl==='maane'?'The moons of two days, side by side':'The halos of two days, side by side'; l3=coords?`${coord(lat,lon)} · ${coord(place2.lat,place2.lon)}`:'Two skies, one wall';
+  } else {   // timer
+    const {opp,ned}=solOppNed(date,lat,lon,tz); if(opp==null||ned==null||ned-opp<1) throw new Error('sundown');
+    const n=12, st=(ned-opp)/(n-1);
+    for(let i=0;i<n;i++){ const h=opp+.15+i*(st-.3/(n-1)), t=`${pad(Math.floor(h))}:${pad(Math.floor((h%1)*60/5)*5)}`, [cx,cy]=rute(i);
+      const p=celle({date,time:t,lat,lon,tz},{...O,cx,cy,R:92,pid:'h'+i}); p.body+=TX(cx,cy+106,8,`${t} · ${p.ned?'sun down':p.se.toFixed(0)+'°'}`,ink); parts.push(p); }
+    l1=nv||place; l2=`${nv?place+' · ':''}${dateIn(l,Y,M,D)}`; l3=`From sunrise to sunset${c?' · '+c:''}`;
+  }
   const [vx,vw]=paperBox(size);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} 0 ${vw} 1050" width="${vw}" height="1050"><rect x="${vx}" width="${vw}" height="1050" fill="${u.bg}"/>`
-    +`<defs>${r.defs}</defs>${r.body}`+footer(l1,l2,l3,u.ink)+`</svg>`;
+    +`<defs>${parts.map(p=>p.defs).join('')}</defs>${parts.map(p=>p.body).join('')}`+footer(l1,l2,l3,ink)+`</svg>`;
 }
