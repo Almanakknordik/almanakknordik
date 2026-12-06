@@ -11,7 +11,7 @@ import { formVal } from './formspec.js';
 
 export const UTTRYKK_NAVN={papir:'Ink on paper',natt:'Light on night'};
 export const FARGE_NAVN={spekter:'Halo colours',fjord:'Fjord colours',entone:'One tone'};
-const U={papir:{bg:'#ebe5d6',ink:'#33332f',mono:[51,51,47]},natt:{bg:'#0b0d14',ink:'#cdc6ba',mono:[214,208,196]}};
+export const U={papir:{bg:'#ebe5d6',ink:'#33332f',mono:[51,51,47]},natt:{bg:'#0b0d14',ink:'#cdc6ba',mono:[214,208,196]}};
 const D2R=Math.PI/180, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), f1=v=>+v.toFixed(1), f2=v=>+v.toFixed(2), f3=v=>+v.toFixed(3);
 const LAMS=[430,455,480,505,530,555,580,605,630,655,680];
 const nIce=l=>1.3020+3100/(l*l);
@@ -65,8 +65,8 @@ export function himmellegeme({date,time,lat,lon,tz='Europe/Oslo',kilde='sol'}){
 // Zoom 0–100: 0 = hele haloen langt unna (90° til kanten), 100 = tett på solen (20°). Logaritmisk, så hvert steg føles likt.
 export const zoomGrader=z=>90*Math.pow(20/90,clamp(Number(z),0,100)/100);
 
-function tegn({se,saz,farge,u,kilde,zoom,styrke}){
-  const cx=375, cy=450, R=322, rmax=zoomGrader(zoom), k=R/rmax, P=projektor(se,saz,cx,cy,k), V=vinkler(se), C=lamCols(farge,u,kilde);
+export function tegn({se,saz,farge,u,kilde,zoom,styrke,cx=375,cy=450,R=322,pid='ha'}){
+  const rmax=zoomGrader(zoom), k=R/rmax, P=projektor(se,saz,cx,cy,k), V=vinkler(se), C=lamCols(farge,u,kilde);
   const natt=u===U.natt, ce=Math.cos(se*D2R), g=styrke*(kilde==='maane'?.8:1), o=[], A=natt?.95:.9;
   const blurPx=Math.max(.6,.22*k);
   // 1 · 22°- og 46°-ringen: én radialgradient sentrert på solen, med farger summert over bølgelengdene
@@ -81,8 +81,8 @@ function tegn({se,saz,farge,u,kilde,zoom,styrke}){
     const near=Math.min(...V.map(v=>Math.min(Math.abs(th-v.d22),Math.abs(th-v.d46))));
     th+=near<2.5?.12:near<8?.4:1.2;
   }
-  const ring=`<radialGradient id="ha-r" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${f2(thMax*k)}">${stops.join('')}</radialGradient>`;
-  o.push(`<circle cx="${cx}" cy="${cy}" r="${f2(thMax*k)}" fill="url(#ha-r)"/>`);
+  const ring=`<radialGradient id="${pid}-r" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${f2(thMax*k)}">${stops.join('')}</radialGradient>`;
+  o.push(`<circle cx="${cx}" cy="${cy}" r="${f2(thMax*k)}" fill="url(#${pid}-r)"/>`);
   // 2 · Horisontsirkelen (gjennom solen, parallell med horisonten): tynn hvit linje
   const pc=[]; let seg=[];
   for(let d=-180; d<=180; d+=1){ const [x,y,rho]=P(se,saz+d); if(rho<=rmax*1.5){ seg.push(`${f1(x)},${f1(y)}`); } else if(seg.length){ pc.push(seg); seg=[]; } }
@@ -103,16 +103,16 @@ function tegn({se,saz,farge,u,kilde,zoom,styrke}){
   // 5 · 120°-sidesolene (hvite) og solsøylen ved lav sol
   if(se<50) for(const s of [-1,1]){ const [x,y,rho]=P(se,saz+s*120); if(rho<=rmax*1.5) glow.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f2(1.6*k)}" ry="${f2(1.1*k)}" fill="${hv}" fill-opacity="${f2(clamp(.3*g,0,.8))}"/>`); }
   if(se<15){ const [x0,y0]=P(se-6,saz), [x1,y1]=P(se+12,saz); glow.push(`<line x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}" stroke="${hv}" stroke-opacity="${f2(.35*(1-se/15)*g)}" stroke-width="${f2(.9*k)}" stroke-linecap="round"/>`); }
-  o.push(`<g filter="url(#ha-b)">${glow.join('')}</g>`);
+  o.push(`<g filter="url(#${pid}-b)">${glow.join('')}</g>`);
   // 6 · Solen eller månen i midten
   o.push(natt? `<circle cx="${cx}" cy="${cy}" r="${f2(Math.max(2.2,.32*k))}" fill="#f4efe4"/><circle cx="${cx}" cy="${cy}" r="${f2(Math.max(5,1.4*k))}" fill="#f4efe4" fill-opacity=".14"/>`
              : `<circle cx="${cx}" cy="${cy}" r="${f2(Math.max(3,.75*k))}" fill="none" stroke="${u.ink}" stroke-width="${f2(Math.max(1,.16*k))}"/>`);
   // Mykt kantfall: ved hel halo en sirkel som tones ut i papiret, ved tett zoom fyller himmelen hele kvadratet
   const fill=clamp((58-rmax)/22,0,1), mr=R*(1+fill*.45);
-  const mask=`<radialGradient id="ha-mg" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${f2(mr)}"><stop offset="${f2(.86+fill*.1)}" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>`
-    +`<mask id="ha-m" maskUnits="userSpaceOnUse" x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}"><rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" fill="url(#ha-mg)"/></mask>`
-    +`<filter id="ha-b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f2(blurPx)}"/></filter>`;
-  return {defs:ring+mask, body:`<g mask="url(#ha-m)">${o.join('')}</g>`, rmax};
+  const mask=`<radialGradient id="${pid}-mg" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${f2(mr)}"><stop offset="${f2(.86+fill*.1)}" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>`
+    +`<mask id="${pid}-m" maskUnits="userSpaceOnUse" x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}"><rect x="${cx-R}" y="${cy-R}" width="${2*R}" height="${2*R}" fill="url(#${pid}-mg)"/></mask>`
+    +`<filter id="${pid}-b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f2(blurPx)}"/></filter>`;
+  return {defs:ring+mask, body:`<g mask="url(#${pid}-m)">${o.join('')}</g>`, rmax};
 }
 
 export function haloInfo(a){ const {se,saz}=himmellegeme(a); return {se,saz,dogs:se<58,cza:se<32,up:se>0}; }
