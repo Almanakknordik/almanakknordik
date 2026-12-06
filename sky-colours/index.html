@@ -131,7 +131,7 @@ input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-
 
   <form id="f" novalidate>
     <fieldset><legend>1 · Motif</legend>
-      <div class="seg" id="motiv"><button type="button" data-v="maane" aria-pressed="true">The moon that night<small>rise to set</small></button><button type="button" data-v="himmel" aria-pressed="false">The sky you arrived to<small>the whole sky</small></button><button type="button" data-v="dogn" aria-pressed="false">A day of sky<small>midnight to midnight</small></button><button type="button" data-v="kvelder" aria-pressed="false">Every evening<small>a year of dusk</small></button><button type="button" data-v="bjork" aria-pressed="false">The birch of your years<small>one ring a year</small></button></div>
+      <div class="seg" id="motiv"><button type="button" data-v="maane" aria-pressed="true">The moon that night<small>rise to set</small></button><button type="button" data-v="himmel" aria-pressed="false">The sky you arrived to<small>the whole sky</small></button><button type="button" data-v="dogn" aria-pressed="false">A day of sky<small>midnight to midnight</small></button><button type="button" data-v="kvelder" aria-pressed="false">Every evening<small>a year of dusk</small></button><button type="button" data-v="bjork" aria-pressed="false">The birch of your years<small>one ring a year</small></button><button type="button" data-v="nordlys" aria-pressed="false">Northern lights<small>every night of a year</small></button></div>
     </fieldset>
 
     <fieldset><legend>2 · Yours</legend>
@@ -170,8 +170,8 @@ input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-
 
 <section class="band line">
   <p class="log">How to read it</p>
-  <div class="how"><div><b>The moon that night</b><span>The moon every half hour from moonrise to moonset, in its real phase. Low in the sky it turns warm, because the air takes away the blue.</span></div><div><b>The sky you arrived to</b><span>The whole sky seen from below, north up and east to the left, coloured by where the sun stood that minute.</span></div><div><b>A day of sky colours</b><span>Every ten minutes of your day around a ring: the horizon towards the sun on the outside, straight up on the inside.</span></div><div><b>Every evening</b><span>One line for every evening of the year, from three in the afternoon to three at night. The blue hour widens into white nights in summer.</span></div><div><b>The birch of your years</b><span>One ring for each year since your day. Bud, leaf, gold and snow, day by day; a wide ring is a warm summer.</span></div></div>
-  <p class="micro" style="margin-top:22px">Honest note: the colours are computed for a clear sky (sunlight scattering in air, haze and ozone), not photographed, and clouds are left out. The birch is modelled from the daily temperature and precipitation of the place (ERA5 via Open-Meteo, CC BY 4.0) and is only offered for the cities in the list. Places found with OpenStreetMap; nothing you type is stored.</p>
+  <div class="how"><div><b>The moon that night</b><span>The moon every half hour from moonrise to moonset, in its real phase. Low in the sky it turns warm, because the air takes away the blue.</span></div><div><b>The sky you arrived to</b><span>The whole sky seen from below, north up and east to the left, coloured by where the sun stood that minute.</span></div><div><b>A day of sky colours</b><span>Every ten minutes of your day around a ring: the horizon towards the sun on the outside, straight up on the inside.</span></div><div><b>Every evening</b><span>One line for every evening of the year, from three in the afternoon to three at night. The blue hour widens into white nights in summer.</span></div><div><b>Northern lights</b><span>Every night of the year, how high the aurora could reach above the northern horizon, from the real geomagnetic activity (Kp, GFZ Potsdam). Light summer nights fade it out.</span></div><div><b>The birch of your years</b><span>One ring for each year since your day. Bud, leaf, gold and snow, day by day; a wide ring is a warm summer.</span></div></div>
+  <p class="micro" style="margin-top:22px">Honest note: the colours are computed for a clear sky (sunlight scattering in air, haze and ozone), not photographed, and clouds are left out. The birch is modelled from the daily temperature and precipitation of the place (ERA5 via Open-Meteo, CC BY 4.0) and is only offered for the cities in the list. Northern lights from the Kp index, GFZ Potsdam (CC BY 4.0), with a simplified oval; clouds are not included. Places found with OpenStreetMap; nothing you type is stored.</p>
 </section>
 </main>
 <footer class="band line">
@@ -183,13 +183,13 @@ input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-
 // Skjult side (6.12.2026), ikke lenket. Samme tegnekode som trykkfilen (../js/naturfarger.js = worker/src/naturfarger.js).
 import { konfig } from '../js/konfig.js';
 import { formSteg } from '../js/form.js';   // bare «Layout»-steget
-import { naturfarger, bjorkData, MOTIV_NAVN, UTTRYKK_NAVN } from '../js/naturfarger.js';
+import { naturfarger, bjorkData, nordlysData, MOTIV_NAVN, UTTRYKK_NAVN } from '../js/naturfarger.js';
 import { slugAt, yearBin } from '../js/vaer.js';
 const $=id=>document.getElementById(id);
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
 const NOW=new Date().getFullYear(); $('until').max=NOW; $('until').value=NOW-1;
 const ok=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>='1940-01-01', okT=t=>/^\d{2}:\d{2}$/.test(t);
-const TIPS={maane:'The moon is drawn from when it rises until it sets, around the night of your day.',himmel:'Choose the minute: a birth, a first kiss, a wedding vow.',dogn:'Your whole day around a ring, midnight at the top.',kvelder:'Every evening of the year of your day. Your day is marked at the side.',bjork:'One ring from your day’s year up to the year you choose. Cities in the list only.'};
+const TIPS={maane:'The moon is drawn from when it rises until it sets, around the night of your day.',himmel:'Choose the minute: a birth, a first kiss, a wedding vow.',dogn:'Your whole day around a ring, midnight at the top.',kvelder:'Every evening of the year of your day. Your day is marked at the side.',bjork:'One ring from your day’s year up to the year you choose. Cities in the list only.',nordlys:'Every night of the year of your day. Your night is marked.'};
 const show=m=>{ $('g-time').classList.toggle('hide',m!=='himmel'); $('g-until').classList.toggle('hide',m!=='bjork'); $('tips').textContent=TIPS[m];
   $('date-l').firstChild.textContent=m==='bjork'?'The first year ':m==='kvelder'?'Your day ':'Your day '; };
 const FM=formSteg('naturfarger');
@@ -200,10 +200,11 @@ const K=konfig({product:'naturfarger', name:'Colours of Your Sky', fields:['navn
   draw:async c=>{ show(c.motiv); let aar=null;
     if(c.motiv==='bjork'){ const slug=await slugAt(c.lat,c.lon); if(!slug) throw new Error('nodata'); const k=`${slug}/${c.date.slice(0,4)}/${c.until}`;
       if(!cache.has(k)) cache.set(k,bjorkData(slug,+c.date.slice(0,4),+c.until,yearBin)); aar=await cache.get(k); }
+    let kp=null; if(c.motiv==='nordlys'){ const y=+c.date.slice(0,4); if(!cache.has('kp'+y)) cache.set('kp'+y,nordlysData(y,y=>fetch(`../data/kp/${y}.txt`).then(r=>{if(!r.ok) throw 0; return r.text();}))); kp=await cache.get('kp'+y); if(!kp) throw new Error('nodata'); }
     await new Promise(r=>setTimeout(r,0));
-    try{ return naturfarger({motiv:c.motiv,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,tz:c.tz||'Europe/Oslo',date:c.date,time:c.time,uttrykk:c.uttrykk,sprak:c.sprak,coords:c.coords,size:c.size,aar}); }
+    try{ return naturfarger({motiv:c.motiv,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,tz:c.tz||'Europe/Oslo',date:c.date,time:c.time,uttrykk:c.uttrykk,sprak:c.sprak,coords:c.coords,size:c.size,aar,kp}); }
     catch(e){ if(e.message==='moondown') throw new Error('nodata'); throw e; } },
-  noData:'There is nothing to draw for that choice. The moon may not rise that night, or the birch needs a city from the list.',
+  noData:'There is nothing to draw for that choice. The moon may not rise that night, the birch needs a city from the list, and the northern lights are not ready for every year yet.',
   title:c=>c.navn||c.name, detail:c=>`${MOTIV_NAVN[c.motiv]} · ${UTTRYKK_NAVN[c.uttrykk]}`,
   capArgs:c=>({motiv:c.motiv}),
   payload:c=>({motiv:c.motiv,uttrykk:c.uttrykk,navn:c.navn,date:c.date,time:c.time,until:c.until,sprak:c.sprak})});

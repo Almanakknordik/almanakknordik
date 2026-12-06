@@ -4,13 +4,13 @@
 // bjørkeringer (bjørkens år, dag for dag, én ring per leveår, modellert fra daglig temperatur og nedbør).
 // Ren vektor-SVG (stier, gradienter, feGaussianBlur), som resvg i ordre-workeren også tegner. Samme fil i js/ og worker/src/.
 import { coord, footer, paperBox, dateIn, lang, esc, MONTHS } from './brand.js';
-import { sky, transmit, spec2rgb, tonemap, calm, hex, lum, SUN, MOON_ALB } from './himmel.js';
+import { sky, transmit, spec2rgb, tonemap, calm, hex, lum, SUN, MOON_ALB, LAM } from './himmel.js';
 import { solAltAz } from './halo.js';
 import { moonAltAz, moonState, moonSvg } from './moon.js';
 import { tzOffsetMin } from './dagen.js';
 
-export const MOTIVER=['maane','himmel','dogn','kvelder','bjork'];
-export const MOTIV_NAVN={maane:'The moon that night',himmel:'The sky when you arrived',dogn:'A day of sky colours',kvelder:'Every evening of a year',bjork:'The birch of your years'};
+export const MOTIVER=['maane','himmel','dogn','kvelder','bjork','nordlys'];
+export const MOTIV_NAVN={maane:'The moon that night',himmel:'The sky when you arrived',dogn:'A day of sky colours',kvelder:'Every evening of a year',bjork:'The birch of your years',nordlys:'Northern lights over your year'};
 export const UTTRYKK_NAVN={natt:'Night',papir:'Paper'};
 const UT={natt:{bg:'#0b0d14',ink:'#cdc6ba',base:[11/255,13/255,20/255]},papir:{bg:'#ebe5d6',ink:'#33332f',base:[235/255,229/255,214/255]}};
 const D2R=Math.PI/180, f1=v=>+v.toFixed(1), f2=v=>+v.toFixed(2), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), pad=n=>String(n).padStart(2,'0');
@@ -119,7 +119,7 @@ function birchCol(i,{bud,aut,fall},sn){
   const k=Math.min(1,sn/12); return mix(c,SNOW,k*.85);
 }
 function bjork({aar,u}){
-  const yrs=Object.keys(aar).map(Number).sort((a,b)=>a-b); if(yrs.length<2) throw new Error('nodata');
+  const yrs=Object.keys(aar).map(Number).filter(y=>Number.isFinite(y)&&y>=(aar.y0||0)).sort((a,b)=>a-b); if(yrs.length<2) throw new Error('nodata');
   const st=yrs.map(y=>birchStates(aar[y].tm,aar[y].pr,aar[y-1]));
   const wm=st.reduce((a,s)=>a+s.gdd,0)/st.length, w=st.map(s=>s.gdd/wm), cx=375, cy=440, Rmax=300, r0=14, sc=(Rmax-r0)/w.reduce((a,b)=>a+b,0), o=[];
   let r=r0; o.push(`<circle cx="${cx}" cy="${cy}" r="${r0}" fill="${hex(BARE.map(v=>v*.9/255))}"/>`);
@@ -134,14 +134,45 @@ function bjork({aar,u}){
 }
 // Bjørkeringer trenger døgnverdier: les dem fra de ferdige værfilene (data/vaer/<sted>/<år>.bin, samme åpne data som trykket).
 // hent(slug, år) -> Int16Array. Feltene: døgn d har 11 verdier, nedbør på plass 1 (×10), døgnmiddel på plass 5 (×10).
-export async function bjorkData(slug,y0,y1,hent){ const aar={};
+export async function bjorkData(slug,y0,y1,hent){ const aar={}; Object.defineProperty(aar,'y0',{value:y0});
   for(let y=Math.max(y0-1,1940);y<=y1;y++){ let a; try{ a=await hent(slug,y); }catch(_){ continue; }
     const n=(a.length-252)/11, tm=[], pr=[]; let ok=true;
     for(let d=0;d<n;d++){ const t=a[d*11+5], p=a[d*11+1]; if(t===-32768){ok=false;break;} tm.push(t/10); pr.push(p===-32768?0:p/10); }
     if(ok&&n>=365) aar[y]={tm,pr}; }
   return aar; }
 
-export function naturfarger({motiv='maane', navn='', place, lat, lon, tz='Europe/Oslo', date, time='12:00', uttrykk='natt', sprak='en', coords=true, size='50x70', aar=null, y0, y1}){
+// ---------- 6 · Nordlyset i ditt år: hver natt, hvor høyt nordlyset kunne nådd over nordhorisonten ----------
+// kp: én tegn per natt (base 36, Kp×3, største verdi 15–06 UTC), fra GFZ Potsdam (CC BY 4.0), data/kp/<år>.txt (worker/verktoy/lag-kp.mjs).
+// Forenklet modell: ovalens sørkant på geomagnetisk breddegrad 66° − 1,1·Kp, gardin 105–320 km, lyse sommernetter slukker den. Skyer er ikke med.
+const geoLat=(lat,lon)=>{const p=80.7*D2R, l=-72.7*D2R, a=lat*D2R, b=lon*D2R; return Math.asin(Math.sin(a)*Math.sin(p)+Math.cos(a)*Math.cos(p)*Math.cos(b-l))/D2R;};
+const linje=(l0,w=6)=>LAM.map(l=>Math.exp(-.5*(((l-l0)/w)**2)));
+const norm3=c=>{const m=Math.max(...c,1e-9); return c.map(v=>Math.max(v,0)/m);};
+function nordlys({date,lat,lon,tz,kp,u,navn}){
+  const [Y,M,D]=ymd(date), n=(Date.UTC(Y+1,0,1)-Date.UTC(Y,0,1))/864e5; if(!kp||kp.length<n) throw new Error('nodata');
+  const G5=norm3(spec2rgb(linje(557.7))), R6=norm3(spec2rgb(linje(630))), B4=norm3(spec2rgb(linje(427.8))), gl=geoLat(lat,lon), RE=6360e3;
+  const x0=80,x1=670,yb=800, cw=(x1-x0)/n, px=640/90, defs=[], o=[]; let mark=null;
+  for(let i=0;i<n;i++){ const k=parseInt(kp[i],36)/3; if(!(k>=2.7)) continue;
+    const mid=Date.UTC(Y,0,1+i,23,59)-tzOffsetMin(Date.UTC(Y,0,1+i,23,59),tz)*6e4, se=solAltAz(mid,lat,lon).alt, dk=clamp((-se-4)/6,0,1); if(dk<=0) continue;
+    const Dm=Math.max(66-1.1*k-gl,0)*111e3, el=h=>Math.atan2(h-Dm*Dm/(2*RE),Math.max(Dm,1))/D2R;
+    let lo=el(105e3), top=el(320e3); if(top<=0) continue; if(Dm<80e3){lo=0;top=88;} top=Math.min(top,88); lo=Math.max(lo,0);
+    const stops=[]; for(let q=0;q<=10;q++){ const f=q/10, h=105+f*215, wg=Math.exp(-(((h-125)/45)**2)), wr=Math.exp(-(((h-260)/70)**2))*(.6+k/9), wb=.15*Math.exp(-(((h-150)/60)**2));
+      const c=norm3(G5.map((g,j)=>g*wg+R6[j]*wr+B4[j]*wb)), inten=Math.min(1,(wg+wr*.8)*Math.min(1,Math.pow(Math.max(k-2,0)/5,.8))*dk*(1-f*.45)*.95);
+      stops.push(`<stop offset="${f2(1-f)}" stop-color="${hex(calm(c,.42))}" stop-opacity="${f2(inten*.9)}"/>`); }
+    defs.push(`<linearGradient id="nf-n${i}" x1="0" x2="0" y1="0" y2="1">${stops.reverse().join('')}</linearGradient>`);
+    const yt=yb-top*px, yl=yb-lo*px; o.push(`<rect x="${f1(x0+i*cw)}" y="${f1(yt)}" width="${f2(cw+.5)}" height="${f1(Math.max(yl-yt,1))}" fill="url(#nf-n${i})"/>`);
+    if(i===(Date.UTC(Y,M-1,D)-Date.UTC(Y,0,1))/864e5) mark={x:x0+i*cw,y:yt,k}; }
+  const ink=u.ink, ax=[`<line x1="${x0}" y1="${yb+6}" x2="${x1}" y2="${yb+6}" stroke="${ink}" stroke-opacity=".5" stroke-width=".8"/>`];
+  for(let m=0;m<12;m++) ax.push(TX(x0+(Date.UTC(Y,m,1)-Date.UTC(Y,0,1))/864e5*cw+2,yb+26,8,MONTHS[m].slice(0,3),ink,.7,'start'));
+  for(const e of [10,30,60,90]) ax.push(TX(x1+8,yb-e*px+3,7,`${e}°`,ink,.45,'start'));
+  const di=(Date.UTC(Y,M-1,D)-Date.UTC(Y,0,1))/864e5, kd=parseInt(kp[di],36)/3;
+  if(mark) ax.push(`<line x1="${f1(mark.x)}" y1="${f1(mark.y-24)}" x2="${f1(mark.x)}" y2="${f1(mark.y-8)}" stroke="${ink}" stroke-width=".8"/>`+TX(mark.x,mark.y-30,9,navn||`${D}.${M}`,ink,.85));
+  return {defs:defs.join('')+`<filter id="nf-a" x="-2%" y="-2%" width="104%" height="104%"><feGaussianBlur stdDeviation="1.6"/></filter>`, body:`<g filter="url(#nf-a)">${o.join('')}</g>${ax.join('')}`,
+    info:`${dateIn('en',Y,M,D)}: Kp ${kd.toFixed(1)} · green and red oxygen, blue nitrogen`};
+}
+// Kp-tegn for ett år: hent(år) -> tekst (data/kp/<år>.txt)
+export async function nordlysData(y,hent){ try{ return String(await hent(y)).trim(); }catch(_){ return null; } }
+
+export function naturfarger({motiv='maane', navn='', place, lat, lon, tz='Europe/Oslo', date, time='12:00', uttrykk='natt', sprak='en', coords=true, size='50x70', aar=null, kp=null}){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||''))) throw new Error('date');
   const mv=MOTIVER.includes(motiv)?motiv:'maane', u=UT[uttrykk]||UT.natt, l=lang(sprak)?sprak:'en', nv=String(navn||'').trim(), [Y,M,D]=ymd(date), c=coords?coord(lat,lon):'';
   let r, l1, l2, l3;
@@ -149,6 +180,7 @@ export function naturfarger({motiv='maane', navn='', place, lat, lon, tz='Europe
   else if(mv==='himmel'){ r=himmel({date,time,lat,lon,tz,u}); l1=nv||'The sky when you arrived'; l2=`${place} · ${dateIn(l,Y,M,D)} · ${String(time).slice(0,5)}`; l3=r.info+(c?' · '+c:''); }
   else if(mv==='dogn'){ r=dogn({date,lat,lon,tz,u,navn:nv,l}); l1='A day of sky colours'; l2=`${place} · every ten minutes${c?' · '+c:''}`; l3=r.info; }
   else if(mv==='kvelder'){ r=kvelder({date,lat,lon,tz,u,navn:nv}); l1=nv?`Every evening of ${nv}’s ${Y}`:`Every evening of ${Y}`; l2=`${place}${c?' · '+c:''}`; l3=r.info; }
+  else if(mv==='nordlys'){ r=nordlys({date,lat,lon,tz,kp,u,navn:nv}); l1=nv?`Northern lights over ${nv}’s ${Y}`:`Northern lights over ${Y}`; l2=`${place}${c?' · '+c:''} · how high it could reach`; l3=r.info; }
   else { if(!aar) throw new Error('nodata'); r=bjork({aar,u}); l1=nv||'The birch of your years'; l2=`${place}${c?' · '+c:''}`; l3=r.info; }
   const [vx,vw]=paperBox(size);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} 0 ${vw} 1050" width="${vw}" height="1050"><rect x="${vx}" width="${vw}" height="1050" fill="${u.bg}"/>`

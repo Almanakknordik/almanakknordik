@@ -33,7 +33,7 @@ import { bolger, STILER as BOLGE_STILER } from './bolger.js';
 import { lysbaner, MOTIVER as LB_MOTIVER, MOTIV_NAVN as LB_NAVN } from './lysbaner.js';   // «Lanes of Light» (5.12.2026, skjult side lanes-of-light)
 import { PLACES as LB_PLACES } from './lysbaner-steder.js';   // «Where Two Waves Meet» (5.12.2026, skjult side two-waves)
 import { halo, haloInfo, MOTIVER as HALO_MOTIVER, MOTIV_NAVN as HALO_NAVN } from './halo.js';   // «Your Halo» (6.12.2026, skjult side halo)
-import { naturfarger, bjorkData, MOTIVER as NF_MOTIVER, MOTIV_NAVN as NF_NAVN } from './naturfarger.js';   // «Colours of Your Sky» (6.12.2026, skjult side sky-colours)
+import { naturfarger, bjorkData, nordlysData, MOTIVER as NF_MOTIVER, MOTIV_NAVN as NF_NAVN } from './naturfarger.js';   // «Colours of Your Sky» (6.12.2026, skjult side sky-colours)
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
 const NM_SLUG={solspiral:'sun-spiral',lyskart:'light-map',tidevann:'tide-ring',snokrystall:'snow-crystal'};
 const NM_NAME={solspiral:'Sun Spiral',lyskart:'Light Map',tidevann:'Tide Ring',snokrystall:'Snow Crystal'};
@@ -168,6 +168,7 @@ async function checkout(req, env){
     if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&Date.parse(date+'T00:00:00Z')>=Date.UTC(1940,0,1)&&Date.parse(date+'T00:00:00Z')<=Date.UTC(now+5,11,31))) return json({error:'Ugyldig dato'},400);
     if(motiv==='himmel'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return json({error:'Ugyldig klokkeslett'},400);
     if(motiv==='bjork'&&!(until>+date.slice(0,4)&&until<=now)) return json({error:'Ugyldig år'},400);
+    if(motiv==='nordlys'&&!(await fetch(`https://almanakknordik.com/data/kp/${date.slice(0,4)}.txt`,{method:'HEAD'})).ok) return json({error:'Nordlysdata finnes ikke for det året ennå'},400);
     extra={'metadata[motiv]':motiv,'metadata[uttrykk]':b.uttrykk==='papir'?'papir':'natt','metadata[navn]':clean(b.navn,40),'metadata[date]':date,'metadata[time]':motiv==='himmel'?time:'',
            'metadata[until]':motiv==='bjork'?String(until):'','metadata[sprak]':sprak,'metadata[coords]':b.coords===false?'0':''};
   } else if(prod.pattern==='halo'){
@@ -295,7 +296,8 @@ async function fulfil(s, env){
   const lb2=prod.pattern==='lysbaner'&&m.place2?LB_PLACES.find(p=>p[0]===m.place2):null;
   const nfAar=prod.pattern==='naturfarger'&&m.motiv==='bjork' ? await bjorkData(await vaerSlug(lat,lon),+m.date.slice(0,4),+m.until,vaerBin) : null;
   const hp2=prod.pattern==='halo'&&m.place2?LB_PLACES.find(p=>p[0]===m.place2):null;
-  const svg = prod.pattern==='naturfarger' ? naturfarger({motiv:m.motiv, navn:m.navn||'', place:m.name, lat, lon, tz:m.tz||'Europe/Oslo', date:m.date, time:m.time||'12:00', uttrykk:m.uttrykk, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size, aar:nfAar})
+  const nfKp=prod.pattern==='naturfarger'&&m.motiv==='nordlys' ? await nordlysData(+m.date.slice(0,4),async y=>{const r=await fetch(`https://almanakknordik.com/data/kp/${y}.txt`); if(!r.ok) throw new Error('nodata'); return r.text();}) : null;
+  const svg = prod.pattern==='naturfarger' ? naturfarger({motiv:m.motiv, navn:m.navn||'', place:m.name, lat, lon, tz:m.tz||'Europe/Oslo', date:m.date, time:m.time||'12:00', uttrykk:m.uttrykk, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size, aar:nfAar, kp:nfKp})
     : prod.pattern==='halo' ? halo({motiv:m.motiv||'en', time2:m.time2||'', time3:m.time3||'', merker:m.merker||'', date2:m.date2||'', place2:hp2?{name:hp2[0],lat:hp2[1],lon:hp2[2],tz:hp2[3]}:null, navn:m.navn||'', place:m.name, lat, lon, tz:m.tz||'Europe/Oslo', date:m.date, time:m.time, kilde:m.kilde, uttrykk:m.uttrykk, farge:m.farge, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size, f1:m.f1, f2:m.f2})
     : prod.pattern==='lysbaner' ? await lysbaner({motiv:m.motiv, uttrykk:m.uttrykk, farge:m.farge, navn:m.navn||'', place:m.name, lat, lon, tz:m.tz||'Europe/Oslo', born:m.born, until:m.until, date:m.date, year:m.year,
                                                     place2:lb2?{name:lb2[0],lat:lb2[1],lon:lb2[2],tz:lb2[3]}:null, sprak:m.sprak||'en', coords:m.coords!=='0', size:prod.size})
