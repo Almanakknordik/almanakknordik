@@ -18,6 +18,7 @@ export function caption(pattern, o){
     case 'lysbaner':    return `Computed from the sun and the moon for your place: every band is a day, a night or a full moon`;
     case 'bolger':      return `Two wave fields, one for each of you; your birth dates set the waves, and the pattern exists only where they meet`;
     case 'halo':        return `If ice crystals had filled the air: halo geometry from refraction in hexagonal ice, placed for the real ${o.kilde==='maane'?'moon':'sun'}`;
+    case 'naturfarger': return o.motiv==='bjork' ? `The birch of ${p}, modelled day by day from the temperature and precipitation of each year` : `Colours computed from sunlight and moonlight passing through a clear sky over ${p} (air, haze and ozone)`;
     case 'snokrystall': return `A snow crystal grown from the mean temperature in ${p} on ${day(d)}${o.temp!=null?` (${o.temp<0?'−':''}${Math.abs(o.temp).toFixed(1)} °C)`:''}`;
   }
   return '';

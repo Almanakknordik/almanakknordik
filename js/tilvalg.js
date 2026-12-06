@@ -30,7 +30,7 @@ export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=locatio
   $('expl').addEventListener('change',()=>{S.expl=$('expl').checked;onChange();});
   // 3) kundens egen linje (2.12.2026): det ene kreative valget, rett etter første steg
   const first=document.querySelector('#f > fieldset');
-  const EX={halo:'The morning the sky wore rings',lysbaner:'Every full moon of your life',bolger:'Where it all began',natten:'For Ella, who made us parents',dagen:'Where it all began',solspiral:'Our first spring here',lyskart:'Always in our light',tidevann:'Where the sea met us',snokrystall:'The day you came',fullmaaner:'Our first year together',vindblomst:'The year we sailed',solensbuer:'The year we built the cabin'};
+  const EX={naturfarger:'The night you were born',halo:'The morning the sky wore rings',lysbaner:'Every full moon of your life',bolger:'Where it all began',natten:'For Ella, who made us parents',dagen:'Where it all began',solspiral:'Our first spring here',lyskart:'Always in our light',tidevann:'Where the sea met us',snokrystall:'The day you came',fullmaaner:'Our first year together',vindblomst:'The year we sailed',solensbuer:'The year we built the cabin'};
   first?.insertAdjacentHTML('afterend',`<fieldset id="tv-line"><legend>2 · Your words</legend>
     <label for="linje">A line of your own <span class="opt">(optional)</span></label>
     <input id="linje" maxlength="${LINE_MAX}" autocomplete="off" placeholder="e.g. ${EX[pattern]||'Where it all began'}" value="${S.line.replace(/"/g,'&quot;')}">
@@ -86,7 +86,7 @@ export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=locatio
   }
   sync(); setTimeout(giftMode,0);
   return {S, key,
-    decorate:(svg,args,size)=>withCredit(svg,{line:S.line, caption:S.expl?caption(pattern,args):'', tide:pattern==='tidevann', weather:WEATHER.includes(pattern),
+    decorate:(svg,args,size)=>withCredit(svg,{line:S.line, caption:S.expl?caption(pattern,args):'', tide:pattern==='tidevann', weather:WEATHER.includes(pattern)||(pattern==='naturfarger'&&args.motiv==='bjork'),
                                               align:pattern==='vindblomst'&&args.style==='5'?'end':'middle', size}),
     // tilkjøpets pris i hele enheter (base = plakatens pris), 0 for bare plakat, null når den ikke kan bestilles
     price:(cur,size,base)=>{if(S.size!==size){S.size=size;sync();} return addonPrice(cur,key(),size,base);},

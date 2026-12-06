@@ -40,6 +40,9 @@ export function tzOffset(timeZone, date, hour = 0) {
   return Math.round((Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute) - t) / 60e3) * 60;
 }
 
+// Birch rings (Colours of Your Sky, 6.12.2026): the listed place's slug and its raw year files.
+export const slugAt = async (lat, lon) => (await placeAt(lat, lon))?.[1] ?? null;
+export const yearBin = (slug, y) => yearFile(slug, y);
 // A whole year, day by day (front page): {tmax, rain, wind (km/h), wdir, sun (s)}.
 export async function yearDaily(lat, lon, year) {
   const p = await listed(lat, lon), a = await yearFile(p[1], year), days = (a.length - 252) / N, o = { tmax: [], rain: [], wind: [], wdir: [], sun: [] };
