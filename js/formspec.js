@@ -19,6 +19,8 @@ export const FORM={
              {id:'f2',label:'Stroke',min:.5,max:2,step:.05,def:1,unit:'×',help:'The width of each day’s line from low to high water.'}],
   snokrystall:[{id:'f1',label:'Ice grain',min:.3,max:.9,step:.01,def:.55,unit:'',help:'The size of each grain of ice. The crystal itself is grown from that day’s temperature.'},
              {id:'f2',label:'Turn',min:0,max:59,step:1,def:0,unit:'°',help:'Turns the crystal. Its six arms stay as they grew.'}],
+  halo:     [{id:'f1',label:'Zoom',min:0,max:100,step:1,def:27,unit:'',help:'Far left shows the whole halo with sky around it. Slide right to come close to the sun, and the frame starts to crop the rings.'},
+             {id:'f2',label:'Strength',min:.5,max:1.8,step:.05,def:1,unit:'×',help:'From a faint halo to a strong one. The rings stay where the ice puts them.'}],
 };
 export const formVal=(p,id,v)=>{const f=(FORM[p]||[]).find(x=>x.id===id); if(!f) return null; const x=Number(v); return Number.isFinite(x)&&v!==''&&v!=null?Math.min(f.max,Math.max(f.min,x)):f.def;};
 
