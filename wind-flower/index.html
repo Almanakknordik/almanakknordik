@@ -278,7 +278,9 @@ function current0(){ // what the poster shows right now, or null while data is m
 let last=null;
 function draw(){
   const c=current()||last; if(!c) return; last=c;
-  const inner=c.kind==='year'?yearPoster(S.s,c.name,c.year,c.lat,c.lon,c.H):dayPoster(S.s,c.name,c.title,c.storm,c.date,c.lat,c.lon,c.hrs);
+  const full=c.kind==='year'?yearPoster(S.s,c.name,c.year,c.lat,c.lon,c.H):dayPoster(S.s,c.name,c.title,c.storm,c.date,c.lat,c.lon,c.hrs);
+  // Tekst på plakaten (8.12.2026): bare datoen/året som standard; all tekst i Vindblomst er tittel/bunntekst, så alt tas ut og den korte linjen settes inn
+  const inner=tv?tv.tekst(`<svg>${full}</svg>`,{place:c.name,date:c.kind==='day'?c.date:'',year:c.year},true).slice(5,-6):full;
   const svg=$('poster'), small=S.z==='30x40';
   // Papiret per størrelse (som brand.js paperBox): 30×40 (3:4) litt bredere, 70×100 (7:10) litt smalere enn 5:7.
   svg.setAttribute('viewBox',small?'-18.75 0 787.5 1050':S.z==='70x100'?'7.5 0 735 1050':'0 0 750 1050');

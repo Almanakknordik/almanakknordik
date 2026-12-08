@@ -28,7 +28,7 @@ import { seOppCard } from './seopp.js';
 import { ADDONS, addonPrice, gelatoAddonEnv, addonUid } from './tilkjop.js';
 import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } from './naturmatte.js';
 import { FORM, formVal } from './formspec.js';
-import { layout, OPPSETT, margVal } from './layout.js';   // «Layout»-steget (5.12.2026)
+import { layout, OPPSETT, margVal, tekst, TEKST } from './layout.js';   // «Layout»-steget (5.12.2026)
 import { bolger, STILER as BOLGE_STILER } from './bolger.js';
 import { lysbaner, MOTIVER as LB_MOTIVER, MOTIV_NAVN as LB_NAVN } from './lysbaner.js';   // «Lanes of Light» (5.12.2026, skjult side lanes-of-light)
 import { PLACES as LB_PLACES } from './lysbaner-steder.js';   // «Where Two Waves Meet» (5.12.2026, skjult side two-waves)
@@ -174,7 +174,8 @@ async function checkout(req, env){
   if(FORM[prod.pattern]&&!NM.includes(prod.pattern)){ extra['metadata[f1]']=String(formVal(prod.pattern,'f1',b.f1)); extra['metadata[f2]']=String(formVal(prod.pattern,'f2',b.f2)); }   // «Shape it» (5.12.2026)
   if(prod.pattern!=='vindblomst'&&prod.pattern!=='regnogsol'){ if(OPPSETT.includes(b.lay)&&b.lay!=='classic') extra['metadata[lay]']=b.lay;
     const mg=margVal(b.marg); if(mg!==1) extra['metadata[marg]']=String(mg); }   // «Layout» (5.12.2026)
-  if(b.forklaring===false) extra['metadata[forklaring]']='0';   // forklaringslinjen er på som standard
+  if(b.forklaring===true) extra['metadata[forklaring]']='1';   // forklaringslinjen er av som standard fra 8.12.2026 (velges til)
+  if(TEKST.includes(b.tekst)&&b.tekst!=='dato') extra['metadata[tekst]']=b.tekst;   // tekst på plakaten: bare datoen som standard (8.12.2026)
   const linje=String(b.linje||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,LINE_MAX); if(linje) extra['metadata[linje]']=linje;   // kundens egen linje (2.12.2026)
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
   if(addon){ if(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)==null||!(env[gelatoAddonEnv(addon,prod.size)]||addonUid(addon,prod.size))) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
@@ -290,8 +291,8 @@ async function fulfil(s, env){
     ? fullmaaner({f1:m.f1, f2:m.f2, name:m.name, year, lat, lon, tz:m.tz||'Europe/Oslo', farge:m.farge, coords:m.coords!=='0', size:prod.size})
     : solensBuer({f1:m.f1, f2:m.f2, name:m.name, year, lat, lon, coords:m.coords!=='0', size:prod.size});
   // Kreditering (CC BY 4.0 / ODbL) på plakater med værdata eller stedsoppslag
-  const cap = m.forklaring==='0' ? '' : caption(prod.pattern, {place:m.name, year, date:m.date, version:m.version, temp:nmTemp});
-  const svgOut = withCredit(layout(svg,{oppsett:m.lay||'classic',marg:margVal(m.marg)}), {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1',
+  const cap = (prod.pattern==='regnogsol' ? m.forklaring==='0' : m.forklaring!=='1') ? '' : caption(prod.pattern, {place:m.name, year, date:m.date, version:m.version, temp:nmTemp});
+  const svgOut = withCredit(layout(prod.pattern==='regnogsol'?svg:tekst(svg,{niva:m.tekst||'dato', place:m.name, date:prod.pattern==='vindblomst'&&m.version!=='day'?'':m.date, year:m.year, motiv:m.motiv, born:m.born, until:m.until, alle:prod.pattern==='vindblomst'}),{oppsett:m.lay||'classic',marg:margVal(m.marg)}), {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1',
                                   caption:cap, align:prod.pattern==='vindblomst'&&m.style==='5'?'end':'middle', size:prod.size, line:m.linje||''});
   ready ??= initWasm(wasm);  await ready;
   const width = prod.size==='30x40' ? 3543 : 5906;  // 30×40 og 50×70: 300 DPI. 70×100: 5906 px ≈ 214 DPI, så minnebruken ikke blir større enn for 50×70
