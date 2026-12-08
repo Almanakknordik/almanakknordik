@@ -1,12 +1,13 @@
 // Tilvalg i alle konfiguratorene (30.11.2026), lagt inn i siden av koden selv, så sidemalen ikke må endres:
-//  1) Forklaringslinjen: én liten linje på engelsk nederst i kanten, på som standard, kan skjules. Kreditering lisensen krever står alltid.
+//  1) Forklaringslinjen: én liten linje på engelsk nederst i kanten. Av som standard fra 8.12.2026 (før på), kan velges til. Kreditering lisensen krever står alltid.
 //  2) Tilkjøp: eikeramme (natur, hvit, svart; ikke i 70×100) eller treoppheng, med forhåndsvisning av plakaten i valgt ramme.
 // Bruk: const tv=tilvalg({pattern, onChange:draw}); svg=tv.decorate(svg, {place, year, date, ...}, size); tv.payload(); tv.label(); tv.price(cur,size,base)
 import { withCredit, LINE_MAX } from './brand.js';
 import { caption } from './captions.js';
 import { ADDONS, addonPrice, available } from './tilkjop.js';
 import { giftCard, cleanCode } from './gavekort.js';
-import { visning } from './visning.js';   // ramme, papir, skygge og rom i riktig skala (2.12.2026)
+import { visning } from './visning.js';
+import { tekst, tekstVal, TEKST, TEKST_NAVN } from './layout.js';   // tekst på plakaten, bare datoen som standard (8.12.2026)   // ramme, papir, skygge og rom i riktig skala (2.12.2026)
 const $=id=>document.getElementById(id);
 const WEATHER=['vindblomst','natten','regnogsol','snokrystall'];
 const CSS=`
@@ -20,7 +21,7 @@ const CSS=`
 `;
 export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=location.search}){
   const Q=new URLSearchParams(search);
-  const S={expl:Q.get('fx')!=='0', kind:'none', frame:'eik', size:'50x70', line:(Q.get('linje')||'').slice(0,LINE_MAX),
+  const S={expl:Q.get('fx')==='1', tekst:tekstVal(Q.get('tekst')), kind:'none', frame:'eik', size:'50x70', line:(Q.get('linje')||'').slice(0,LINE_MAX),
            who:Q.get('hvem')==='kort'?'card':'me', redeem:Q.get('gave')?cleanCode(Q.get('gave')):''};
   const a=Q.get('ramme'); if(ADDONS[a]&&a!=='ingen'){ if(ADDONS[a].group==='frame'){S.kind='frame';S.frame=a;} else S.kind='hanger'; }
   const key=()=>S.kind==='frame'?S.frame:S.kind==='hanger'?'heng-eik':'ingen';
@@ -32,9 +33,17 @@ export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=locatio
   const first=document.querySelector('#f > fieldset');
   const EX={lysbaner:'Every full moon of your life',bolger:'Where it all began',natten:'For Ella, who made us parents',dagen:'Where it all began',solspiral:'Our first spring here',lyskart:'Always in our light',tidevann:'Where the sea met us',snokrystall:'The day you came',fullmaaner:'Our first year together',vindblomst:'The year we sailed',solensbuer:'The year we built the cabin'};
   first?.insertAdjacentHTML('afterend',`<fieldset id="tv-line"><legend>2 · Your words</legend>
+    <label>Text on the poster</label>
+    <div class="seg" id="tv-tekst">${TEKST.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===S.tekst}">${TEKST_NAVN[v]}</button>`).join('')}</div>
+    <p class="tv-p" id="tv-tekst-p" style="margin-bottom:12px"></p>
     <label for="linje">A line of your own <span class="opt">(optional)</span></label>
     <input id="linje" maxlength="${LINE_MAX}" autocomplete="off" placeholder="e.g. ${EX[pattern]||'Where it all began'}" value="${S.line.replace(/"/g,'&quot;')}">
-    <p class="tv-p">It sits just above the name, in the same calm letters. Up to ${LINE_MAX} characters.</p></fieldset>`);
+    <p class="tv-p">It sits just above the text at the bottom, in the same calm letters. Up to ${LINE_MAX} characters.</p></fieldset>`);
+  const tekstSync=()=>{ for(const x of $('tv-tekst').children) x.setAttribute('aria-pressed',x.dataset.v===S.tekst);
+    $('tv-tekst-p').textContent=S.tekst==='alt'?'Name, date, place and coordinates, set by the layout you choose.':'Calm and quiet. Add more whenever you like.';
+    const cl=$('coords')?.closest('label'); if(cl){cl.style.opacity=S.tekst==='alt'?'':.45; cl.title=S.tekst==='alt'?'':'Coordinates show with Full text';} };
+  $('tv-tekst')?.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; S.tekst=b.dataset.v; tekstSync(); onChange();});
+  tekstSync();
   let lt; $('linje')?.addEventListener('input',()=>{S.line=$('linje').value.slice(0,LINE_MAX); clearTimeout(lt); lt=setTimeout(onChange,200);});
   // 4) gave (2.12.2026): «Jeg lager den» eller gavekort der mottakeren lager den selv. Med en kode fra et gavekort: allerede betalt.
   const form=$('f'), wall=document.querySelector('.wall');
@@ -86,6 +95,8 @@ export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=locatio
   }
   sync(); setTimeout(giftMode,0);
   return {S, key,
+    // tar bort bunnteksten før layout() når kunden ikke har valgt «Full text»; a: {place, date, year, motiv, born, until}
+    tekst:(svg,a={},alle=false)=>tekst(svg,{...a,niva:S.tekst,alle}),
     decorate:(svg,args,size)=>withCredit(svg,{line:S.line, caption:S.expl?caption(pattern,args):'', tide:pattern==='tidevann', weather:WEATHER.includes(pattern),
                                               align:pattern==='vindblomst'&&args.style==='5'?'end':'middle', size}),
     // tilkjøpets pris i hele enheter (base = plakatens pris), 0 for bare plakat, null når den ikke kan bestilles
@@ -94,8 +105,8 @@ export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=locatio
     note:(cur,size,money,base)=>{if(S.size!==size){S.size=size;sync();} const p=addonPrice(cur,key(),size,base), n=ADDONS[key()].name;
       $('tv-p').textContent=key()==='ingen'?(size==='70x100'?'Fits standard frames. In 70×100 we offer a wooden hanger.':'Fits standard frames.')
         :p==null?`${n}: price to come in this currency.`:key()==='heng-eik'?`${n}: + ${money(cur,p)}. Oak rails top and bottom, with a cord.`:`${n}: ${money(cur,base+p)} for poster and frame, ready to hang.`;},
-    payload:()=>({forklaring:S.expl, tilkjop:key(), linje:S.line.trim(),
+    payload:()=>({forklaring:S.expl, tekst:S.tekst, tilkjop:key(), linje:S.line.trim(),
       ...(S.redeem?{gave:S.redeem}:{}), ...(S.who==='card'&&!S.redeem?{gavekort:{til:$('g-til').value.trim(),fra:$('g-fra').value.trim(),hilsen:$('g-hilsen').value.trim()}}:{})}),
     gift:()=>S.who==='card'&&!S.redeem,
-    query:q=>{if(!S.expl) q.set('fx','0'); if(S.line.trim()) q.set('linje',S.line.trim()); if(S.redeem) q.set('gave',S.redeem); else if(S.who==='card') q.set('hvem','kort'); if(key()!=='ingen') q.set('ramme',key());}};
+    query:q=>{if(S.expl) q.set('fx','1'); if(S.tekst!=='dato') q.set('tekst',S.tekst); if(S.line.trim()) q.set('linje',S.line.trim()); if(S.redeem) q.set('gave',S.redeem); else if(S.who==='card') q.set('hvem','kort'); if(key()!=='ingen') q.set('ramme',key());}};
 }

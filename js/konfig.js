@@ -49,14 +49,14 @@ export function konfig(cfg){
   const EXAMPLE=()=>cfg.product==='tidevann'?'2027-06-21':'2025-06-21';
   async function example(c){ try{ const p=PLACES[0], f={...c,_name:p[0],name:c.name===c._name?p[0]:c.name,lat:p[1],lon:p[2],tz:p[3]};
       if('date' in f) f.date=EXAMPLE(); if(cfg.check&&cfg.check(f)) return;
-      $('poster').innerHTML=tv.decorate(layout(await cfg.draw(f),{oppsett:f.lay,marg:f.marg}),{place:f.name,year:+f.year||null,date:f.date,version:f.version,style:f.style,...(cfg.capArgs?cfg.capArgs(f):{})},S.z);
+      $('poster').innerHTML=tv.decorate(layout(tv.tekst(await cfg.draw(f),{place:f.name,date:f.date,year:f.year,motiv:f.motiv,born:f.born,until:f.until}),{oppsett:f.lay,marg:f.marg}),{place:f.name,year:+f.year||null,date:f.date,version:f.version,style:f.style,...(cfg.capArgs?cfg.capArgs(f):{})},S.z);
     }catch(_){} }
   let seq=0;
   async function draw(){const c=ctx(); if(!c) return; const my=++seq; $('pname').placeholder=c._name;
     const err=cfg.check?cfg.check(c):''; if(err){$('st').textContent=err; saveLink(); if(!$('poster').querySelector('svg')) await example(c); return;}
     let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='nodata'?(cfg.noData||'There is no preview for that yet. Try a place from the list.'):e.message==='data'?'Could not fetch the weather just now. Try again in a moment.':'Could not draw that. Try another choice.'; if(my===seq){ saveLink(); if(!$('poster').querySelector('svg')) await example(c); } return;}
     if(my!==seq) return;
-    svg=layout(svg,{oppsett:c.lay,marg:c.marg});
+    svg=layout(tv.tekst(svg,{place:c.name,date:c.date,year:c.year,motiv:c.motiv,born:c.born,until:c.until}),{oppsett:c.lay,marg:c.marg});
     svg=tv.decorate(svg,{place:c.name,year:+c.year||null,date:c.date,version:c.version,style:c.style,...(cfg.capArgs?cfg.capArgs(c):{})},S.z);
     $('poster').innerHTML=svg; $('frame').classList.toggle('small',S.z==='30x40');
     document.dispatchEvent(new CustomEvent('an:place',{detail:{name:c._name,lat:c.lat,lon:c.lon,tz:c.tz}}));   // «Look up»-kortet (ux.js)
