@@ -103,3 +103,32 @@ export function layout(svg,{oppsett='classic',marg=1}={}){
   const g=`<g data-lay="${lay}" transform="translate(${375+dx} ${CY+dy}) scale(${+k.toFixed(4)}) translate(-375 -${CY})">${body}</g>`;
   return `${m[1]}${bg}${g}${text}</svg>`;
 }
+
+// Tekst på plakaten (8.12.2026). Curly: «Vi skal nok fjerne så meget tekst som muligt og så kan man velge til … Måske bare en dato. Der det gir mening … Helt kort.»
+//   dato – standard: bare en kort dato (21.06.2027), eller året på årsplakatene, i én liten linje nederst
+//   sted – stedet og den korte datoen
+//   alt  – hele bunnteksten som før (navn/tittel, dato, sted, koordinater) – og da gjelder Layout-valgene fullt ut
+// Bunnteksten (tekst med y ≥ 900 uten transform, som i layout()) tas ut før layout(); alle=true tar ut all tekst (Vindblomst).
+// Kundens egen linje og forklaringslinjen legges på etterpå (brand.js withCredit) og velges til for seg.
+export const TEKST=['dato','sted','alt'];
+export const TEKST_NAVN={dato:'Just the date',sted:'Date and place',alt:'Full text'};
+export const tekstVal=v=>TEKST.includes(v)?v:'dato';
+const escT=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kortDato=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}.${m[2]}.${m[1]}`:'';};
+// Den korte teksten: Lanes of Light «Moons» viser et liv (2019–2026), ellers datoen, ellers året.
+export function kortTekst({motiv, born, until, date, year}={}){
+  if(motiv==='moons'&&/^\d{4}/.test(String(born||''))&&until) return `${String(born).slice(0,4)}–${until}`;
+  if((motiv==='disc'||motiv==='field')&&year) return String(year);
+  return kortDato(date)||(year?String(year):'');
+}
+export function tekst(svg,{niva='dato',place='',alle=false,...a}={}){
+  const n=tekstVal(niva); if(n==='alt') return svg;
+  const m=svg.match(/^(<svg\b[^>]*>)([\s\S]*)<\/svg>\s*$/); if(!m) return svg;
+  let jf=null, af=null;   // farge: tittelens (Jost), ellers første fjernede tekst
+  const body=m[2].replace(/<text\b[^>]*>[^<]*<\/text>/g,t=>{const y=+attr(t,'y');
+    if(alle||(y>=900&&!/transform=/.test(t))){ if(!jf&&/font-family="Jost"/.test(t)) jf=attr(t,'fill'); af=af||attr(t,'fill'); return ''; } return t;});
+  const fill=jf||af;
+  const line=[n==='sted'?place:'',kortTekst(a)].filter(Boolean).join(' · ');
+  const txt=line?T(377,987,'Inter',500,13,3.9,fill||'#33332f','middle',escT(upper(line))):'';
+  return `${m[1]}${body}${txt}</svg>`;
+}

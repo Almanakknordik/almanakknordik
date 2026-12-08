@@ -216,7 +216,7 @@ function opts(){const p=chosen(); if(!p) return null; const d=$('date').value; i
 let last=null;
 function draw(){const o=opts()||last; if(!o) return; last=o;
   $('pname').placeholder=o._name;
-  try{$('poster').innerHTML=tv.decorate(layout(dagen(o),{oppsett:o.lay,marg:o.marg}),{place:o.place,date:o.date},S.z);}catch(e){$('st').textContent='Could not draw that date. Try another.';return;}
+  try{$('poster').innerHTML=tv.decorate(layout(tv.tekst(dagen(o),{place:o.place,date:o.date}),{oppsett:o.lay,marg:o.marg}),{place:o.place,date:o.date},S.z);}catch(e){$('st').textContent='Could not draw that date. Try another.';return;}
   document.dispatchEvent(new CustomEvent('an:place',{detail:{name:o.place,lat:o.lat,lon:o.lon,tz:o.tz}}));
   $('frame').classList.toggle('small',S.z==='30x40');
   const L=lang(o.sprak), title=o.anledning==='egen'?(o.tittel||'Your title'):(L.occ[o.anledning]||ANLEDNINGER[o.anledning].tittel);
