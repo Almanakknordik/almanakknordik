@@ -7,9 +7,13 @@
 //  5) Before the shop opens: newsletter sign-up instead of an e-mail link
 //  6) A row of all nine posters at the top of the configurator: switch poster and keep place, date, name, size and frame
 //  8) A list of matching places under «Place or address» while you type
+//  10) One place field: the listed towns at once, any place or address after 3 letters, or pick it on a map (9.12.2026)
+//  11) Sliders under each date: drag through the years and the days of the year, the preview follows (9.12.2026)
 //  7) Phone: the preview stays at the top of the screen while you change things below it, so every change shows at once
 import { signup, signupBand } from './nyhetsbrev.js';
 import { stedsforslag } from './stedsforslag.js';
+import { stedsvelger } from './stedsvelger.js';
+import { datoSlidere } from './datoslider.js';
 import { seOppCard } from './seopp.js';
 import { PLACES } from './konfig.js';
 const $ = id => document.getElementById(id);
@@ -56,7 +60,11 @@ export function ux() {
   document.head.insertAdjacentHTML('beforeend', `<style>${CSS}</style>`);
 
   // 8) suggestions while typing a place or address
-  for (const id of ['other', 'dplace']) stedsforslag($(id));
+  stedsforslag($('other'));
+  stedsforslag($('dplace'), { map: true });
+  // 10) one place field with a map, 11) date sliders
+  stedsvelger();
+  datoSlidere(form);
 
   // 6) poster picker
   const PICK=[['the-night','The Night','plakat_natten_oslo.jpg'],['the-day','Our Day','plakat_dagen_oslo.jpg'],['full-moons','Full Moons','plakat_fullmaaner_oslo.jpg'],
