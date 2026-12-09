@@ -1,0 +1,1 @@
+MapLibre GL JS 5.24.1 (BSD-3-Clause), lastet inn først når kunden åpner kartet (js/stedskart.js).
