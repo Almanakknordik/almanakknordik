@@ -1,6 +1,7 @@
 // Cloudflare Worker: «Ditt år» fra bestilling til trykk, uten manuelt arbeid.
 // POST /checkout        -> lager Stripe Checkout og returnerer betalingslenke
-// POST /stripe-webhook  -> etter betaling: tegn plakat, lagre i R2, send ordre til Gelato
+// POST /stripe-webhook  -> etter betaling: legger ordren i køen ORDRER (svarer Stripe med en gang)
+// queue ORDRER          -> tegn plakat, lagre i R2, send ordre til Gelato. Prøver igjen ved feil; status skrives på betalingen i Stripe
 // GET  /files/<key>     -> serverer trykkfilen til Gelato
 // GET  /gavekort?s=<Stripe-økt> -> gavekortet giveren nettopp kjøpte (kode og tekst), til /gift/-siden
 // GET  /gavekort?code=<kode>    -> om koden finnes og er ubrukt, og hvilken plakat den gjelder
@@ -30,6 +31,7 @@ import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } 
 import { FORM, formVal } from './formspec.js';
 import { layout, OPPSETT, margVal, tekst, TEKST } from './layout.js';   // «Layout»-steget (5.12.2026)
 import { bolger, STILER as BOLGE_STILER } from './bolger.js';
+import { trykkPng } from './trykkpng.js';   // trykkfil i bånd, så 300 DPI får plass i Workerens 128 MB (17.12.2026)
 import { lysbaner, MOTIVER as LB_MOTIVER, MOTIV_NAVN as LB_NAVN } from './lysbaner.js';   // «Lanes of Light» (5.12.2026, skjult side lanes-of-light)
 import { PLACES as LB_PLACES } from './lysbaner-steder.js';   // «Where Two Waves Meet» (5.12.2026, skjult side two-waves)
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
@@ -86,12 +88,31 @@ export default {
     if(req.method==='POST'&&u.pathname==='/stripe-webhook') return webhook(req,env,ctx);
     if(req.method==='GET'&&u.pathname==='/gavekort') return giftLookup(u,env);
     if(req.method==='GET'&&u.pathname.startsWith('/files/')){
+      if(!/^cs_[A-Za-z0-9_]+(-seopp)?\.png$/.test(u.pathname.slice(7))) return new Response('Not found',{status:404});   // bare trykkfiler, ikke gavekort o.l.
       const obj=await env.FILES.get(u.pathname.slice(7)); if(!obj) return new Response('Not found',{status:404});
       return new Response(obj.body,{headers:{'content-type':'image/png'}});
     }
     return new Response('Almanakk Nordik',{status:404});
+  },
+  // Køen: én betalt ordre om gangen. Feiler noe (vær, Gelato, nett), prøves det igjen etter 1, 2, 3 og 4 minutter.
+  async queue(batch, env){
+    for(const msg of batch.messages){
+      const {s, base}=msg.body;
+      try{ await fulfil(s, env, base); msg.ack(); }
+      catch(e){
+        console.error('Ordre feilet', s.id, msg.attempts, e?.stack||e);
+        if(msg.attempts>=5){ await markOrder(env, s, {fulfilment:'FEILET – må sjekkes', feil:String(e?.message||e).slice(0,450)}).catch(()=>{});
+          await env.FILES.put(`feil/${s.id}.json`, JSON.stringify({session:s, feil:String(e?.stack||e), tid:new Date().toISOString()})).catch(()=>{}); msg.ack(); }
+        else msg.retry({delaySeconds:60*msg.attempts});
+      }
+    }
   }
 };
+// Status på betalingen i Stripe (Betalinger → klikk betalingen → Metadata), så Curly ser hver ordre uten å logge inn andre steder
+async function markOrder(env, s, meta){
+  if(!s.payment_intent) return;   // gavekort-betalt ordre har ingen betaling
+  await stripe(env, `payment_intents/${s.payment_intent}`, Object.fromEntries(Object.entries(meta).map(([k,v])=>[`metadata[${k}]`,String(v)])));
+}
 
 async function checkout(req, env){
   const b=await req.json(); const prod=PRODUCTS[b.product];
@@ -99,6 +120,7 @@ async function checkout(req, env){
   const year=parseInt(b.year,10);
   const now=new Date().getUTCFullYear();
   if(!prod) return json({error:'Ukjent produkt'},400);
+  if(prod.pattern==='lysbaner') return json({error:'Lanes of Light kan ikke bestilles ennå'},400);   // resvg krasjer på filtrene når trykkfilen tegnes i bånd (17.12.2026)
   let cur=PRICES[b.currency]?b.currency:currencyFor(req.cf?.country);
   if(b.gavekort&&typeof b.gavekort==='object') return buyGiftCard(b,prod,cur,env);
   let gave=null;
@@ -203,13 +225,13 @@ async function checkout(req, env){
     if(!c.id) return json({error:'Gavekortet kunne ikke brukes nå'},502);
     f.set('discounts[0][coupon]',c.id); f.set('metadata[gave]',gave.code);
   }
-  const r=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
+  const r=await fetch(`${env.STRIPE_API||'https://api.stripe.com'}/v1/checkout/sessions`,{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
   const s=await r.json(); if(!r.ok) return json({error:'Betaling kunne ikke startes'},502);
   return json({url:s.url});
 }
 
 async function stripe(env, path, params){
-  const r=await fetch(`https://api.stripe.com/v1/${path}`,{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params)});
+  const r=await fetch(`${env.STRIPE_API||'https://api.stripe.com'}/v1/${path}`,{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params)});
   return r.json();
 }
 const readGift=async(env,code)=>{ if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) return null; const o=await env.FILES.get(`gavekort/${code}.json`); return o?JSON.parse(await o.text()):null; };
@@ -225,7 +247,7 @@ async function buyGiftCard(b, prod, cur, env){
     'line_items[0][price_data][product_data][name]':name,
     'metadata[gavekort]':'1','metadata[product]':b.product,'metadata[currency]':cur,'metadata[tilkjop]':addon,
     'metadata[til]':cleanText(g.til,30),'metadata[fra]':cleanText(g.fra,30),'metadata[hilsen]':cleanText(g.hilsen,160)});
-  const r=await fetch('https://api.stripe.com/v1/checkout/sessions',{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
+  const r=await fetch(`${env.STRIPE_API||'https://api.stripe.com'}/v1/checkout/sessions`,{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
   const s=await r.json(); if(!r.ok) return json({error:'Betaling kunne ikke startes'},502);
   return json({url:s.url});
 }
@@ -259,12 +281,13 @@ async function webhook(req, env, ctx){
   const body=await req.text();
   if(!await verifyStripe(body, req.headers.get('stripe-signature')||'', env.STRIPE_WEBHOOK_SECRET)) return new Response('bad sig',{status:400});
   const ev=JSON.parse(body); if(ev.type!=='checkout.session.completed') return new Response('ok');
-  ctx.waitUntil(fulfil(ev.data.object, env));
+  await env.ORDRER.send({s:ev.data.object, base:new URL(req.url).origin});   // waitUntil har bare 30 s og ingen ny prøving
   return new Response('ok');
 }
 
-async function fulfil(s, env){
+async function fulfil(s, env, base){
   if(s.metadata.gavekort==='1') return issueGift(s, env);
+  if(await env.FILES.head(`ordre/${s.id}.json`)) return;   // allerede sendt til Gelato (Stripe kan sende samme hendelse to ganger)
   const m=s.metadata, prod=PRODUCTS[m.product], lat=Number(m.lat), lon=Number(m.lon), year=Number(m.year);
   if(m.gave){ const g=await readGift(env,m.gave); if(g){ g.used=true; g.usedBy=s.id; g.usedAt=new Date().toISOString(); await env.FILES.put(`gavekort/${g.code}.json`,JSON.stringify(g)); } }
   const hour = m.hour===''||m.hour==null ? null : Number(m.hour);
@@ -295,25 +318,30 @@ async function fulfil(s, env){
   const svgOut = withCredit(layout(prod.pattern==='regnogsol'?svg:tekst(svg,{niva:m.tekst||'dato', place:m.name, date:prod.pattern==='vindblomst'&&m.version!=='day'?'':m.date, year:m.year, motiv:m.motiv, born:m.born, until:m.until, alle:prod.pattern==='vindblomst'}),{oppsett:m.lay||'classic',marg:margVal(m.marg)}), {weather:['vindblomst','natten','regnogsol','snokrystall'].includes(prod.pattern), tide:prod.pattern==='tidevann', place:m.osm==='1',
                                   caption:cap, align:prod.pattern==='vindblomst'&&m.style==='5'?'end':'middle', size:prod.size, line:m.linje||''});
   ready ??= initWasm(wasm);  await ready;
-  const width = prod.size==='30x40' ? 3543 : 5906;  // 30×40 og 50×70: 300 DPI. 70×100: 5906 px ≈ 214 DPI, så minnebruken ikke blir større enn for 50×70
-  const png = new Resvg(svgOut,{fitTo:{mode:'width',value:width},font:{fontBuffers:[jostL,jostR,interR,interM,corR,corI].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
+  const width = {'30x40':3543, '50x70':5906, '70x100':8268}[prod.size];  // 300 DPI i alle størrelser, tegnet i bånd (src/trykkpng.js)
+  const {png} = await trykkPng(Resvg, svgOut, width, {font:{fontBuffers:[jostL,jostR,interR,interM,corR,corI].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}});
   const key=`${s.id}.png`; await env.FILES.put(key,png);
+  const filBase = env.PUBLIC_BASE || base;
   const a=s.shipping_details?.address||s.customer_details.address, name=s.shipping_details?.name||s.customer_details.name;
   const [first,...rest]=String(name).split(' ');
   const order={
-    orderType:'order', orderReferenceId:s.id, customerReferenceId:s.customer_details.email, currency:'NOK',
+    orderType:String(env.STRIPE_SECRET_KEY||'').startsWith('sk_test_')?'draft':'order', orderReferenceId:s.id,   // Stripe testnøkkel = Gelato-kladd, ingenting trykkes
+    customerReferenceId:s.customer_details.email, currency:'NOK',
     items:[{itemReferenceId:s.id, productUid:m.tilkjop?(env[gelatoAddonEnv(m.tilkjop,prod.size)]||addonUid(m.tilkjop,prod.size)):env[`GELATO_UID_${prod.size.replace('x','_')}`], quantity:1,
-            files:[{type:'default', url:`${env.PUBLIC_BASE}/files/${key}`}]}],
+            files:[{type:'default', url:`${filBase}/files/${key}`}]}],
     shippingAddress:{firstName:first,lastName:rest.join(' ')||first,addressLine1:a.line1,addressLine2:a.line2||'',city:a.city,postCode:a.postal_code,country:a.country,email:s.customer_details.email,phone:s.customer_details.phone||''},
   };
   // «Look up»-kortet i samme pakke (personlige plakater, når A6-kortets Gelato-produkt er satt)
   if(env.GELATO_UID_SEOPP&&['natten','dagen','fullmaaner','lysbaner',...NM].includes(prod.pattern)){
     const card=new Resvg(seOppCard({name:m.name, lat, lon, tz:m.tz||'Europe/Oslo'}),{fitTo:{mode:'width',value:1748},font:{fontBuffers:[jostL,jostR,interR,interM,corR,corI].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}}).render().asPng();
     await env.FILES.put(`${s.id}-seopp.png`,card);
-    order.items.push({itemReferenceId:`${s.id}-seopp`, productUid:env.GELATO_UID_SEOPP, quantity:1, files:[{type:'default', url:`${env.PUBLIC_BASE}/files/${s.id}-seopp.png`}]});
+    order.items.push({itemReferenceId:`${s.id}-seopp`, productUid:env.GELATO_UID_SEOPP, quantity:1, files:[{type:'default', url:`${filBase}/files/${s.id}-seopp.png`}]});
   }
-  const r=await fetch('https://order.gelatoapis.com/v4/orders',{method:'POST',headers:{'X-API-KEY':env.GELATO_API_KEY,'content-type':'application/json'},body:JSON.stringify(order)});
-  if(!r.ok) console.error('Gelato-feil', r.status, await r.text());
+  const r=await fetch(`${env.GELATO_API||'https://order.gelatoapis.com'}/v4/orders`,{method:'POST',headers:{'X-API-KEY':env.GELATO_API_KEY,'content-type':'application/json'},body:JSON.stringify(order)});
+  if(!r.ok) throw new Error(`Gelato ${r.status}: ${(await r.text()).slice(0,300)}`);   // køen prøver igjen
+  const g=await r.json().catch(()=>({}));
+  await env.FILES.put(`ordre/${s.id}.json`, JSON.stringify({gelato:g.id||null, type:order.orderType, tid:new Date().toISOString()}));
+  await markOrder(env, s, {fulfilment:order.orderType==='draft'?'Gelato-kladd (test)':'Sendt til Gelato', gelato_ordre:g.id||''}).catch(e=>console.error('Stripe-metadata', e));
 }
 
 async function vindblomstSvg(m, size, lat, lon, year){

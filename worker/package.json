@@ -10,7 +10,9 @@
     "test:vindblomst": "node test/vindblomst-test.mjs",
     "test:vaer": "node test/vaer-test.mjs",
     "test:storrelser": "node test/storrelser-test.mjs",
-    "test:lysbaner": "node test/lysbaner-test.mjs"
+    "test:lysbaner": "node test/lysbaner-test.mjs",
+    "test:trykkpng": "node test/trykkpng-test.mjs",
+    "test:e2e": "node test/ende-til-ende.mjs"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "^2.6.2",

@@ -17,7 +17,7 @@ Kunden velger sted, år og plakat på almanakknordik.com og betaler med Stripe. 
 
   A3 veggkalender 2027 (selges ikke via denne workeren): 399 kr.
 - Valuta: `GET /pris` gir valuta etter besøkerens land (Cloudflare `cf.country`): SE → SEK, DK → DKK, euroland → EUR, ellers NOK. `?valuta=sek` overstyrer. `/checkout` tar `currency` fra konfiguratoren; Gelato faktureres i NOK uansett.
-- 70×100 trenger `GELATO_UID_70_100` i `wrangler.toml`. Trykkfilen er 5906 px bred (ca. 214 DPI), så minnebruken ikke går over 50×70.
+- 70×100 trenger `GELATO_UID_70_100` i `wrangler.toml`. Alle størrelser tegnes i 300 DPI (70×100 = 8268 px bred).
 - Arkformene ligger i `paperBox()` i `src/brand.js`. `npm run test:storrelser` sjekker alle typer i alle størrelser.
 
 ## Filer
@@ -31,15 +31,22 @@ Kunden velger sted, år og plakat på almanakknordik.com og betaler med Stripe. 
 - `test/vindblomst-test.mjs` – tegner vindblomst-plakater med lagrede data (`npm run test:vindblomst`).
 - `test/render-test.mjs` – tegner to testplakater lokalt (`npm install && npm test`).
 
-## Slik settes det i drift (krever kontoene dine)
-1. Cloudflare-konto: `npx wrangler login`, lag R2-bøtta `almanakk-trykkfiler`, og pek `bestill.almanakknordik.com` til workeren.
-2. Gelato: lag API-nøkkel, og finn `productUid` for matt plakat 30×40 og 50×70 i produktkatalogen. Fyll inn i `wrangler.toml`.
-3. Stripe: `wrangler secret put STRIPE_SECRET_KEY`, lag en webhook til `https://bestill.almanakknordik.com/stripe-webhook` for `checkout.session.completed`, og `wrangler secret put STRIPE_WEBHOOK_SECRET`.
-4. `wrangler secret put GELATO_API_KEY`, så `npm run deploy`.
-5. Test med Stripe testnøkler og Gelato draft-ordre før ekte salg.
+## Slik settes det i drift (17.12.2026)
+Deploy skjer med GitHub Actions (`.github/workflows/worker.yml`, «Bestilling») når `worker/` endres på main, eller for hånd under Actions → Bestilling → Run workflow. Den kjører testene, lager R2-bøtta og køen første gang, deployer, legger Stripe- og Gelato-nøklene i Cloudflare og lager Stripe-webhooken selv.
+Én gang, under GitHub → Settings → Secrets and variables → Actions:
+1. `CLOUDFLARE_API_TOKEN` (Cloudflare → My Profile → API Tokens → malen «Edit Cloudflare Workers») og `CLOUDFLARE_ACCOUNT_ID`. Kontoen trenger Workers Paid (5 USD/mnd): gratisplanen har 10 ms CPU, og en trykkfil tar noen sekunder. Velg et workers.dev-underdomene første gang.
+2. `GELATO_API_KEY` (Gelato → Developer → API keys).
+3. `STRIPE_SECRET_KEY`: først `sk_test_…`. Med testnøkkel blir Gelato-ordren en kladd (ingenting trykkes). Bytt til `sk_live_…` og kjør workflowen igjen for ekte salg; webhooken for live lages da automatisk.
+Adressen blir `https://almanakk-ditt-aar.<underdomene>.workers.dev`. Den står i `CHECKOUT`/`PRIS`/`API` på nettsiden (`js/konfig.js`, `index.html`, `wind-flower/`, `the-day/`, `gift/`).
 
-## Ikke testet ennå
-Tegningen er testet. Stripe-, Gelato- og Cloudflare-delene er skrevet etter API-dokumentasjonen, men ikke kjørt mot ekte kontoer. 30×40 har et annet sideforhold (3:4) enn plakaten (5:7), så velg «fit» med marg hos Gelato eller tilpass oppsettet.
+## Slik går en ordre
+Utsjekk (`/checkout`) → Stripe Checkout (kort, Vipps og det som er slått på i Stripe) → webhook legger ordren i køen `almanakk-ordrer` → køen tegner trykkfilen i 300 DPI i bånd (`src/trykkpng.js`, holder minnet under 128 MB), lagrer den i R2 og sender ordren til Gelato. Feiler noe, prøves det igjen etter 1–4 minutter. Status står på betalingen i Stripe under Metadata: «Sendt til Gelato» med Gelato-ordrenummer, eller «FEILET – må sjekkes» (detaljer i R2 `feil/<økt>.json`). Samme betaling gir aldri to ordrer (`ordre/<økt>.json` i R2).
+Lanes of Light (`lysbaner`) kan ikke bestilles ennå: resvg 2.6 krasjer på filtrene når plakaten tegnes i bånd.
+
+## Tester
+- `npm run test:trykkpng`: trykkfil tegnet i bånd er piksel for piksel lik plakaten tegnet i ett stykke.
+- `npm run test:e2e`: hele kjøpet lokalt med `wrangler dev` og falsk Stripe/Gelato (pris, signert webhook, kø, 300 DPI-fil, Gelato-kladd, ingen dobbelordre).
+- Ikke testet mot ekte kontoer ennå. Første ekte test: Stripe testnøkkel og et testkjøp med kort 4242 4242 4242 4242.
 
 ## Nettsiden bruker samme tegnekode
 `src/brand.js`, `src/moon.js`, `src/render.js`, `src/dagen.js`, `src/natten.js`, `src/weather.js` og `src/fullmaaner.js` er kopiert til nettsiden (`js/`), så forhåndsvisningen er nøyaktig det som trykkes. Endrer du en av dem her, kopier den til nettsiden også. `src/vindblomst.js` har samme tegning som `wind-flower/index.html`.

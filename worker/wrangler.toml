@@ -15,8 +15,24 @@ fallthrough = true
 binding = "FILES"
 bucket_name = "almanakk-trykkfiler"
 
+# Betalte ordrer går gjennom en kø, så tegning og Gelato-ordre får tid og blir prøvd på nytt ved feil (17.12.2026).
+# Køen lages første gang med: npx wrangler queues create almanakk-ordrer (gjøres av .github/workflows/worker.yml)
+[[queues.producers]]
+binding = "ORDRER"
+queue = "almanakk-ordrer"
+
+[[queues.consumers]]
+queue = "almanakk-ordrer"
+max_batch_size = 1
+max_retries = 5
+
+# Workers Paid: inntil 5 min CPU per kjøring (tegning av 70×100 i 300 DPI tar noen sekunder)
+[limits]
+cpu_ms = 300000
+
 [vars]
-PUBLIC_BASE = "https://bestill.almanakknordik.com"
+# Adressen Gelato henter trykkfilene fra. Tom = workerens egen adresse (f.eks. https://almanakk-ditt-aar.<konto>.workers.dev)
+PUBLIC_BASE = ""
 # Gelato-produkter: hent riktig productUid for matt plakat 30x40 og 50x70 fra Gelato sitt produktkatalog-API
 GELATO_UID_30_40 = "flat_300x400-mm-12x16-inch_200-gsm-80lb-uncoated_4-0_ver"
 GELATO_UID_50_70 = "flat_500x700-mm-20x28-inch_200-gsm-80lb-uncoated_4-0_ver"
