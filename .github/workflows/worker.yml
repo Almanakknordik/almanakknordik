@@ -7,7 +7,7 @@
 name: Bestilling
 on:
   push:
-    branches: [main]
+    branches: [main, aapne-betaling]   # aapne-betaling: midlertidig, så workeren kan settes opp før nettsiden endres
     paths: ['worker/**', '.github/workflows/worker.yml']
   workflow_dispatch:
 concurrency: { group: worker, cancel-in-progress: false }
