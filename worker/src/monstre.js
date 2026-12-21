@@ -126,7 +126,7 @@ function hav(V, P, k, r, dx) {      // havlinjer: avstanden mellom linjene følg
 // Turing-mønster (Gray-Scott reaksjon-diffusjon), samme matematikk som flekker og striper på dyr og koraller.
 // Stille dager gir runde flekker, stormdager gir labyrint. Skala = hvor store figurene er. Tegnes som et bilde (PNG) i SVG-en.
 async function turing(V, P, k, r, dx, { res = 2, iter = 6000 } = {}) {
-  const W = X1 - X0, H = Y1 - Y0, bx = Math.max(40, Math.min(200, Math.round(150 / k))), by = Math.round(bx * H / W), m = Math.max(6, Math.round(bx / 8));
+  const W = X1 - X0, H = Y1 - Y0, bx = Math.max(80, Math.min(200, Math.round(150 / k))), by = Math.round(bx * H / W), m = Math.max(6, Math.round(bx / 8));
   const gx = bx + 2 * m, gy = by + 2 * m, n = gx * gy; let U = new Float32Array(n).fill(1), Vv = new Float32Array(n), U2 = new Float32Array(n), V2 = new Float32Array(n);
   for (let s = 0; s < n / 400; s++) { const x = 2 + Math.floor(r() * (gx - 5)), y = 2 + Math.floor(r() * (gy - 5));
     for (let a = -2; a < 2; a++) for (let b = -2; b < 2; b++) { U[(y + b) * gx + x + a] = 0.5; Vv[(y + b) * gx + x + a] = 0.25; } }
