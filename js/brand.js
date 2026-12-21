@@ -1,6 +1,7 @@
 // Merkevareguiden (28.11.2026): Jost + Inter, én rust, forsiden bare sted, år og koordinater.
 import { EGEN_LINJE, kanter } from './layout.js';   // egen linje i valgt layout (5.12.2026)
-export const PAPER='#ebe5d6', INK='#33332f', RUST='#a5532f', RUST_DARK='#c86a46', CYAN='#24426b';
+import { GRUNN } from './tokens.js';           // felles fargesett (21.12.2026)
+export const PAPER=GRUNN.papir, INK=GRUNN.blekk, RUST=GRUNN.rust, RUST_DARK=GRUNN.rustLys, CYAN=GRUNN.cyan;
 export const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const coord=(lat,lon)=>`${Math.abs(lat).toFixed(2)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(2)}°${lon>=0?'E':'W'}`;
 // Papirformat i tegneenheter (høyde alltid 1050): [x, bredde]. 50x70 = 750 bred; 30x40 (3:4) litt bredere; 70x100 (7:10) litt smalere.
