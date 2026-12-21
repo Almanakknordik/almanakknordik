@@ -170,11 +170,12 @@ export const hueVal = v => { const x = Math.round(Number(v)); return Number.isFi
 
 // data: {wind:[km/t per dag], wdir:[grader per dag]} for året datoen ligger i.
 // res/iter gjelder bare Turing: lav i forhåndsvisningen, høy i trykkfilen.
-export async function monstre({ monster = 'celler', skala = 1, farge = 'grafitt', hue = 150, place, lat, lon, date, data, navn = '', sprak = 'en', coords = true, size = '50x70', res = 1.5, iter = 5000 }) {
+export async function monstre({ monster = 'celler', skala = 1, farge = 'grafitt', hue = 150, place, lat, lon, date, data, navn = '', sprak = 'en', coords = true, size = '50x70', res = 1.5, iter = 5000, fx = null }) {
   const m = MONSTRE.includes(monster) ? monster : 'celler', P = palett(VEIER.includes(farge) ? farge : 'grafitt', hueVal(hue)), k = skalaVal(skala);
   const [Y, M, D] = String(date).split('-').map(Number), dag = Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(Y, 0, 1)) / 864e5);
   const V = vindfelt(data), dx = V.dagX(Math.max(0, Math.min(V.n - 1, dag))), r = rng(frø(m, date, (+lat).toFixed(2), (+lon).toFixed(2)));
-  const body = await TEGN[m](V, P, k, r, dx, { res, iter }), l = lang(sprak) ? sprak : 'en', n = String(navn || '').trim();
+  const raw = await TEGN[m](V, P, k, r, dx, { res, iter }), body = fx ? fx(raw, P) : raw,   // fx: valgfri etterbehandling av motivet (skisser av uttrykk, 21.12.2026)
+    l = lang(sprak) ? sprak : 'en', n = String(navn || '').trim();
   const l1 = n || place, l2 = dateIn(l, Y, M, D), l3 = n ? (coords ? `${place} · ${coord(lat, lon)}` : place) : (coords ? coord(lat, lon) : null);
   const [vx, vw] = paperBox(size);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} 0 ${vw} 1050" width="${vw}" height="1050"><rect x="${vx}" width="${vw}" height="1050" fill="${P.bg}"/>${body}${footer(l1, l2, l3, P.ink)}</svg>`;
