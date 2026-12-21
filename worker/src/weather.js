@@ -119,6 +119,17 @@ export async function yearOfWeather(lat, lon, year) {
   return { rain, sun };
 }
 
+// «Patterns» (21.12.2026): året i vind, UTC-døgn som forhåndsdataene: døgnets maks vind (km/t) og retningen vinden kom fra (grader).
+export async function windDays(lat, lon, year) {
+  const t0 = Date.UTC(year, 0, 1), t1 = Date.UTC(year + 1, 0, 1);
+  const [u, v] = await Promise.all(['wind_u_component_10m', 'wind_v_component_10m'].map(n => series(n, lat, lon, t0, t1)));
+  const wind = [], wdir = [];
+  for (let d = 0; d < u.length / 24; d++) { let wm = null, uu = 0, vv = 0;
+    for (let h = d * 24; h < d * 24 + 24; h++) { if (u[h] == null || v[h] == null) continue; wm = Math.max(wm ?? 0, Math.hypot(u[h], v[h]) * 3.6); uu += -u[h]; vv += -v[h]; }
+    wind.push(wm); wdir.push(wm == null ? null : Math.round((Math.atan2(uu, vv) * 180 / Math.PI + 360) % 360)); }
+  return { wind, wdir };
+}
+
 // Været én bestemt time (lokal tid på stedet). date 'YYYY-MM-DD', hour 0-23.
 export async function nightWeather(lat, lon, date, hour, timeZone = 'Europe/Oslo') {
   const off = tzOffset(timeZone, date, hour), t = Date.parse(date + 'T00:00:00Z') + hour * H - off * 1e3;
