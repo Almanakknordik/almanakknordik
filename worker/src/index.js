@@ -84,7 +84,8 @@ export default {
       const cur=PRICES[u.searchParams.get('valuta')]?u.searchParams.get('valuta'):currencyFor(req.cf?.country);
       return json({currency:cur, country:req.cf?.country||null, prices:PRICES});
     }
-    if(req.method==='POST'&&u.pathname==='/checkout') return checkout(req,env);
+    if(req.method==='POST'&&u.pathname==='/checkout'){ await sikreWebhook(env, u.origin); return checkout(req,env); }
+    if(req.method==='GET'&&u.pathname==='/oppsett') return oppsett(env, u.origin);
     if(req.method==='POST'&&u.pathname==='/stripe-webhook') return webhook(req,env,ctx);
     if(req.method==='GET'&&u.pathname==='/gavekort') return giftLookup(u,env);
     if(req.method==='GET'&&u.pathname.startsWith('/files/')){
@@ -108,6 +109,23 @@ export default {
     }
   }
 };
+// Stripe-webhooken lager seg selv første gang noen går til utsjekk (eller /oppsett åpnes), én for test og én for live.
+// Signeringsnøkkelen lagres i R2 (oppsett/webhook-test|live), så ingen må kopiere den. STRIPE_WEBHOOK_SECRET overstyrer.
+const modus=env=>String(env.STRIPE_SECRET_KEY||'').startsWith('sk_live_')?'live':'test';
+async function sikreWebhook(env, origin){
+  if(env.STRIPE_WEBHOOK_SECRET||!env.STRIPE_SECRET_KEY) return;
+  const k=`oppsett/webhook-${modus(env)}`; if(await env.FILES.head(k)) return;
+  const w=await stripe(env,'webhook_endpoints',{url:`${origin}/stripe-webhook`,'enabled_events[0]':'checkout.session.completed',description:'Almanakk Nordik bestilling'});
+  if(w.secret) await env.FILES.put(k, w.secret, {customMetadata:{id:w.id}});
+  else console.error('Kunne ikke lage Stripe-webhook', JSON.stringify(w).slice(0,300));
+}
+// Viser om alt er koblet opp (ingen hemmeligheter vises): https://<worker>/oppsett
+async function oppsett(env, origin){
+  await sikreWebhook(env, origin).catch(e=>console.error(e));
+  const wh=!!env.STRIPE_WEBHOOK_SECRET||!!(await env.FILES.head(`oppsett/webhook-${modus(env)}`));
+  return json({stripe:env.STRIPE_SECRET_KEY?modus(env):'mangler', webhook:wh?'klar':'mangler', gelato:env.GELATO_API_KEY?'klar':'mangler',
+    kø:!!env.ORDRER, lager:!!env.FILES, adresse:origin, klar:!!(env.STRIPE_SECRET_KEY&&wh&&env.GELATO_API_KEY)});
+}
 // Status på betalingen i Stripe (Betalinger → klikk betalingen → Metadata), så Curly ser hver ordre uten å logge inn andre steder
 async function markOrder(env, s, meta){
   if(!s.payment_intent) return;   // gavekort-betalt ordre har ingen betaling
@@ -279,7 +297,8 @@ async function verifyStripe(body, header, secret){
 
 async function webhook(req, env, ctx){
   const body=await req.text();
-  if(!await verifyStripe(body, req.headers.get('stripe-signature')||'', env.STRIPE_WEBHOOK_SECRET)) return new Response('bad sig',{status:400});
+  const secret=env.STRIPE_WEBHOOK_SECRET||(await (await env.FILES.get(`oppsett/webhook-${modus(env)}`))?.text());
+  if(!secret||!await verifyStripe(body, req.headers.get('stripe-signature')||'', secret)) return new Response('bad sig',{status:400});
   const ev=JSON.parse(body); if(ev.type!=='checkout.session.completed') return new Response('ok');
   await env.ORDRER.send({s:ev.data.object, base:new URL(req.url).origin});   // waitUntil har bare 30 s og ingen ny prøving
   return new Response('ok');

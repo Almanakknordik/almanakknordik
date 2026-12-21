@@ -31,7 +31,10 @@ Kunden velger sted, år og plakat på almanakknordik.com og betaler med Stripe. 
 - `test/vindblomst-test.mjs` – tegner vindblomst-plakater med lagrede data (`npm run test:vindblomst`).
 - `test/render-test.mjs` – tegner to testplakater lokalt (`npm install && npm test`).
 
-## Slik settes det i drift (17.12.2026)
+## Slik settes det i drift (17.12.2026, enklest fra 21.12)
+Enklest, kan gjøres på mobilen: [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/Almanakknordik/almanakknordik/tree/aapne-betaling/worker). Cloudflare lager R2-bøtta og køen selv, spør etter `STRIPE_SECRET_KEY` og `GELATO_API_KEY` (fra `.dev.vars.example`) og kopierer koden til et eget repo som deployes ved hver endring. Kontoen må ha Workers Paid først. Stripe-webhooken lager workeren selv ved første utsjekk; `https://<worker>/oppsett` viser om alt er klart.
+
+Alternativ med GitHub Actions:
 Deploy skjer med GitHub Actions (`.github/workflows/worker.yml`, «Bestilling») når `worker/` endres på main, eller for hånd under Actions → Bestilling → Run workflow. Den kjører testene, lager R2-bøtta og køen første gang, deployer, legger Stripe- og Gelato-nøklene i Cloudflare og lager Stripe-webhooken selv.
 Én gang, under GitHub → Settings → Secrets and variables → Actions:
 1. `CLOUDFLARE_API_TOKEN` (Cloudflare → My Profile → API Tokens → malen «Edit Cloudflare Workers») og `CLOUDFLARE_ACCOUNT_ID`. Kontoen trenger Workers Paid (5 USD/mnd): gratisplanen har 10 ms CPU, og en trykkfil tar noen sekunder. Velg et workers.dev-underdomene første gang.

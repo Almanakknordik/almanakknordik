@@ -1,16 +1,16 @@
 // Hele kjøpet lokalt, uten ekte kontoer: npm run test:e2e
 // Starter workeren med «wrangler dev» og en falsk Stripe og Gelato på 127.0.0.1:8788, og sjekker:
-// utsjekk → betalt (signert webhook) → kø → trykkfil i 300 DPI → Gelato-kladd → status på betalingen. Samme webhook to ganger gir én ordre.
+// webhook lages selv → utsjekk → betalt (signert webhook) → kø → trykkfil i 300 DPI → Gelato-kladd → status på betalingen. Samme webhook to ganger gir én ordre.
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 const MOCK=8788, PORT=8787, WH='whsec_test', logg=[];
 const server=createServer((req,res)=>{ let b=''; req.on('data',d=>b+=d); req.on('end',()=>{
   logg.push({url:req.url, body:b, key:req.headers['x-api-key']||req.headers.authorization});
-  const svar=req.url==='/v1/checkout/sessions'?{id:'cs_test_e2e',url:'https://checkout.stripe.com/test'}:req.url==='/v4/orders'?{id:'gelato-e2e'}:{};
+  const svar=req.url==='/v1/checkout/sessions'?{id:'cs_test_e2e',url:'https://checkout.stripe.com/test'}:req.url==='/v4/orders'?{id:'gelato-e2e'}:req.url==='/v1/webhook_endpoints'?{id:'we_e2e',secret:WH}:{};
   res.writeHead(200,{'content-type':'application/json'}); res.end(JSON.stringify(svar)); }); }).listen(MOCK);
 const dev=spawn('npx',['wrangler','dev','--port',String(PORT),'--var',`STRIPE_API:http://127.0.0.1:${MOCK}`,'--var',`GELATO_API:http://127.0.0.1:${MOCK}`,
-  '--var','STRIPE_SECRET_KEY:sk_test_e2e','--var',`STRIPE_WEBHOOK_SECRET:${WH}`,'--var','GELATO_API_KEY:gelato_e2e'],{stdio:['ignore','pipe','pipe'],env:{...process.env,WRANGLER_SEND_METRICS:'false'}});
+  '--var','STRIPE_SECRET_KEY:sk_test_e2e','--var','GELATO_API_KEY:gelato_e2e'],{stdio:['ignore','pipe','pipe'],env:{...process.env,WRANGLER_SEND_METRICS:'false'}});
 let ut=''; dev.stdout.on('data',d=>ut+=d); dev.stderr.on('data',d=>ut+=d);
 const vent=async(f,ms,hva)=>{ const t=Date.now(); while(Date.now()-t<ms){ const v=await f(); if(v) return v; await new Promise(r=>setTimeout(r,500)); } throw new Error('Tidsavbrudd: '+hva+'\n'+ut.slice(-3000)); };
 const slutt=(kode)=>{ dev.kill(); server.close(); process.exit(kode); };
@@ -23,6 +23,10 @@ try{
   const sesjon=new URLSearchParams(logg.find(l=>l.url==='/v1/checkout/sessions').body);
   if(sesjon.get('line_items[0][price_data][unit_amount]')!=='64900') throw new Error('Feil pris '+sesjon.get('line_items[0][price_data][unit_amount]'));
   const metadata={}; for(const [k,v] of sesjon) if(k.startsWith('metadata[')) metadata[k.slice(9,-1)]=v;
+  if(logg.filter(l=>l.url==='/v1/webhook_endpoints').length!==1) throw new Error('Webhooken ble ikke laget automatisk');
+  const st=await (await fetch(`http://127.0.0.1:${PORT}/oppsett`)).json();
+  if(!st.klar||st.stripe!=='test'||logg.filter(l=>l.url==='/v1/webhook_endpoints').length!==1) throw new Error('Oppsett: '+JSON.stringify(st));
+  console.log('Webhook laget automatisk én gang, /oppsett sier klar');
   // 2. Stripe melder betalt
   const ev=JSON.stringify({type:'checkout.session.completed',data:{object:{id:'cs_test_e2e',payment_intent:'pi_e2e',metadata,
     customer_details:{email:'kunde@example.com',name:'Kari Nordmann',phone:'',address:null},

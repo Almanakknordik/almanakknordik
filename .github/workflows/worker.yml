@@ -3,7 +3,8 @@
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID  (Cloudflare → My Profile → API Tokens, malen «Edit Cloudflare Workers»)
 #   STRIPE_SECRET_KEY  (sk_test_… for testkjøp, sk_live_… for ekte salg)
 #   GELATO_API_KEY
-# Stripe-webhooken lages automatisk første gang i hver modus (test/live), og signeringsnøkkelen legges rett i Cloudflare.
+# Stripe-webhooken lager workeren selv første gang noen går til utsjekk (se sikreWebhook i worker/src/index.js).
+# Enklere alternativ uten GitHub-hemmeligheter: Deploy to Cloudflare-knappen i worker/LESMEG.md.
 name: Bestilling
 on:
   push:
@@ -46,14 +47,3 @@ jobs:
         run: |
           if [ -n "$STRIPE_SECRET_KEY" ]; then printf %s "$STRIPE_SECRET_KEY" | npx wrangler secret put STRIPE_SECRET_KEY; else echo "::warning::STRIPE_SECRET_KEY mangler, betaling virker ikke ennå"; fi
           if [ -n "$GELATO_API_KEY" ]; then printf %s "$GELATO_API_KEY" | npx wrangler secret put GELATO_API_KEY; else echo "::warning::GELATO_API_KEY mangler, ordrer kan ikke sendes til Gelato ennå"; fi
-      - name: Stripe-webhook (lages én gang per modus)
-        if: env.STRIPE_SECRET_KEY != '' && steps.deploy.outputs.url != ''
-        env: { URL: '${{ steps.deploy.outputs.url }}/stripe-webhook' }
-        run: |
-          finnes=$(curl -sf -u "$STRIPE_SECRET_KEY:" "https://api.stripe.com/v1/webhook_endpoints?limit=100" | jq -r --arg u "$URL" '[.data[]|select(.url==$u and .status=="enabled")]|length')
-          if [ "$finnes" = "0" ]; then
-            sec=$(curl -sf -u "$STRIPE_SECRET_KEY:" https://api.stripe.com/v1/webhook_endpoints -d url="$URL" -d "enabled_events[]=checkout.session.completed" -d description="Almanakk Nordik bestilling" | jq -r .secret)
-            echo "::add-mask::$sec"
-            printf %s "$sec" | npx wrangler secret put STRIPE_WEBHOOK_SECRET
-            echo "Webhook laget: $URL" >> "$GITHUB_STEP_SUMMARY"
-          else echo "Webhook finnes allerede: $URL" >> "$GITHUB_STEP_SUMMARY"; fi
