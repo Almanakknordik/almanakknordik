@@ -166,14 +166,15 @@ const TEGN = { celler, steiner, bikube, turing, hav };
 
 // Skala fra bryteren (0,5–3), låst innenfor grensene.
 export const skalaVal = v => { const x = Number(v); return Number.isFinite(x) ? Math.min(SKALA.max, Math.max(SKALA.min, Math.round(x * 20) / 20)) : SKALA.def; };
+export const variantVal = v => { const x = parseInt(v, 10); return x >= 1 && x <= 9999 ? x : 1; };   // «New variant»: nytt frø, samme data
 export const hueVal = v => { const x = Math.round(Number(v)); return Number.isFinite(x) ? ((x % 360) + 360) % 360 : 150; };
 
 // data: {wind:[km/t per dag], wdir:[grader per dag]} for året datoen ligger i.
 // res/iter gjelder bare Turing: lav i forhåndsvisningen, høy i trykkfilen.
-export async function monstre({ monster = 'celler', skala = 1, farge = 'grafitt', hue = 150, place, lat, lon, date, data, navn = '', sprak = 'en', coords = true, size = '50x70', res = 1.5, iter = 5000, fx = null }) {
+export async function monstre({ monster = 'celler', skala = 1, farge = 'grafitt', hue = 150, place, lat, lon, date, data, navn = '', sprak = 'en', coords = true, size = '50x70', res = 1.5, iter = 5000, fx = null, variant = 1 }) {
   const m = MONSTRE.includes(monster) ? monster : 'celler', P = palett(VEIER.includes(farge) ? farge : 'grafitt', hueVal(hue)), k = skalaVal(skala);
   const [Y, M, D] = String(date).split('-').map(Number), dag = Math.round((Date.UTC(Y, M - 1, D) - Date.UTC(Y, 0, 1)) / 864e5);
-  const V = vindfelt(data), dx = V.dagX(Math.max(0, Math.min(V.n - 1, dag))), r = rng(frø(m, date, (+lat).toFixed(2), (+lon).toFixed(2)));
+  const V = vindfelt(data), dx = V.dagX(Math.max(0, Math.min(V.n - 1, dag))), nr = variantVal(variant), r = rng(frø(m, date, (+lat).toFixed(2), (+lon).toFixed(2), ...(nr > 1 ? [nr] : [])));   // variant 1 = samme bilde som før
   const raw = await TEGN[m](V, P, k, r, dx, { res, iter }), body = fx ? fx(raw, P) : raw,   // fx: valgfri etterbehandling av motivet (skisser av uttrykk, 21.12.2026)
     l = lang(sprak) ? sprak : 'en', n = String(navn || '').trim();
   const l1 = n || place, l2 = dateIn(l, Y, M, D), l3 = n ? (coords ? `${place} · ${coord(lat, lon)}` : place) : (coords ? coord(lat, lon) : null);

@@ -136,6 +136,8 @@ input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-
     <fieldset><legend>1 · Pattern</legend>
       <div class="seg" id="monster"></div>
       <div class="sl"><div class="top"><label for="skala" style="margin:0">Scale</label><output id="o-skala"></output></div><input type="range" id="skala" min="0.5" max="3" step="0.05" value="1"><small>Left is fine and far away, right comes close.</small></div>
+      <input type="hidden" id="nr" value="1">
+      <div class="btns"><button type="button" id="ny">New variant</button><output id="o-nr" class="micro"></output></div>
     </fieldset>
 
     <fieldset><legend>2 · Colour</legend>
@@ -201,21 +203,23 @@ async function vind(lat,lon,date){
     try{ cache[k]??=await yearDaily(la,lo,yy); note=ok?(yy!==+date.slice(0,4)?`The preview shows ${yy}, the last full year of wind. Your poster uses the year of your day once it is complete.`:''):'The preview uses Oslo’s wind as a placeholder. Your poster is drawn from the wind measured at your place.'; return cache[k]; }catch(_){ delete cache[k]; } }
   throw new Error('nodata');
 }
-const out=()=>{$('o-skala').textContent=(+$('skala').value).toFixed(2).replace(/0$/,'')+'×'; $('o-hue').textContent=$('hue').value+'°';
+const out=()=>{$('o-nr').textContent=`Variant ${String(+$('nr').value||1).padStart(4,'0')}`; $('o-skala').textContent=(+$('skala').value).toFixed(2).replace(/0$/,'')+'×'; $('o-hue').textContent=$('hue').value+'°';
   const egen=[...$('farge').children].find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.v==='egen'; $('hue-box').classList.toggle('hide',!egen);
   document.documentElement.style.setProperty('--hue',`hsl(${$('hue').value} 30% 45%)`);};
 let fast=false;
 const FM=formSteg('monstre');
-const K=konfig({product:'monstre', name:'Patterns', fields:['date','skala','hue',...FM.ids], segs:{monster:{id:'monster',def:'celler'},farge:{id:'farge',def:'grafitt'}},
+const K=konfig({product:'monstre', name:'Patterns', fields:['date','skala','hue','nr',...FM.ids], segs:{monster:{id:'monster',def:'celler'},farge:{id:'farge',def:'grafitt'}},
   check:c=>!/^\d{4}-\d{2}-\d{2}$/.test(c.date)||c.date<'1950-01-01'?'Choose your day.':'',
   draw:async c=>{out(); const d=await vind(c.lat,c.lon,c.date); $('st').textContent=note;
-    return monstre({monster:c.monster,skala:+c.skala,farge:c.farge,hue:+c.hue,place:c.name,lat:c.lat,lon:c.lon,date:c.date,data:{wind:d.wind,wdir:d.wdir},coords:c.coords,size:c.size,res:fast?0.6:1.2,iter:fast?1500:4000});},
-  title:c=>c.name, detail:c=>`${c.date} · ${MONSTER_NAVN[c.monster]} · ${VEI_NAVN[c.farge]}${c.farge==='egen'?' '+c.hue+'°':''}`,
-  payload:c=>({date:c.date,monster:c.monster,skala:c.skala,farge:c.farge,hue:c.hue})});
+    return monstre({monster:c.monster,skala:+c.skala,farge:c.farge,hue:+c.hue,place:c.name,lat:c.lat,lon:c.lon,date:c.date,data:{wind:d.wind,wdir:d.wdir},variant:c.nr,coords:c.coords,size:c.size,res:fast?0.6:1.2,iter:fast?1500:4000});},
+  title:c=>c.name, detail:c=>`${c.date} · ${MONSTER_NAVN[c.monster]} · No. ${String(+c.nr||1).padStart(4,'0')} · ${VEI_NAVN[c.farge]}${c.farge==='egen'?' '+c.hue+'°':''}`,
+  payload:c=>({variant:c.nr,date:c.date,monster:c.monster,skala:c.skala,farge:c.farge,hue:c.hue})});
 FM.wire(K);
 let raf=0; const live=()=>{out(); if(!raf) raf=requestAnimationFrame(()=>{raf=0; K.draw();});};
 for(const id of ['skala','hue']){ $(id).addEventListener('input',()=>{fast=true; if(id==='hue') fargeKnapper(); live();}); $(id).addEventListener('change',()=>{fast=false; K.draw();}); }
 $('farge').addEventListener('click',()=>setTimeout(out));
+// «New variant»: samme vær og dag, ny plassering av cellene/steinene. Nummeret følger med i lenken og bestillingen.
+$('ny').addEventListener('click',()=>{$('nr').value=(((+$('nr').value||1)*31+17)%9999)+1; K.draw();});
 out();
 </script>
 <script type="module">import { ux } from '../js/ux.js'; ux();</script>

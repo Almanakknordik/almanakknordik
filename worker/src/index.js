@@ -30,7 +30,7 @@ import { solspiral, lyskart, tidevann, snokrystall, nearestHarbour, NM_FARGER } 
 import { FORM, formVal } from './formspec.js';
 import { layout, OPPSETT, margVal, tekst, TEKST } from './layout.js';   // «Layout»-steget (5.12.2026)
 import { bolger, STILER as BOLGE_STILER } from './bolger.js';
-import { monstre, MONSTRE, MONSTER_NAVN, VEIER as MONSTER_VEIER, skalaVal, hueVal } from './monstre.js';   // «Patterns» (21.12.2026, skjult side patterns)
+import { monstre, MONSTRE, MONSTER_NAVN, VEIER as MONSTER_VEIER, skalaVal, hueVal, variantVal } from './monstre.js';   // «Patterns» (21.12.2026, skjult side patterns)
 import { lysbaner, MOTIVER as LB_MOTIVER, MOTIV_NAVN as LB_NAVN } from './lysbaner.js';   // «Lanes of Light» (5.12.2026, skjult side lanes-of-light)
 import { PLACES as LB_PLACES } from './lysbaner-steder.js';   // «Where Two Waves Meet» (5.12.2026, skjult side two-waves)
 const NM=['solspiral','lyskart','tidevann','snokrystall'];   // «Naturens matematikk», personlige (30.11.2026)
@@ -156,7 +156,7 @@ async function checkout(req, env){
     const date=String(b.date||'');
     if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>='1950-01-01'&&Date.parse(date+'T00:00:00Z')<=Date.UTC(now+5,11,31))) return json({error:'Ugyldig dato'},400);
     extra={'metadata[date]':date,'metadata[monster]':MONSTRE.includes(b.monster)?b.monster:'celler','metadata[skala]':String(skalaVal(b.skala)),
-           'metadata[farge]':MONSTER_VEIER.includes(b.farge)?b.farge:'grafitt','metadata[hue]':String(hueVal(b.hue)),'metadata[coords]':b.coords===false?'0':''};
+           'metadata[farge]':MONSTER_VEIER.includes(b.farge)?b.farge:'grafitt','metadata[hue]':String(hueVal(b.hue)),'metadata[variant]':String(variantVal(b.variant)),'metadata[coords]':b.coords===false?'0':''};
   } else if(prod.pattern==='lysbaner'){
     const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n), okd=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Date.parse(d+'T00:00:00Z')>=Date.UTC(1900,0,1)&&Date.parse(d+'T00:00:00Z')<=Date.UTC(now+5,11,31);
     const motiv=LB_MOTIVER.includes(b.motiv)?b.motiv:'moons', born=String(b.born||''), date=String(b.date||''), yr=parseInt(b.year,10), until=parseInt(b.until,10);
@@ -187,7 +187,7 @@ async function checkout(req, env){
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
   if(addon){ if(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)==null||!(env[gelatoAddonEnv(addon,prod.size)]||addonUid(addon,prod.size))) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
   const wf=extra['metadata[version]']==='day' ? (extra['metadata[storm]']?`Storm ${extra['metadata[tittel]']}`:(extra['metadata[tittel]']||p.name))+` · ${p.name} ${extra['metadata[date]']}` : `${p.name} ${year}`;
-  title = prod.pattern==='lysbaner' ? `Lanes of Light · ${LB_NAVN[extra['metadata[motiv]']]} · ${extra['metadata[navn]']||p.name}` : prod.pattern==='monstre' ? `Patterns · ${MONSTER_NAVN[extra['metadata[monster]']]} · ${p.name} ${extra['metadata[date]']}` : prod.pattern==='bolger' ? `Where Two Waves Meet · ${[extra['metadata[navn1]'],extra['metadata[navn2]']].filter(Boolean).join(' & ')||p.name} ${extra['metadata[date]']} · No. ${extra['metadata[variant]']}` : NM.includes(prod.pattern) ? `${NM_NAME[prod.pattern]} · ${extra['metadata[navn]']||p.name} ${extra['metadata[date]']}` : prod.pattern==='vindblomst' ? `Wind Flower · ${wf}` : prod.pattern==='fullmaaner' ? `Full Moons · ${p.name} ${year}` : prod.pattern==='dagen' ? `${extra['metadata[tittel]']||ANLEDNINGER[extra['metadata[anledning]']].tittel} · ${p.name} ${extra['metadata[date]']}`
+  title = prod.pattern==='lysbaner' ? `Lanes of Light · ${LB_NAVN[extra['metadata[motiv]']]} · ${extra['metadata[navn]']||p.name}` : prod.pattern==='monstre' ? `Patterns · ${MONSTER_NAVN[extra['metadata[monster]']]} · ${p.name} ${extra['metadata[date]']} · No. ${extra['metadata[variant]']}` : prod.pattern==='bolger' ? `Where Two Waves Meet · ${[extra['metadata[navn1]'],extra['metadata[navn2]']].filter(Boolean).join(' & ')||p.name} ${extra['metadata[date]']} · No. ${extra['metadata[variant]']}` : NM.includes(prod.pattern) ? `${NM_NAME[prod.pattern]} · ${extra['metadata[navn]']||p.name} ${extra['metadata[date]']}` : prod.pattern==='vindblomst' ? `Wind Flower · ${wf}` : prod.pattern==='fullmaaner' ? `Full Moons · ${p.name} ${year}` : prod.pattern==='dagen' ? `${extra['metadata[tittel]']||ANLEDNINGER[extra['metadata[anledning]']].tittel} · ${p.name} ${extra['metadata[date]']}`
         : prod.pattern==='natten' ? `Natten du ble født · ${p.name} ${extra['metadata[date]']}` : `${prod.pattern==='regnogsol'?'Regn og sol':'Solens buer'} · ${p.name} ${year}`;
   const f=new URLSearchParams({
     mode:'payment', success_url:'https://almanakknordik.com/?takk=1', cancel_url:prod.pattern==='lysbaner'?'https://almanakknordik.com/lanes-of-light/':prod.pattern==='bolger'?'https://almanakknordik.com/two-waves/':prod.pattern==='monstre'?'https://almanakknordik.com/patterns/':NM.includes(prod.pattern)?`https://almanakknordik.com/${NM_SLUG[prod.pattern]}/`:prod.pattern==='vindblomst'?'https://almanakknordik.com/wind-flower/':prod.pattern==='dagen'?'https://almanakknordik.com/the-day/':prod.pattern==='natten'?'https://almanakknordik.com/the-night/':prod.pattern==='fullmaaner'?'https://almanakknordik.com/full-moons/':prod.pattern==='solensbuer'?'https://almanakknordik.com/solens-buer/#make':'https://almanakknordik.com/#yours',
@@ -273,7 +273,7 @@ async function webhook(req, env, ctx){
 // «Patterns»: året datoen ligger i; er det ikke over ennå, brukes siste hele år (samme regel som forhåndsvisningen).
 async function monstreSvg(m, size, lat, lon){
   const y=Math.min(+m.date.slice(0,4), new Date().getUTCFullYear()-1), data=await windDays(lat,lon,y);
-  return monstre({monster:m.monster, skala:m.skala, farge:m.farge, hue:m.hue, place:m.name, lat, lon, date:m.date, data, coords:m.coords!=='0', size, res:3, iter:7000});
+  return monstre({monster:m.monster, skala:m.skala, farge:m.farge, hue:m.hue, place:m.name, lat, lon, date:m.date, data, coords:m.coords!=='0', size, res:3, iter:7000, variant:m.variant});
 }
 
 async function fulfil(s, env){
