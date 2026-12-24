@@ -32,7 +32,7 @@ Kunden velger sted, år og plakat på almanakknordik.com og betaler med Stripe. 
 - `test/render-test.mjs` – tegner to testplakater lokalt (`npm install && npm test`).
 
 ## Slik settes det i drift (17.12.2026, enklest fra 21.12)
-Enklest, kan gjøres på mobilen: [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/Almanakknordik/almanakknordik/tree/aapne-betaling/worker). Cloudflare lager R2-bøtta og køen selv, spør etter `STRIPE_SECRET_KEY` og `GELATO_API_KEY` (fra `.dev.vars.example`) og kopierer koden til et eget repo som deployes ved hver endring. Kontoen må ha Workers Paid først. Stripe-webhooken lager workeren selv ved første utsjekk; `https://<worker>/oppsett` viser om alt er klart.
+Enklest, kan gjøres på mobilen: [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/Almanakknordik/almanakknordik/tree/aapne-betaling/worker). Cloudflare lager R2-bøtta og køen selv; `STRIPE_SECRET_KEY` og `GELATO_API_KEY` legges inn etterpå under workerens Settings → Variables and Secrets og kopierer koden til et eget repo som deployes ved hver endring. Kontoen må ha Workers Paid først. Stripe-webhooken lager workeren selv ved første utsjekk; `https://<worker>/oppsett` viser om alt er klart.
 
 Alternativ med GitHub Actions:
 Deploy skjer med GitHub Actions (`.github/workflows/worker.yml`, «Bestilling») når `worker/` endres på main, eller for hånd under Actions → Bestilling → Run workflow. Den kjører testene, lager R2-bøtta og køen første gang, deployer, legger Stripe- og Gelato-nøklene i Cloudflare og lager Stripe-webhooken selv.

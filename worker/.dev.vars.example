@@ -1,5 +1,0 @@
-# Fylles inn i Cloudflare når workeren settes opp (Deploy to Cloudflare spør etter dem).
-# Stripe: Developers → API keys → Secret key. Bruk sk_test_… først (testkjøp, ingenting trykkes), bytt til sk_live_… for ekte salg.
-STRIPE_SECRET_KEY=sk_test_
-# Gelato: Developer → API keys
-GELATO_API_KEY=
