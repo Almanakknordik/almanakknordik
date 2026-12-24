@@ -10,7 +10,7 @@ export const money=(cur,v)=>cur==='eur'?`€${v}`:`${CUR_LABEL[cur]} ${v}`;
 const EURO=['FI','DE','NL','AT','BE','FR','IE','IT','ES','PT','LU','EE','LV','LT'];
 const curFromLang=()=>{const l=(navigator.languages||[navigator.language||'']).join(',');
   return /\bsv\b|-SE\b/.test(l)?'sek':/\bda\b|-DK\b/.test(l)?'dkk':/\b(nb|nn|no)\b|-NO\b/.test(l)?'nok':new RegExp(`-(${EURO.join('|')})\\b`).test(l)?'eur':'nok';};
-const CHECKOUT='https://bestill.almanakknordik.com/checkout', PRIS='https://bestill.almanakknordik.com/pris';
+const CHECKOUT='https://almanakk-ditt-aar.kaareclaesson.workers.dev/checkout', PRIS='https://almanakk-ditt-aar.kaareclaesson.workers.dev/pris';
 const $=id=>document.getElementById(id);
 import { tilvalg } from './tilvalg.js';
 import { layout } from './layout.js';   // Layout-steget (5.12.2026), se form.js

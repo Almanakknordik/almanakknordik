@@ -135,7 +135,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 <script type="module">
 import { giftCard, cleanCode } from '../js/gavekort.js';
 import { signupBand } from '../js/nyhetsbrev.js';
-const API='https://bestill.almanakknordik.com/gavekort', $=id=>document.getElementById(id), Q=new URLSearchParams(location.search);
+const API='https://almanakk-ditt-aar.kaareclaesson.workers.dev/gavekort', $=id=>document.getElementById(id), Q=new URLSearchParams(location.search);
 const st=$('st'), say=t=>{st.textContent=t;};
 const offline='The gift card service is not open yet. It opens with the shop on 15 January. Questions: hei@almanakknordik.com';
 async function get(q){ const r=await fetch(API+'?'+q); if(!r.ok&&r.status!==400) throw new Error(r.status); return r.json(); }

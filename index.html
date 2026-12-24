@@ -420,7 +420,7 @@ import('./js/vaer.js').then(V=>V.places()).then(L=>{$('place-list').innerHTML=L.
 
 
 {
-const CHECKOUT='https://bestill.almanakknordik.com/checkout';
+const CHECKOUT='https://almanakk-ditt-aar.kaareclaesson.workers.dev/checkout';
 const $=id=>document.getElementById(id), now=new Date().getFullYear();
 const fillYears=()=>{const sun=$('o-product').value.startsWith('solensbuer'), cur=$('o-year').value;
   const top=sun?now+2:now-1; $('o-year').innerHTML='';
