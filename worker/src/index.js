@@ -7,6 +7,7 @@
 // GET  /gavekort?code=<kode>    -> om koden finnes og er ubrukt, og hvilken plakat den gjelder
 // Gavekort (2.12.2026): kjøpes i konfiguratoren («They design it»). Etter betaling lagres koden i R2 (gavekort/<kode>.json),
 // ingen trykk. Mottakeren designer plakaten med ?gave=<kode>; utsjekken får da 100 % rabatt og koden merkes brukt etter betaling.
+// GET  /vind?lat=&lon=&date=    -> timevinden for én dag, til forhåndsvisningen av Wind Flower (samme tall som trykket)
 // «Look up»-kortet: legges i pakken med personlige plakater når GELATO_UID_SEOPP (A6-kort) er satt.
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import wasm from '@resvg/resvg-wasm/index_bg.wasm';
@@ -86,6 +87,7 @@ export default {
     }
     if(req.method==='POST'&&u.pathname==='/checkout'){ await sikreWebhook(env, u.origin); return checkout(req,env); }
     if(req.method==='GET'&&u.pathname==='/oppsett') return oppsett(env, u.origin);
+    if(req.method==='GET'&&u.pathname==='/vind') return vind(u);
     if(req.method==='POST'&&u.pathname==='/stripe-webhook') return webhook(req,env,ctx);
     if(req.method==='GET'&&u.pathname==='/gavekort') return giftLookup(u,env);
     if(req.method==='GET'&&u.pathname.startsWith('/files/')){
@@ -363,11 +365,27 @@ async function fulfil(s, env, base){
   await markOrder(env, s, {fulfilment:order.orderType==='draft'?'Gelato-kladd (test)':'Sendt til Gelato', gelato_ordre:g.id||''}).catch(e=>console.error('Stripe-metadata', e));
 }
 
+// Døgnets 24 timer [retning, middelvind, vindkast]. Brukes både av trykket og av forhåndsvisningen (/vind), så de alltid er like.
+async function dagTimer(lat, lon, date, tz){
+  const w=await windHours(lat,lon,date,date,tz);
+  return {hrs:w.speed.slice(0,24).map((sp,i)=>[w.dir[i]??0, sp??0, w.gust[i]??0]), mangler:w.speed.length<24||w.speed.slice(0,24).some(sp=>sp==null)};
+}
+// Forhåndsvisningen av egen dato (31.12.2026): bare lesing av åpne data, rører verken Stripe, Gelato eller R2.
+async function vind(u){
+  const q=u.searchParams, la=q.get('lat'), lo=q.get('lon'), lat=Number(la), lon=Number(lo), date=q.get('date')||'', t=Date.parse(date+'T00:00:00Z');
+  if(!la||!lo||!(Math.abs(lat)<=90&&Math.abs(lon)<=180)) return json({error:'Ugyldig sted'},400);
+  if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1950,0,1)&&t<=Date.now()-6*864e5)) return json({error:'Velg en dato fra 1950 og til for en uke siden'},400);
+  try{
+    const {hrs, mangler}=await dagTimer(lat,lon,date,await timeZoneAt(lat,lon));
+    if(mangler) return json({error:'Ingen vinddata for denne dagen'},404);
+    const r=json({hrs:hrs.map(h=>h.map(v=>Math.round(v*100)/100))}); r.headers.set('cache-control','public, max-age=86400'); return r;
+  }catch(e){ console.error('Vind', e?.message||e); return json({error:'Kunne ikke hente vinden nå'},502); }
+}
+
 async function vindblomstSvg(m, size, lat, lon, year){
   const tz=m.tz||await timeZoneAt(lat,lon);
   if(m.version==='day'){
-    const w=await windHours(lat,lon,m.date,m.date,tz);
-    const hrs=w.speed.slice(0,24).map((sp,i)=>[w.dir[i]??0, sp??0, w.gust[i]??0]);
+    const {hrs}=await dagTimer(lat,lon,m.date,tz);
     return vindblomst({f1:m.f1, f2:m.f2, version:'day', style:m.style, size, name:m.name, lat, lon, date:m.date, hrs, title:m.tittel||'', storm:m.storm==='1', coords:m.coords!=='0'});
   }
   const w=await windHours(lat,lon,`${year}-01-01`,`${year}-12-31`,tz);
