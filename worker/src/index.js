@@ -111,7 +111,7 @@ export default {
 };
 // Stripe-webhooken lager seg selv første gang noen går til utsjekk (eller /oppsett åpnes), én for test og én for live.
 // Signeringsnøkkelen lagres i R2 (oppsett/webhook-test|live), så ingen må kopiere den. STRIPE_WEBHOOK_SECRET overstyrer.
-const modus=env=>String(env.STRIPE_SECRET_KEY||'').startsWith('sk_live_')?'live':'test';
+const modus=env=>/^[sr]k_live_/.test(String(env.STRIPE_SECRET_KEY||''))?'live':'test';
 async function sikreWebhook(env, origin){
   if(env.STRIPE_WEBHOOK_SECRET||!env.STRIPE_SECRET_KEY) return;
   const k=`oppsett/webhook-${modus(env)}`; if(await env.FILES.head(k)) return;
@@ -344,7 +344,7 @@ async function fulfil(s, env, base){
   const a=s.shipping_details?.address||s.customer_details.address, name=s.shipping_details?.name||s.customer_details.name;
   const [first,...rest]=String(name).split(' ');
   const order={
-    orderType:String(env.STRIPE_SECRET_KEY||'').startsWith('sk_test_')?'draft':'order', orderReferenceId:s.id,   // Stripe testnøkkel = Gelato-kladd, ingenting trykkes
+    orderType:/^[sr]k_test_/.test(String(env.STRIPE_SECRET_KEY||''))?'draft':'order', orderReferenceId:s.id,   // Stripe testnøkkel = Gelato-kladd, ingenting trykkes
     customerReferenceId:s.customer_details.email, currency:'NOK',
     items:[{itemReferenceId:s.id, productUid:m.tilkjop?(env[gelatoAddonEnv(m.tilkjop,prod.size)]||addonUid(m.tilkjop,prod.size)):env[`GELATO_UID_${prod.size.replace('x','_')}`], quantity:1,
             files:[{type:'default', url:`${filBase}/files/${key}`}]}],
