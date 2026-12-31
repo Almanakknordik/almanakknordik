@@ -6,10 +6,8 @@
 # Stripe-webhooken lager workeren selv første gang noen går til utsjekk (se sikreWebhook i worker/src/index.js).
 # Enklere alternativ uten GitHub-hemmeligheter: Deploy to Cloudflare-knappen i worker/LESMEG.md.
 name: Bestilling
+# Workeren i drift bygges nå av Cloudflare fra repoet Almanakknordik/almanakk-ditt-aar (Deploy to Cloudflare, 24.12.2026), så denne kjøres bare for hånd.
 on:
-  push:
-    branches: [main, aapne-betaling]   # aapne-betaling: midlertidig, så workeren kan settes opp før nettsiden endres
-    paths: ['worker/**', '.github/workflows/worker.yml']
   workflow_dispatch:
 concurrency: { group: worker, cancel-in-progress: false }
 jobs:
