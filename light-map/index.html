@@ -192,7 +192,7 @@ const FM=formSteg('lyskart');
 const K=konfig({product:'lyskart', name:'Light Map', fields:['navn','date','time','sprak',...FM.ids], segs:{farge:{id:'farge',def:'grafitt'}},
   check:c=>ok(c.date)&&c.date>='1900-01-01'?'':'Choose a date.',
   draw:async c=>{const [h,m]=(c.time||'').split(':');
-    return lyskart({f1:c.f1,f2:c.f2,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,hour:c.time?+h:null,minute:c.time?+m:0,tz:c.tz,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size});},
+    return lyskart({f1:c.f1,f2:c.f2,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,hour:c.time?+h:null,minute:c.time?+m:0,tz:c.tz,farge:c.farge,sprak:c.sprak,coords:c.coords,size:c.size,rask:c.rask});},
   title:c=>c.navn?`${c.navn}, ${c.name}`:c.name, detail:c=>`${c.date}${c.time?' '+c.time:''} · ${COL[c.farge]}`,
   payload:c=>({f1:c.f1,f2:c.f2,navn:c.navn,date:c.date,time:c.time,sprak:c.sprak,farge:c.farge})});
 FM.wire(K);

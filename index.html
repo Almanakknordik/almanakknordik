@@ -395,19 +395,20 @@ function draw(){
   const body=`Hello,\n\nI would like to order ${motif==='vev'?'Rain Weave':'Wind Roses'} in ${$('way').value}.\nPlace and year: ${label}\nWall size (width x height):\n\nBest regards\n`;
   if($('mail')) $('mail').href='mailto:hei@almanakknordik.com?subject='+encodeURIComponent('Order: '+label)+'&body='+encodeURIComponent(body);
 }
+let seq=0;
 async function load(place, year){
-  const st=$('st'); st.textContent='Fetching the weather …';
+  const my=++seq, st=$('st'); st.textContent='Fetching the weather …';
   try{
     // Weather worked out in advance from Open-Meteo's open dataset (CC BY 4.0) for the places in the list; no API calls.
     const V=await import('./js/vaer.js');
     let p=await V.placeNamed(place);
     if(!p){ let f; try{ f=await V.search(place); }catch(_){ st.textContent='Place not found. Try another name.'; return; }
       p=await V.placeAt(f.lat,f.lon);
-      if(!p){ st.textContent=`The preview is ready for the ${(await V.places()).length} places in the list, such as Oslo, Stockholm, Copenhagen and Berlin. For ${f.name}, the pattern is drawn from its own weather when you order.`; return; } }
-    const d=await V.yearDaily(p[2],p[3],+year);
+      if(!p) p=[f.name,null,f.lat,f.lon]; }   // steder utenfor listen: været hentes fra workeren (31.12.2026)
+    const d=await V.yearDaily(p[2],p[3],+year); if(my!==seq) return;
     data={tmax:d.tmax,rain:d.rain,wind:d.wind,wdir:d.wdir,sun:d.sun};
     label=`${p[0]}, ${year}`; st.textContent=''; draw();
-  }catch(e){ st.textContent='Could not fetch the weather. Showing the Oslo 2025 example.'; data=DEMO; label='Example: Oslo, Norway, 2025'; draw(); }
+  }catch(e){ if(my!==seq) return; st.textContent=(e.message==='nodata'?`The weather of ${year} is not complete yet.`:'Could not fetch the weather.')+' Showing the Oslo 2025 example.'; data=DEMO; label='Example: Oslo, Norway, 2025'; draw(); }
 }
 $('motif').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; motif=b.dataset.m;
   for(const x of $('motif').children) x.setAttribute('aria-pressed', x===b); fillWays(); draw();});
@@ -427,7 +428,7 @@ const fillYears=()=>{const sun=$('o-product').value.startsWith('solensbuer'), cu
   for(let y=top;y>=1950;y--) $('o-year').insertAdjacentHTML('beforeend',`<option${String(y)===cur||(!cur&&y===(sun?now+1:now-1))?' selected':''}>${y}</option>`);};
 $('o-product').addEventListener('change',fillYears); fillYears();
 $('order').addEventListener('submit',async e=>{e.preventDefault(); const st=$('o-st'); st.textContent='Opening checkout …';
-  try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({product:$('o-product').value,place:$('o-place').value.trim()||'Oslo',year:$('o-year').value})});
+  try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({currency:'nok',product:$('o-product').value,place:$('o-place').value.trim()||'Oslo',year:$('o-year').value})});
     const j=await r.json(); if(j.url){location.href=j.url;} else st.textContent=j.error||'Something went wrong. Try again.';}
   catch(_){st.innerHTML='<p class="micro">Something went wrong when opening the payment page. Please try again in a moment, or write to <a href="mailto:hei@almanakknordik.com">hei@almanakknordik.com</a>.</p>';}});
 }

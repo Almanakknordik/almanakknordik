@@ -2,12 +2,12 @@
 // Under hvert datofelt i konfiguratoren: en skyvebryter for året og en for dagen i året (med månedsmerker),
 // så kunden kan dra seg gjennom tiden og se plakaten endre seg mens man drar. Datofeltet blir stående for å skrive en eksakt dato.
 // Bryterne skriver bare til datofeltet og sender «change», slik at hver side tegner på sin egen måte (konfig.js, sidenes egne skript).
+import { flyt, bryter, pynt } from './flyt.js';
 const CSS = `.ds{display:grid;gap:4px;margin-top:10px}
 .ds .ds-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .ds .ds-top b{font:300 21px/1.2 'Jost',system-ui,sans-serif;letter-spacing:.01em}
 .ds .ds-top span{font-size:12.5px;color:var(--soft)}
 .ds .ds-sl{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px;font-size:12.5px;color:var(--soft)}
-.ds input[type=range]{width:100%;height:34px;padding:0;border:0;min-height:0;accent-color:#a5532f;background:transparent!important}
 .ds .ds-m{display:grid;grid-template-columns:repeat(12,1fr);margin:-8px 0 0 52px;font-size:10.5px;letter-spacing:.06em;color:var(--soft);user-select:none}
 .ds .ds-m i{font-style:normal;text-align:left;border-left:1px solid var(--line);padding-left:3px;cursor:pointer}
 .ds .ds-m i:hover{color:var(--ink)}
@@ -23,7 +23,7 @@ const doy = d => Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5) + 
 const fromDoy = (y, n) => new Date(Date.UTC(y, 0, Math.min(n, len(y))));
 let styled = false, nr = 0;
 
-// opts.live=false: tegn først når kunden slipper (tunge plakater, f.eks. Snow Crystal); teksten oppdateres likevel mens man drar.
+// opts.live=false: tegn når fingeren hviler eller slipper (Snow Crystal og Wind Flower henter været for dagen); teksten oppdateres likevel mens man drar.
 export function datoSlider(input, { live = true } = {}) {
   if (!input || input.dataset.ds) return; input.dataset.ds = '1';
   if (!styled) { document.head.insertAdjacentHTML('beforeend', `<style>${CSS}</style>`); styled = true; }
@@ -43,19 +43,16 @@ export function datoSlider(input, { live = true } = {}) {
     dy.setAttribute('aria-valuetext', `${d.getUTCDate()} ${MND[d.getUTCMonth()]}`); yr.setAttribute('aria-valuetext', String(d.getUTCFullYear())); };
   const sync = () => { const d = parse(input.value); if (!d) { t.textContent = 'Choose a date'; return; }
     yr.value = d.getUTCFullYear(); dy.max = len(d.getUTCFullYear()); dy.value = doy(d); show(d); };
-  // Skriv til datofeltet og la siden tegne. Mens man drar: høyst ett kall per bilde (rAF) og minst 90 ms imellom.
-  let raf = 0, last = 0;
-  const fire = () => input.dispatchEvent(new Event('change', { bubbles: true }));
+  // Skriv til datofeltet og la siden tegne. Mens man drar: ett kall om gangen (flyt.js), tunge sider når fingeren hviler litt.
+  const fire = () => { clearTimeout(ro); input.dispatchEvent(new Event('change', { bubbles: true })); };
+  let ro = 0; const tegn = live ? flyt(fire) : () => { clearTimeout(ro); ro = setTimeout(fire, 300); };
   const set = (final) => {
     const y = +yr.value; dy.max = len(y); const d = clamp(fromDoy(y, +dy.value));
     if (iso(d) !== input.value) { input.value = iso(d); input.dispatchEvent(new Event('input', { bubbles: true })); }
     show(d);
-    if (final || !live) { if (final) { cancelAnimationFrame(raf); raf = 0; fire(); } return; }
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; const now = performance.now();
-      if (now - last < 90) { raf = requestAnimationFrame(() => { raf = 0; last = performance.now(); fire(); }); return; }
-      last = now; fire(); });
+    if (final) fire(); else tegn();
   };
-  for (const r of [yr, dy]) { r.addEventListener('input', () => set(false)); r.addEventListener('change', () => set(true)); }
+  pynt(yr, dy); for (const r of [yr, dy]) bryter(r, { drag: () => set(false), slipp: () => set(true) });
   box.querySelector('.ds-m').addEventListener('click', e => { const m = e.target.closest('i'); if (!m) return;
     const y = +yr.value || today.getFullYear(); const d = parse(input.value);
     dy.value = doy(new Date(Date.UTC(y, +m.dataset.m, d ? Math.min(d.getUTCDate(), 28) : 1))); set(true); });
@@ -65,7 +62,7 @@ export function datoSlider(input, { live = true } = {}) {
   return { sync };
 }
 
-// Alle datofelt i konfiguratorskjemaet. Tunge sider tegner først når man slipper.
+// Alle datofelt i konfiguratorskjemaet.
 export function datoSlidere(form = document.getElementById('f')) {
   if (!form) return;
   const heavy = /snow-crystal|wind-flower/.test(location.pathname);

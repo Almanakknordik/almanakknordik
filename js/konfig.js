@@ -8,14 +8,16 @@ export const PRICE={'30x40':449,'50x70':649,'70x100':749};   // NOK, kept for ol
 const CUR_LABEL={nok:'NOK',sek:'SEK',dkk:'DKK',eur:'€'};
 export const money=(cur,v)=>cur==='eur'?`€${v}`:`${CUR_LABEL[cur]} ${v}`;
 const EURO=['FI','DE','NL','AT','BE','FR','IE','IT','ES','PT','LU','EE','LV','LT'];
-const curFromLang=()=>{const l=(navigator.languages||[navigator.language||'']).join(',');
+export const curFromLang=()=>{const l=(navigator.languages||[navigator.language||'']).join(',');
   return /\bsv\b|-SE\b/.test(l)?'sek':/\bda\b|-DK\b/.test(l)?'dkk':/\b(nb|nn|no)\b|-NO\b/.test(l)?'nok':new RegExp(`-(${EURO.join('|')})\\b`).test(l)?'eur':'nok';};
-const CHECKOUT='https://almanakk-ditt-aar.kaareclaesson.workers.dev/checkout', PRIS='https://almanakk-ditt-aar.kaareclaesson.workers.dev/pris';
+const CHECKOUT='https://almanakk-ditt-aar.kaareclaesson.workers.dev/checkout';
+export const PRIS='https://almanakk-ditt-aar.kaareclaesson.workers.dev/pris';
 const $=id=>document.getElementById(id);
 import { tilvalg } from './tilvalg.js';
 import { layout } from './layout.js';   // Layout-steget (5.12.2026), se form.js
 import { search } from './vaer.js';   // place search via OpenStreetMap, no Open-Meteo   // forklaringslinje og ramme/oppheng (30.11.2026)
 
+import { senere, lagreNaa, drar } from './flyt.js';   // 31.12.2026
 const geoCache={};
 export async function geocode(q){if(geoCache[q]) return geoCache[q];
   return geoCache[q]={...await search(q),query:q};}
@@ -35,10 +37,11 @@ export function konfig(cfg){
   const big=PLACES.filter(p=>p[4]),rest=PLACES.filter(p=>!p[4]);
   $('place').innerHTML=`<optgroup label="Big cities">${big.map(p=>`<option>${p[0]}</option>`).join('')}</optgroup><optgroup label="More Nordic places">${rest.map(p=>`<option>${p[0]}</option>`).join('')}</optgroup><option value="*">Another place or address …</option>`;
   const chosen=()=>{if(S.place!=='*'){const p=PLACES.find(p=>p[0]===S.place);return {name:p[0],lat:p[1],lon:p[2],tz:p[3]};} return S.other;};
-  const ctx=()=>{const p=chosen(); if(!p) return null; const c={...S,_name:p.name,name:$('pname').value.trim()||p.name,lat:p.lat,lon:p.lon,tz:p.tz,size:S.z};
+  const ctx=()=>{const p=chosen(); if(!p) return null; const c={...S,_name:p.name,name:$('pname').value.trim()||p.name,lat:p.lat,lon:p.lon,tz:p.tz,size:S.z,rask:drar()};
     for(const id of cfg.fields||[]) c[id]=$(id).value.trim(); return c;};
   // Lenken (adressefeltet) lagres også når tegningen feiler, så størrelse, ramme og egen linje ikke går tapt (2.12.2026)
-  function saveLink(){
+  const saveLink=()=>senere(skrivLenke);
+  function skrivLenke(){
     try{const q=new URLSearchParams({place:S.place==='*'?(S.other?S.other.query:''):S.place,z:S.z,valuta:S.cur});
       for(const k of Object.keys(cfg.segs||{})) q.set(k,S[k]);
       for(const id of cfg.fields||[]) if($(id).value.trim()) q.set(id,$(id).value.trim());
@@ -51,18 +54,18 @@ export function konfig(cfg){
       if('date' in f) f.date=EXAMPLE(); if(cfg.check&&cfg.check(f)) return;
       $('poster').innerHTML=tv.decorate(layout(tv.tekst(await cfg.draw(f),{place:f.name,date:f.date,year:f.year,motiv:f.motiv,born:f.born,until:f.until}),{oppsett:f.lay,marg:f.marg}),{place:f.name,year:+f.year||null,date:f.date,version:f.version,style:f.style,...(cfg.capArgs?cfg.capArgs(f):{})},S.z);
     }catch(_){} }
-  let seq=0;
+  let seq=0, feil='';   // feil: siste melding fra tegningen, tas bort når en plakat er tegnet igjen
   async function draw(){const c=ctx(); if(!c) return; const my=++seq; $('pname').placeholder=c._name;
+    const sum=()=>{$('sum-t').textContent=cfg.title(c); $('sum-d').textContent=`${cfg.name} · ${cfg.detail(c)} · ${S.z.replace('x','×')} cm · ${tv.label()}`; $('sum-p').textContent=total();};
     const err=cfg.check?cfg.check(c):''; if(err){$('st').textContent=err; saveLink(); if(!$('poster').querySelector('svg')) await example(c); return;}
-    let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='nodata'?(cfg.noData||'There is no preview for that yet. Try a place from the list.'):e.message==='data'?'Could not fetch the weather just now. Try again in a moment.':'Could not draw that. Try another choice.'; if(my===seq){ saveLink(); if(!$('poster').querySelector('svg')) await example(c); } return;}
+    let svg; try{svg=await cfg.draw(c);}catch(e){if(my===seq) $('st').textContent=e.message==='nodata'?(cfg.noData||'There is no preview for that yet. Try a place from the list.'):e.message==='data'?'Could not fetch the weather just now. Try again in a moment.':'Could not draw that. Try another choice.'; if(my===seq){ feil=$('st').textContent; sum(); saveLink(); if(!$('poster').querySelector('svg')) await example(c); } return;}
     if(my!==seq) return;
     svg=layout(tv.tekst(svg,{place:c.name,date:c.date,year:c.year,motiv:c.motiv,born:c.born,until:c.until}),{oppsett:c.lay,marg:c.marg});
     svg=tv.decorate(svg,{place:c.name,year:+c.year||null,date:c.date,version:c.version,style:c.style,...(cfg.capArgs?cfg.capArgs(c):{})},S.z);
     $('poster').innerHTML=svg; $('frame').classList.toggle('small',S.z==='30x40');
     document.dispatchEvent(new CustomEvent('an:place',{detail:{name:c._name,lat:c.lat,lon:c.lon,tz:c.tz}}));   // «Look up»-kortet (ux.js)
-    if(/^Could not|^Choose/.test($('st').textContent)) $('st').textContent='';
-    $('sum-t').textContent=cfg.title(c); $('sum-d').textContent=`${cfg.name} · ${cfg.detail(c)} · ${S.z.replace('x','×')} cm · ${tv.label()}`; $('sum-p').textContent=total();
-    saveLink();
+    if(/^Could not|^Choose/.test($('st').textContent)||(feil&&$('st').textContent===feil)) $('st').textContent=''; feil='';
+    sum(); saveLink();
   }
   async function findOther(){const q=$('other').value.trim(),st=$('st'); if(!q) return; st.textContent='Looking up the place …';
     try{S.other=await geocode(q); st.textContent=`Found: ${S.other.found}.`; draw();}
@@ -79,7 +82,7 @@ export function konfig(cfg){
   $('pname').addEventListener('input',()=>later(draw,150));
   for(const id of cfg.fields||[]){$(id).addEventListener('change',draw); if($(id).tagName==='INPUT'&&$(id).type==='text') $(id).addEventListener('input',()=>later(draw,300));}
   $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();});
-  $('f').addEventListener('submit',async e=>{e.preventDefault(); const c=ctx(),st=$('o-st');
+  $('f').addEventListener('submit',async e=>{e.preventDefault(); lagreNaa(); const c=ctx(),st=$('o-st');
     if(!c){st.textContent='Choose a place first.';return;} const err=cfg.check?cfg.check(c):''; if(err){st.textContent=err;return;}
     const order={product:`${cfg.product}-${S.z}`,currency:S.cur,place:c.name,lat:c.lat,lon:c.lon,tz:c.tz,coords:S.coords,...cfg.payload(c),...((cfg.fields||[]).includes('lay')?{lay:c.lay,marg:+c.marg}:{}),...tv.payload()};
     st.textContent='Opening checkout …';

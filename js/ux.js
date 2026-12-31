@@ -16,6 +16,7 @@ import { stedsvelger } from './stedsvelger.js';
 import { datoSlidere } from './datoslider.js';
 import { seOppCard } from './seopp.js';
 import { PLACES } from './konfig.js';
+import { lagreNaa } from './flyt.js';
 const $ = id => document.getElementById(id);
 
 const CSS = `
@@ -44,11 +45,19 @@ const CSS = `
 .pick a[aria-current] img{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
 .pick a[aria-current]{font-weight:600}
 .pick-h{font-size:13px;font-weight:500;margin:0 0 8px}
+@media(pointer:coarse){
+  /* trykkflater på mobil (31.12.2026) */
+  .chk{min-height:44px} .share{min-height:44px}
+  .more-opt{padding:0}.more-opt>summary{min-height:48px;align-items:center}.more-opt>div{padding-bottom:14px}
+}
 @media(max-width:760px){
   .wall{position:sticky!important;top:0;z-index:20;height:46vh;padding:10px!important;box-shadow:0 10px 16px -14px #0006;align-items:center}
   .wall .frame{width:min(100%,calc((46vh - 20px) * .68))!important}
   .wall .frame.small{width:min(100%,calc((46vh - 20px) * .62))!important}
   .wall .frame.a-hanger{margin-top:6%}
+  /* bryteren står i margen ved siden av plakaten, ikke oppå den (31.12.2026) */
+  .wall .vis-tog{flex-direction:column;top:6px;right:6px}
+  .wall .vis-tog button{min-height:44px;width:54px;padding:4px;line-height:1.2;font-size:11.5px;white-space:normal}
   .pick a{width:62px}.pick img{width:62px;height:87px}
 }
 `;
@@ -83,7 +92,7 @@ export function ux() {
   pick.innerHTML = '<p class="pick-h">Choose a poster</p><div class="pick" role="navigation" aria-label="Posters">' + PICK.map(([slug, name, img]) =>
     `<a href="../${slug}/" data-to="${slug}"${slug === here ? ' aria-current="page"' : ''}><img src="../img/${img}" alt="" loading="lazy">${name}</a>`).join('') + '</div>';
   pick.className = 'pickwrap'; make.prepend(pick);
-  pick.addEventListener('click', e => { const a = e.target.closest('a[data-to]'); if (a && a.dataset.to !== here) { e.preventDefault(); location.href = carry(a.dataset.to); } });
+  pick.addEventListener('click', e => { const a = e.target.closest('a[data-to]'); if (a && a.dataset.to !== here) { e.preventDefault(); lagreNaa(); location.href = carry(a.dataset.to); } });
   { const row = pick.querySelector('.pick'), cur = row.querySelector('[aria-current]'); if (cur) row.scrollLeft = cur.offsetLeft - row.clientWidth / 2 + cur.offsetWidth / 2; }
 
   // 1) calls to action
@@ -118,7 +127,7 @@ export function ux() {
   if (buy) {
     buy.insertAdjacentHTML('afterend', '<button type="button" class="share" id="share">Share this design</button>');
     $('share').addEventListener('click', async () => {
-      const url = location.href, b = $('share');
+      lagreNaa(); const url = location.href, b = $('share');
       try {
         if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: document.title, url }); return; }
         await navigator.clipboard.writeText(url); b.textContent = 'Link copied. Paste it to anyone.';
@@ -134,9 +143,10 @@ export function ux() {
     bar.innerHTML = '<img alt=""><div class="mt"><b></b><span></span></div><button type="button" tabindex="-1">Order</button>';
     document.body.append(bar);
     const img = bar.querySelector('img'), price = bar.querySelector('b'), what = bar.querySelector('span');
-    let t;
+    let t, ny = true;   // linjen tegnes bare når den vises: å pakke hele plakaten som bilde er tungt på mobil (31.12.2026)
     const refresh = () => {
-      clearTimeout(t); t = setTimeout(() => {
+      ny = true; if (!bar.classList.contains('on')) return;
+      clearTimeout(t); t = setTimeout(() => { ny = false;
         const svg = poster.tagName.toLowerCase() === 'svg' ? poster : poster.querySelector('svg');
         if (svg) { try { const x = new XMLSerializer().serializeToString(svg); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x.includes('xmlns=') ? x : x.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')); } catch (_) {} }
         price.textContent = $('sum-p')?.textContent || '';
@@ -147,7 +157,7 @@ export function ux() {
     if ($('sum-p')) new MutationObserver(refresh).observe($('sum-p'), { childList: true, characterData: true, subtree: true });
     refresh();
     const seen = { wall: true, buy: false, make: false };
-    const show = () => bar.classList.toggle('on', seen.make && !seen.wall && !seen.buy);
+    const show = () => { bar.classList.toggle('on', seen.make && !seen.wall && !seen.buy); if (ny) refresh(); };
     const io = new IntersectionObserver(es => { for (const e of es) seen[e.target === wall ? 'wall' : e.target === buy ? 'buy' : 'make'] = e.isIntersecting; show(); });
     io.observe(wall); io.observe(buy); io.observe(form);
     img.addEventListener('click', () => wall.scrollIntoView({ behavior: 'smooth', block: 'start' }));

@@ -195,11 +195,13 @@ import { dagen, ANLEDNINGER } from '../js/dagen.js';
 import { lang } from '../js/brand.js';
 import { tilvalg } from '../js/tilvalg.js';
 import { search } from '../js/vaer.js';
+import { valuta } from '../js/valuta.js';   // samme valuta og pris på siden og i kassen (31.12.2026)
+import { senere, lagreNaa } from '../js/flyt.js';
 import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { layout } from '../js/layout.js';   // «Layout» (5.12.2026)
 const FM=formSteg('dagen');
 const PLACES=[["Oslo",59.91,10.75,"Europe/Oslo",true],["Stockholm",59.33,18.07,"Europe/Stockholm",true],["Copenhagen",55.68,12.57,"Europe/Copenhagen",true],["Berlin",52.52,13.4,"Europe/Berlin",true],["Hamburg",53.55,9.99,"Europe/Berlin",true],["Munich",48.14,11.58,"Europe/Berlin",true],["Bergen",60.39,5.32,"Europe/Oslo",true],["Gothenburg",57.71,11.97,"Europe/Stockholm",true],["Helsinki",60.17,24.94,"Europe/Helsinki",true],["Cologne",50.94,6.96,"Europe/Berlin",true],["Frankfurt",50.11,8.68,"Europe/Berlin",true],["Trondheim",63.43,10.4,"Europe/Oslo",false],["Stavanger",58.97,5.73,"Europe/Oslo",false],["Kristiansand",58.15,8.0,"Europe/Oslo",false],["Tromsø",69.65,18.96,"Europe/Oslo",false],["Bodø",67.28,14.4,"Europe/Oslo",false],["Ålesund",62.47,6.15,"Europe/Oslo",false],["Drammen",59.74,10.2,"Europe/Oslo",false],["Fredrikstad",59.22,10.93,"Europe/Oslo",false],["Tønsberg",59.27,10.41,"Europe/Oslo",false],["Lillehammer",61.12,10.47,"Europe/Oslo",false],["Hamar",60.79,11.07,"Europe/Oslo",false],["Molde",62.74,7.16,"Europe/Oslo",false],["Arendal",58.46,8.77,"Europe/Oslo",false],["Haugesund",59.41,5.27,"Europe/Oslo",false],["Svolvær",68.23,14.57,"Europe/Oslo",false],["Alta",69.97,23.27,"Europe/Oslo",false],["Kirkenes",69.73,30.05,"Europe/Oslo",false],["Longyearbyen",78.22,15.65,"Arctic/Longyearbyen",false],["Malmö",55.6,13.0,"Europe/Stockholm",false],["Aarhus",56.16,10.2,"Europe/Copenhagen",false],["Reykjavík",64.15,-21.94,"Atlantic/Reykjavik",false],["Tórshavn",62.01,-6.77,"Atlantic/Faroe",false],["Hemsedal",60.86,8.55,"Europe/Oslo",false],["Larkollen",59.32,10.67,"Europe/Oslo",false]]; // [name, lat, lon, time zone, big city]
-const CHECKOUT='https://almanakk-ditt-aar.kaareclaesson.workers.dev/checkout', PRICE={'30x40':449,'50x70':649,'70x100':749};
+const CHECKOUT='https://almanakk-ditt-aar.kaareclaesson.workers.dev/checkout';
 const $=id=>document.getElementById(id);
 const S={occ:'bryllup',col:'grafitt',z:'50x70',place:'Oslo',other:null,coords:true};
 const big=PLACES.filter(p=>p[4]),rest=PLACES.filter(p=>!p[4]);
@@ -222,11 +224,11 @@ function draw(){const o=opts()||last; if(!o) return; last=o;
   const L=lang(o.sprak), title=o.anledning==='egen'?(o.tittel||'Your title'):(L.occ[o.anledning]||ANLEDNINGER[o.anledning].tittel);
   $('sum-t').textContent=`${title}, ${o.place}`;
   $('sum-d').textContent=`Our Day · ${o.date}${o._time?' '+o._time:''} · ${S.col==='natt'?'Night':'Light'} · ${S.z.replace('x','×')} cm · ${tv.label()}`;
-  $('sum-p').textContent=tvTotal(); tv.note('nok',S.z,(c,v)=>'NOK '+v,PRICE[S.z]);
-  try{const q=new URLSearchParams({occ:S.occ,date:o.date,col:S.col,lang:o.sprak,z:S.z,place:S.place==='*'?(S.other?S.other.query:''):S.place});
+  $('sum-p').textContent=tvTotal(); tv.note(VL.cur,S.z,VL.money,VL.base(S.z));
+  senere(()=>{try{const q=new URLSearchParams({occ:S.occ,date:o.date,col:S.col,lang:o.sprak,z:S.z,place:S.place==='*'?(S.other?S.other.query:''):S.place});
     for(const [k,id] of [['time','time'],['title','title'],['names','names'],['name','pname']]) if($(id).value.trim()) q.set(k,$(id).value.trim());
     for(const f of ['f1','f2','marg']) if($(f).value!==$(f).defaultValue) q.set(f,$(f).value); if(o.lay!=='classic') q.set('lay',o.lay);
-    if(!S.coords) q.set('nc','1'); tv.query(q); history.replaceState(null,'','?'+q+'#make');}catch(_){}
+    if(!S.coords) q.set('nc','1'); VL.query(q); tv.query(q); history.replaceState(null,'','?'+q+'#make');}catch(_){}});
 }
 
 // Places: street addresses via OpenStreetMap (Nominatim, one search after typing stops), towns via Open-Meteo as fallback,
@@ -243,7 +245,7 @@ function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest
 const press=(id,key)=>{for(const x of $(id).children) x.setAttribute('aria-pressed',x.dataset.v===S[key]);};
 seg('occ','occ'); seg('col','col'); seg('z','z');
 const tv=tilvalg({pattern:'dagen', onChange:()=>draw()});
-const tvTotal=()=>{const ap=tv.price('nok',S.z,PRICE[S.z]);return ap==null?`NOK ${PRICE[S.z]} + ${tv.label()}`:`NOK ${PRICE[S.z]+ap}`;};
+const VL=valuta({onChange:()=>draw()}), tvTotal=()=>VL.total(tv,S.z);
 let tm; const later=(fn,ms)=>{clearTimeout(tm);tm=setTimeout(fn,ms);};
 $('place').addEventListener('change',()=>{S.place=$('place').value; $('other-box').classList.toggle('hide',S.place!=='*'); $('st').textContent='';
   if(S.place==='*'){$('other').focus(); if($('other').value.trim()) findOther();} else draw();});
@@ -255,10 +257,10 @@ $('time').addEventListener('input',draw);
 $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();});
 
 // order: checkout when it is open, otherwise a ready-written e-mail
-$('f').addEventListener('submit',async e=>{e.preventDefault(); const o=opts(),st=$('o-st');
+$('f').addEventListener('submit',async e=>{e.preventDefault(); lagreNaa(); const o=opts(),st=$('o-st');
   if(!o){st.textContent='Choose a place and a date first.';return;}
   if(o.anledning==='egen'&&!o.tittel){st.textContent='Write a title first.';$('title').focus();return;}
-  const order={product:`dagen-${S.z}`,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords,f1:o.f1,f2:o.f2,lay:o.lay,marg:+o.marg,...tv.payload()};
+  const order={product:`dagen-${S.z}`,currency:VL.cur,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords,f1:o.f1,f2:o.f2,lay:o.lay,marg:+o.marg,...tv.payload()};
   st.textContent='Opening checkout …';
   try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
   catch(_){const body=`Hello,\n\nI would like to order this Our Day poster:\n\n${$('sum-t').textContent}\n${$('sum-d').textContent}\nNames: ${o.navn||'-'}\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
@@ -266,7 +268,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault(); const o=opts(),st
 
 // start from the link, so a finished poster can be shared
 const Q=new URLSearchParams(location.search);
-if(ANLEDNINGER[Q.get('occ')]) S.occ=Q.get('occ'); if(['grafitt','natt'].includes(Q.get('col'))) S.col=Q.get('col'); if(PRICE[Q.get('z')]) S.z=Q.get('z');
+if(ANLEDNINGER[Q.get('occ')]) S.occ=Q.get('occ'); if(['grafitt','natt'].includes(Q.get('col'))) S.col=Q.get('col'); if(['30x40','50x70','70x100'].includes(Q.get('z'))) S.z=Q.get('z');
 press('occ','occ');press('col','col');press('z','z'); $('title-box').classList.toggle('hide',S.occ!=='egen');
 if(/^\d{4}-\d{2}-\d{2}$/.test(Q.get('date')||'')) $('date').value=Q.get('date');
 if(['en','no','sv','da'].includes(Q.get('lang'))) $('lang').value=Q.get('lang');

@@ -14,3 +14,6 @@ h3{font-size:24px!important;line-height:1.2!important}
 .band{padding-top:clamp(36px,5vw,80px)!important;padding-bottom:clamp(36px,5vw,80px)!important}
 .band.hero{padding-top:clamp(20px,4vw,56px)!important}
 @media(max-width:600px){.lead{font-size:18px!important}h3{font-size:22px!important}}
+/* Trykkflater på mobil (31.12.2026): lenkene nederst og logoen får minst 44 px høyde */
+@media(pointer:coarse){.brand,div.more a{min-height:44px}div.more a{display:inline-flex;align-items:center}div.more{gap:0 22px!important}}
+@media(max-width:400px){.cfg .row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:end}.cfg input[type=date],.cfg input[type=time]{padding-left:8px;padding-right:6px}}

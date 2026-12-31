@@ -8,6 +8,7 @@
     "test": "node test/render-test.mjs",
     "test:dagen": "node test/dagen-test.mjs",
     "test:vindblomst": "node test/vindblomst-test.mjs",
+    "test:daglengde": "node test/daglengde-test.mjs",
     "test:vaer": "node test/vaer-test.mjs",
     "test:storrelser": "node test/storrelser-test.mjs",
     "test:lysbaner": "node test/lysbaner-test.mjs",

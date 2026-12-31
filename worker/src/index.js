@@ -8,6 +8,7 @@
 // Gavekort (2.12.2026): kjøpes i konfiguratoren («They design it»). Etter betaling lagres koden i R2 (gavekort/<kode>.json),
 // ingen trykk. Mottakeren designer plakaten med ?gave=<kode>; utsjekken får da 100 % rabatt og koden merkes brukt etter betaling.
 // GET  /vind?lat=&lon=&date=    -> timevinden for én dag, til forhåndsvisningen av Wind Flower (samme tall som trykket)
+// GET  /vaer?type=vindaar|natt|temp|aar&lat=&lon=… -> været for steder og datoer uten forhåndsberegnede data (samme funksjoner som trykket)
 // «Look up»-kortet: legges i pakken med personlige plakater når GELATO_UID_SEOPP (A6-kort) er satt.
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import wasm from '@resvg/resvg-wasm/index_bg.wasm';
@@ -18,7 +19,7 @@ import interM from '../fonts/Inter-Medium.ttf';
 import corR from '../fonts/CormorantGaramond-Regular.ttf';   // «Romantic»-layouten (5.12.2026, OFL)
 import corI from '../fonts/CormorantGaramond-Italic.ttf';
 import { regnOgSol, solensBuer } from './render.js';
-import { geocode, timeZoneAt, yearOfWeather, nightWeather, windHours, dayMeanTemp } from './weather.js';
+import { geocode, timeZoneAt, yearOfWeather, nightWeather, windHours, dayMeanTemp, series } from './weather.js';
 import { withCredit, LINE_MAX } from './brand.js';
 import { vindblomst, hoursToH } from './vindblomst.js';
 import { natten } from './natten.js';
@@ -88,6 +89,7 @@ export default {
     if(req.method==='POST'&&u.pathname==='/checkout'){ await sikreWebhook(env, u.origin); return checkout(req,env); }
     if(req.method==='GET'&&u.pathname==='/oppsett') return oppsett(env, u.origin);
     if(req.method==='GET'&&u.pathname==='/vind') return vind(u);
+    if(req.method==='GET'&&u.pathname==='/vaer') return vaer(u);
     if(req.method==='POST'&&u.pathname==='/stripe-webhook') return webhook(req,env,ctx);
     if(req.method==='GET'&&u.pathname==='/gavekort') return giftLookup(u,env);
     if(req.method==='GET'&&u.pathname.startsWith('/files/')){
@@ -209,9 +211,8 @@ async function checkout(req, env){
   const p=['vindblomst','dagen','natten','solensbuer','fullmaaner','bolger','lysbaner',...NM].includes(prod.pattern)&&nm&&Number.isFinite(la)&&Number.isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180
     ? {name:nm, lat:la, lon:lo} : await geocode(String(b.place||'').slice(0,80));
   if(!p) return json({error:'Fant ikke stedet'},400);
-  const okTz=z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return true;}catch(_){return false;}};
   // Tidssonen kom før fra Open-Meteo; nå fra geokoderen, nettleseren eller et oppslag på punktet.
-  if(['dagen','fullmaaner','natten','vindblomst','lysbaner',...NM].includes(prod.pattern)) extra['metadata[tz]']=p.timezone||(typeof b.tz==='string'&&b.tz.length<60&&okTz(b.tz)?b.tz:await timeZoneAt(p.lat,p.lon));
+  if(['dagen','fullmaaner','natten','vindblomst','lysbaner',...NM].includes(prod.pattern)) extra['metadata[tz]']=p.timezone||(typeof b.tz==='string'&&b.tz.length<60&&gyldigTz(b.tz)?b.tz:await timeZoneAt(p.lat,p.lon));
   if(p.source==='osm') extra['metadata[osm]']='1';
   if(FORM[prod.pattern]&&!NM.includes(prod.pattern)){ extra['metadata[f1]']=String(formVal(prod.pattern,'f1',b.f1)); extra['metadata[f2]']=String(formVal(prod.pattern,'f2',b.f2)); }   // «Shape it» (5.12.2026)
   if(prod.pattern!=='vindblomst'&&prod.pattern!=='regnogsol'){ if(OPPSETT.includes(b.lay)&&b.lay!=='classic') extra['metadata[lay]']=b.lay;
@@ -381,6 +382,44 @@ async function vind(u){
     const r=json({hrs:hrs.map(h=>h.map(v=>Math.round(v*100)/100))}); r.headers.set('cache-control','public, max-age=86400'); return r;
   }catch(e){ console.error('Vind', e?.message||e); return json({error:'Kunne ikke hente vinden nå'},502); }
 }
+
+// Været til forhåndsvisningene ellers (31.12.2026): steder utenfor listen på nettsiden, andre klokkeslett og datoer etter siste påfyll av data/vaer/.
+// Kaller de samme funksjonene som fulfil(), så bildet på skjermen og trykket får like tall. Bare lesing av åpne data.
+//   type=vindaar&year=          {H}: 36 retninger × 7 fartstrinn (Wind Flower, A whole year)
+//   type=natt&date=&hour=&tz=   {temp, cloud, rain, snow, wind, utcOffset} (The Night)
+//   type=temp&date=&tz=         {temp}: døgnets middeltemperatur (Snow Crystal)
+//   type=aar&year=              {tmax, rain, sun, wind, wdir} per UTC-døgn, som data/vaer/ (forsidens «Try it»)
+async function vaer(u){
+  const q=u.searchParams, la=q.get('lat'), lo=q.get('lon'), lat=Number(la), lon=Number(lo), type=q.get('type'), na=Date.now();
+  if(!la||!lo||!(Math.abs(lat)<=90&&Math.abs(lon)<=180)) return json({error:'Ugyldig sted'},400);
+  const ut=o=>{const r=json(o); r.headers.set('cache-control','public, max-age=86400'); return r;}, mangler=()=>json({error:'Ingen værdata for dette ennå'},404);
+  try{
+    if(type==='vindaar'||type==='aar'){
+      const year=Number(q.get('year')); if(!(Number.isInteger(year)&&year>=1950&&year<new Date().getUTCFullYear())) return json({error:'Velg et år som er over'},400);
+      if(type==='vindaar'){
+        const w=await windHours(lat,lon,`${year}-01-01`,`${year}-12-31`,await timeZoneAt(lat,lon)), n=w.speed.filter(v=>v!=null).length;
+        return n<HELT_AAR ? mangler() : ut({H:hoursToH(w.speed,w.dir)});
+      }
+      const t0=Date.UTC(year,0,1), t1=Date.UTC(year+1,0,1);
+      const [{rain,sun},w,temp]=await Promise.all([yearOfWeather(lat,lon,year), windHours(lat,lon,`${year}-01-01`,`${year}-12-31`,'UTC'), series('temperature_2m',lat,lon,t0,t1)]);
+      if(w.speed.filter(v=>v!=null).length<HELT_AAR) return mangler();
+      const o={tmax:[],rain,sun,wind:[],wdir:[]};
+      for(let d=0;d<rain.length;d++){ const dag=a=>a.slice(d*24,d*24+24), T=dag(temp).filter(v=>v!=null), S=dag(w.speed), D=dag(w.dir); let x=0,y=0;
+        S.forEach((s,i)=>{ if(s==null) return; x+=s*Math.sin(D[i]*Math.PI/180); y+=s*Math.cos(D[i]*Math.PI/180); });
+        o.tmax.push(T.length?Math.max(...T):o.tmax[d-1]??0); o.wind.push(Math.round(Math.max(0,...S.filter(s=>s!=null))*36)/10); o.wdir.push(Math.round((Math.atan2(x,y)*180/Math.PI+360)%360)); }
+      return ut(o);
+    }
+    const date=q.get('date')||'', t=Date.parse(date+'T00:00:00Z');
+    if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1940,0,1)&&t<=na-7*864e5)) return json({error:'Velg en dato fra 1940 og til for en uke siden'},400);
+    const z=q.get('tz')||'', tz=z&&z.length<60&&gyldigTz(z)?z:await timeZoneAt(lat,lon);
+    if(type==='natt'){ const hour=Number(q.get('hour')||23); if(!(Number.isInteger(hour)&&hour>=0&&hour<=23)) return json({error:'Ugyldig klokkeslett'},400);
+      const w=await nightWeather(lat,lon,date,hour,tz); return w.temp==null?mangler():ut(w); }
+    if(type==='temp') return ut({temp:await dayMeanTemp(lat,lon,date,tz)});
+    return json({error:'Ukjent type'},400);
+  }catch(e){ console.error('Vær', type, e?.message||e); return json({error:'Kunne ikke hente været nå'},502); }
+}
+const HELT_AAR=8760-7*24;   // et år regnes som helt når høyst en uke mangler (de siste dagene i desember kommer i begynnelsen av januar)
+const gyldigTz=z=>{try{new Intl.DateTimeFormat('en',{timeZone:z});return true;}catch(_){return false;}};
 
 async function vindblomstSvg(m, size, lat, lon, year){
   const tz=m.tz||await timeZoneAt(lat,lon);

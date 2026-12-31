@@ -8,7 +8,7 @@ const PAPER={'30x40':[30,40],'50x70':[50,70],'70x100':[70,100]};
 const FACE=2.0, LIP=0.5, RAIL=1.8, CLAMP=1.0, OVER=1.2;           // cm
 // Rombildet: 1200×1562 px, utsnitt av originalen. Plakatens midtlinje, underkant og skala (andel av bildebredden).
 const ROOM={src:'rom-kommode.jpg', ratio:1200/1562, cx:0.5096, bottom:0.5811, perCm:13.8/2812};
-const NOISE=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const NOISE=`url("${new URL('../img/papirkorn.png',import.meta.url).href}")`;   // papirkornet som ferdig bilde: som SVG-filter måtte mobilen regne det på nytt hver gang plakaten ble tegnet (31.12.2026)
 const FRAMES={   // lys ovenfra og fra venstre: topp lysest, bunn mørkest; hjørnene blir gjæret av seg selv
   eik:  ['#dcc39f','#d0b389','#bf9c70','#b38f64'],
   hvit: ['#f8f7f3','#eeede8','#e1dfd8','#d6d3cb'],
@@ -106,7 +106,8 @@ export function visning(){
     stage.style.paddingTop=mode==='room'?'':(o.top*cm)+'px';
   }
   new ResizeObserver(()=>layout()).observe(wall);
-  new MutationObserver(()=>layout()).observe(poster,{childList:true,attributes:true,attributeFilter:['viewBox']});
+  // Ny tegning i samme format endrer ikke målene: da slipper nettleseren å måle siden på nytt for hvert bilde mens man drar (31.12.2026)
+  let format=''; new MutationObserver(()=>{const s=shown(); if(s!==format){format=s; layout();}}).observe(poster,{childList:true,attributes:true,attributeFilter:['viewBox']});
   addEventListener('resize',layout);
   return {update(next){ cur={...cur,...next}; layout(); }};
 }

@@ -182,7 +182,7 @@ import { konfig } from '../js/konfig.js';
 import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { natten } from '../js/natten.js';
 import { nightWeather } from '../js/weather.js';
-import { tzOffset } from '../js/vaer.js';
+import { tzOffset, nightWeatherRemote } from '../js/vaer.js';
 import { lang } from '../js/brand.js';
 const $=id=>document.getElementById(id), max=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
 $('date').max=max; if(!$('date').value) $('date').value='2020-06-20';
@@ -190,12 +190,18 @@ for(let h=0;h<24;h++) $('hour').insertAdjacentHTML('beforeend',`<option value="$
 {const l=(navigator.language||'').slice(0,2); $('sprak').value={nb:'no',nn:'no',no:'no',sv:'sv',da:'da'}[l]||'en';}
 const wx={};
 if(!$('date').value){$('date').value='2019-05-14';}
+// Andre steder og klokkeslett (31.12.2026): månen tegnes med en gang, været kommer fra workeren når dato og sted har stått stille litt
+let vent=0;
+function hent(k,c,h){ clearTimeout(vent); if(wx[k].st) return; vent=setTimeout(async()=>{ wx[k].st='hentes';
+  try{ wx[k]=await nightWeatherRemote(c.lat,c.lon,c.date,h,c.tz); }catch(_){ if(!wx[k].none) return; wx[k].st='mangler'; setTimeout(()=>{ if(wx[k].none) delete wx[k]; },20000); } K.draw(); },400); }
 const FM=formSteg('natten');
 const K=konfig({product:'natten', name:'The Night', fields:['navn','date','hour','sprak',...FM.ids],
   check:c=>!/^\d{4}-\d{2}-\d{2}$/.test(c.date)||c.date<'1940-01-01'||c.date>max?'Choose a date from 1940 until a week ago.':'',
   draw:async c=>{const h=c.hour===''?null:+c.hour, k=`${c.lat},${c.lon},${c.date},${h}`;
     if(!wx[k]){try{wx[k]=await nightWeather(c.lat,c.lon,c.date,h??23);}catch(e){if(e.message!=='nodata') throw new Error('data'); wx[k]={utcOffset:tzOffset(c.tz||'Europe/Oslo',c.date,h??23),none:true};}}
-    $('st').textContent=wx[k].none?'The preview shows the weather for the places in the list at night (23:00). For another place or hour, the measured weather is added when the poster is printed.':'';
+    if(wx[k].none||wx[k].part) hent(k,c,h??23); else clearTimeout(vent);
+    const vaer={undefined:'',hentes:'Fetching the weather of that hour …',mangler:'The weather of that hour could not be shown just now. It is added from the measured data when the poster is made.'}[wx[k].none&&(wx[k].st||'hentes')];
+    if(vaer||/weather of that hour/.test($('st').textContent)) $('st').textContent=vaer||'';
     return natten({f1:c.f1,f2:c.f2,navn:c.navn,place:c.name,lat:c.lat,lon:c.lon,date:c.date,hour:h,weather:wx[k],sprak:c.sprak,coords:c.coords,size:c.size});},
   title:c=>c.navn?`${c.navn}, ${c.name}`:c.name, detail:c=>`${c.date}${c.hour===''?'':' '+String(c.hour).padStart(2,'0')+':00'}`,
   payload:c=>({f1:c.f1,f2:c.f2,navn:c.navn,date:c.date,hour:c.hour,sprak:c.sprak})});

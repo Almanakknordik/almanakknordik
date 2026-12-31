@@ -18,8 +18,10 @@ export const FARGER = {               // samme paletter som Fullmåner
 };
 
 // Minutter lokal tid ligger foran UTC i tidssonen tz på tidspunktet ms (tar hensyn til sommertid).
+const TZF=new Map();   // å lage en DateTimeFormat er tregt på mobil, så én per tidssone gjenbrukes (31.12.2026)
+const tzf=tz=>{let f=TZF.get(tz); if(!f) TZF.set(tz,f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})); return f;};
 export function tzOffsetMin(ms, tz='Europe/Oslo'){
-  const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(ms);
+  const p=tzf(tz).formatToParts(ms);
   const g=t=>Number(p.find(x=>x.type===t).value);
   return Math.round((Date.UTC(g('year'),g('month')-1,g('day'),g('hour'),g('minute'))-ms)/6e4);
 }
