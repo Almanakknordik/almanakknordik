@@ -62,7 +62,7 @@ export function signupBand(opts = {}) {
   const main = document.querySelector('main'); if (!main || document.getElementById('signup')) return;
   main.insertAdjacentHTML('beforeend', `<section class="band line" id="signup"><div class="nl-band">
     <div><p class="log">Letters from the almanac</p><h2>${opts.title || 'The full moon, the evening before.'}</h2>
-    <p class="lead">${opts.text || 'A short letter about the sky over your city, once a month. We also tell you when the shop opens on 15 January.'}</p></div>
+    <p class="lead">${opts.text || 'A short letter about the sky over your city, once a month.'}</p></div>
     <div id="signup-form"></div></div></section>`);
   signup(document.getElementById('signup-form'), opts);
 }

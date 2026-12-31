@@ -85,7 +85,7 @@ export function konfig(cfg){
     st.textContent='Opening checkout …';
     try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
     catch(_){const body=`Hello,\n\nI would like to order this ${cfg.name} poster:\n\n${$('sum-t').textContent}\n${$('sum-d').textContent}\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
-      st.innerHTML=`The shop opens on 15 January 2027. Your design is kept in this page’s link, so you can bookmark it and come back. <div class="o-nl"></div>`;}});
+      st.innerHTML=`Something went wrong when opening the payment page. Please try again in a moment, or write to <a href="mailto:hei@almanakknordik.com">hei@almanakknordik.com</a>. Your design is kept in this page’s link.`;}});
   // start from the link
   const Q=new URLSearchParams(location.search);
   if(['30x40','50x70','70x100'].includes(Q.get('z'))) S.z=Q.get('z');
