@@ -423,10 +423,11 @@ import('./js/vaer.js').then(V=>V.places()).then(L=>{$('place-list').innerHTML=L.
 {
 const CHECKOUT='https://almanakk-ditt-aar.kaareclaesson.workers.dev/checkout';
 const $=id=>document.getElementById(id), now=new Date().getFullYear();
-const fillYears=()=>{const sun=$('o-product').value.startsWith('solensbuer'), cur=$('o-year').value;
+let valgt=false;   // kundens eget år beholdes når plakaten byttes, ellers får hver plakat sitt vanlige år
+const fillYears=()=>{const sun=$('o-product').value.startsWith('solensbuer'), cur=valgt?$('o-year').value:'';
   const top=sun?now+2:now-1; $('o-year').innerHTML='';
-  for(let y=top;y>=1950;y--) $('o-year').insertAdjacentHTML('beforeend',`<option${String(y)===cur||(!cur&&y===(sun?now+1:now-1))?' selected':''}>${y}</option>`);};
-$('o-product').addEventListener('change',fillYears); fillYears();
+  for(let y=top;y>=1950;y--) $('o-year').insertAdjacentHTML('beforeend',`<option${String(y)===cur||(!cur&&y===(sun?now+(new Date().getMonth()<9?0:1):now-1))?' selected':''}>${y}</option>`);};
+$('o-year').addEventListener('change',()=>{valgt=true;}); $('o-product').addEventListener('change',fillYears); fillYears();
 $('order').addEventListener('submit',async e=>{e.preventDefault(); const st=$('o-st'); st.textContent='Opening checkout …';
   try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({currency:'nok',product:$('o-product').value,place:$('o-place').value.trim()||'Oslo',year:$('o-year').value})});
     const j=await r.json(); if(j.url){location.href=j.url;} else st.textContent=j.error||'Something went wrong. Try again.';}

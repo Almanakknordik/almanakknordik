@@ -141,55 +141,55 @@ async function checkout(req, env){
   const sprak=['en','no','sv','da'].includes(b.sprak)?b.sprak:'en';   // språk på personlige plakater
   const year=parseInt(b.year,10);
   const now=new Date().getUTCFullYear();
-  if(!prod) return json({error:'Ukjent produkt'},400);
-  if(prod.pattern==='lysbaner') return json({error:'Lanes of Light kan ikke bestilles ennå'},400);   // resvg krasjer på filtrene når trykkfilen tegnes i bånd (17.12.2026)
+  if(!prod) return json({error:'Unknown product'},400);
+  if(prod.pattern==='lysbaner') return json({error:'Lanes of Light cannot be ordered yet'},400);   // resvg krasjer på filtrene når trykkfilen tegnes i bånd (17.12.2026)
   let cur=PRICES[b.currency]?b.currency:currencyFor(req.cf?.country);
   if(b.gavekort&&typeof b.gavekort==='object') return buyGiftCard(b,prod,cur,env);
   let gave=null;
   if(b.gave){ gave=await readGift(env,cleanCode(b.gave));
-    if(!gave) return json({error:'Fant ikke gavekortet'},400);
-    if(gave.used) return json({error:'Gavekortet er allerede brukt'},400);
-    if(gave.product!==b.product||(gave.tilkjop||'ingen')!==(b.tilkjop||'ingen')) return json({error:'Gavekortet gjelder en annen plakat, størrelse eller ramme'},400);
+    if(!gave) return json({error:'Gift card not found'},400);
+    if(gave.used) return json({error:'This gift card has already been used'},400);
+    if(gave.product!==b.product||(gave.tilkjop||'ingen')!==(b.tilkjop||'ingen')) return json({error:'This gift card is for another poster, size or frame'},400);
     cur=gave.currency; }
   let extra={}, title;
   if(prod.pattern==='natten'){
     const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z');
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=Date.UTC(1940,0,1)&&t<=Date.now()-7*864e5)) return json({error:'Velg en dato fra 1940 og til for en uke siden'},400);
-    const hour=b.hour===''||b.hour==null?'':parseInt(b.hour,10); if(hour!==''&&!(hour>=0&&hour<=23)) return json({error:'Ugyldig klokkeslett'},400);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=Date.UTC(1940,0,1)&&t<=Date.now()-7*864e5)) return json({error:'Choose a date from 1940 until a week ago'},400);
+    const hour=b.hour===''||b.hour==null?'':parseInt(b.hour,10); if(hour!==''&&!(hour>=0&&hour<=23)) return json({error:'Invalid time'},400);
     const navn=String(b.navn||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,40);
     extra={'metadata[date]':date,'metadata[hour]':String(hour),'metadata[navn]':navn,'metadata[sprak]':sprak};
   } else if(prod.pattern==='dagen'){
     const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z'), now2=new Date().getUTCFullYear();
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=Date.UTC(1900,0,1)&&t<=Date.UTC(now2+3,11,31))) return json({error:'Velg en dato fra 1900 til tre år fram'},400);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=Date.UTC(1900,0,1)&&t<=Date.UTC(now2+3,11,31))) return json({error:'Choose a date from 1900 until three years ahead'},400);
     const anl=ANLEDNINGER[b.anledning]?b.anledning:'bryllup';
     const [hh,mm]=String(b.time||'').split(':'), hour=hh===''||hh==null?'':parseInt(hh,10), minute=parseInt(mm||'0',10)||0;
-    if(hour!==''&&!(hour>=0&&hour<=23&&minute>=0&&minute<=59)) return json({error:'Ugyldig klokkeslett'},400);
+    if(hour!==''&&!(hour>=0&&hour<=23&&minute>=0&&minute<=59)) return json({error:'Invalid time'},400);
     const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
-    const tittel=clean(b.tittel,32); if(anl==='egen'&&!tittel) return json({error:'Skriv en tittel'},400);
+    const tittel=clean(b.tittel,32); if(anl==='egen'&&!tittel) return json({error:'Write a title first'},400);
     extra={'metadata[date]':date,'metadata[hour]':String(hour),'metadata[minute]':String(minute),'metadata[navn]':clean(b.navn,40),
            'metadata[anledning]':anl,'metadata[sprak]':sprak,'metadata[tittel]':tittel,'metadata[farge]':FARGER[b.farge]?b.farge:'grafitt','metadata[coords]':b.coords===false?'0':''};
   } else if(prod.pattern==='vindblomst'){
     const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
     const version=b.version==='day'?'day':'year', style=['1','2','5'].includes(String(b.style))?String(b.style):'1';
-    if(version==='year'&&!(year>=1950&&year<now)) return json({error:'Velg et år som er over'},400);
+    if(version==='year'&&!(year>=1950&&year<now)) return json({error:'Choose a year that is over'},400);
     const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z');
-    if(version==='day'&&!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1950,0,1)&&t<=Date.now()-6*864e5)) return json({error:'Velg en dato fra 1950 og til for en uke siden'},400);
+    if(version==='day'&&!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1950,0,1)&&t<=Date.now()-6*864e5)) return json({error:'Choose a date from 1950 until a week ago'},400);
     extra={'metadata[version]':version,'metadata[style]':style,'metadata[date]':version==='day'?date:'',
            'metadata[tittel]':version==='day'?clean(b.title,28):'','metadata[storm]':b.storm?'1':'','metadata[coords]':b.coords===false?'0':''};
   } else if(NM.includes(prod.pattern)){
     const date=String(b.date||''), t=Date.parse(date+'T00:00:00Z'), clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
     const lo=prod.pattern==='snokrystall'?Date.UTC(1940,0,1):Date.UTC(1900,0,1), hi=prod.pattern==='snokrystall'?Date.now()-7*864e5:prod.pattern==='tidevann'?Date.UTC(now+10,11,31):Date.UTC(now+5,11,31);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=lo&&t<=hi)) return json({error:prod.pattern==='snokrystall'?'Velg en dato fra 1940 og til for en uke siden':'Ugyldig dato'},400);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(t>=lo&&t<=hi)) return json({error:prod.pattern==='snokrystall'?'Choose a date from 1940 until a week ago':'Invalid date'},400);
     const [hh,mm]=String(b.time||'').split(':'), hour=hh===''||hh==null?'':parseInt(hh,10), minute=parseInt(mm||'0',10)||0;
-    if(hour!==''&&!(hour>=0&&hour<=23&&minute>=0&&minute<=59)) return json({error:'Ugyldig klokkeslett'},400);
-    if(prod.pattern==='tidevann'&&!nearestHarbour(Number(b.lat),Number(b.lon))) return json({error:'Tidevann finnes bare for norske havner'},400);
+    if(hour!==''&&!(hour>=0&&hour<=23&&minute>=0&&minute<=59)) return json({error:'Invalid time'},400);
+    if(prod.pattern==='tidevann'&&!nearestHarbour(Number(b.lat),Number(b.lon))) return json({error:'Tides are only available for Norwegian harbours'},400);
     extra={'metadata[date]':date,'metadata[hour]':prod.pattern==='lyskart'?String(hour):'','metadata[minute]':String(minute),'metadata[navn]':clean(b.navn,40),'metadata[sprak]':sprak,
            'metadata[farge]':NM_FARGER[b.farge]?b.farge:(prod.pattern==='tidevann'?'natt':'grafitt'),'metadata[coords]':b.coords===false?'0':'',
            'metadata[f1]':String(formVal(prod.pattern,'f1',b.f1)),'metadata[f2]':String(formVal(prod.pattern,'f2',b.f2))};   // «Shape it»-bryterne (5.12.2026)
   } else if(prod.pattern==='bolger'){
     const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n), okd=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Date.parse(d+'T00:00:00Z')>=Date.UTC(1900,0,1)&&Date.parse(d+'T00:00:00Z')<=Date.UTC(now+5,11,31);
     const d1=String(b.dato1||''), d2=String(b.dato2||''), date=String(b.date||'');
-    if(!okd(d1)||!okd(d2)||!okd(date)) return json({error:'Ugyldig dato'},400);
+    if(!okd(d1)||!okd(d2)||!okd(date)) return json({error:'Invalid date'},400);
     const num=(v,lo,hi,def)=>{const x=Number(v); return Number.isFinite(x)?String(Math.min(hi,Math.max(lo,x))):String(def);};
     extra={'metadata[navn1]':clean(b.navn1,18),'metadata[navn2]':clean(b.navn2,18),'metadata[dato1]':d1,'metadata[dato2]':d2,'metadata[date]':date,'metadata[sprak]':sprak,
            'metadata[L]':num(b.L,5,16,9),'metadata[S]':num(b.S,10,150,70),'metadata[R]':num(b.R,0,100,40),'metadata[variant]':String(parseInt(b.variant,10)||1),
@@ -197,20 +197,22 @@ async function checkout(req, env){
   } else if(prod.pattern==='lysbaner'){
     const clean=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n), okd=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Date.parse(d+'T00:00:00Z')>=Date.UTC(1900,0,1)&&Date.parse(d+'T00:00:00Z')<=Date.UTC(now+5,11,31);
     const motiv=LB_MOTIVER.includes(b.motiv)?b.motiv:'moons', born=String(b.born||''), date=String(b.date||''), yr=parseInt(b.year,10), until=parseInt(b.until,10);
-    if(motiv==='moons'&&(!okd(born)||!(until>=+born.slice(0,4)&&until<=now+5))) return json({error:'Ugyldig dato'},400);
-    if(motiv==='two'&&(!okd(date)||!LB_PLACES.some(p=>p[0]===b.place2))) return json({error:'Ugyldig dato eller sted'},400);
-    if((motiv==='disc'||motiv==='field')&&!(yr>=1900&&yr<=now+10)) return json({error:'Ugyldig år'},400);
+    if(motiv==='moons'&&(!okd(born)||!(until>=+born.slice(0,4)&&until<=now+5))) return json({error:'Invalid date'},400);
+    if(motiv==='two'&&(!okd(date)||!LB_PLACES.some(p=>p[0]===b.place2))) return json({error:'Invalid date or place'},400);
+    if((motiv==='disc'||motiv==='field')&&!(yr>=1900&&yr<=now+10)) return json({error:'Invalid year'},400);
     extra={'metadata[motiv]':motiv,'metadata[uttrykk]':b.uttrykk==='papir'?'papir':'natt','metadata[farge]':b.farge==='entone'?'entone':'fjord','metadata[navn]':clean(b.navn,40),'metadata[sprak]':sprak,
            'metadata[born]':motiv==='moons'?born:'','metadata[until]':motiv==='moons'?String(until):'','metadata[date]':motiv==='two'?date:'','metadata[place2]':motiv==='two'?b.place2:'',
            'metadata[year]':motiv==='disc'||motiv==='field'?String(yr):'','metadata[coords]':b.coords===false?'0':''};
-  } else if(prod.pattern==='regnogsol'&&!(year>=1950&&year<now)) return json({error:'Velg et år som er over'},400);
-  else if(prod.pattern==='solensbuer'&&!(year>=1950&&year<=now+5)) return json({error:'Ugyldig år'},400);
-  else if(prod.pattern==='fullmaaner'){ if(!(year>=1900&&year<=now+10)) return json({error:'Ugyldig år'},400); extra={'metadata[farge]':SCHEMES[b.farge]?b.farge:'grafitt'}; }
+  } else if(prod.pattern==='regnogsol'&&!(year>=1950&&year<now)) return json({error:'Choose a year that is over'},400);
+  else if(prod.pattern==='solensbuer'&&!(year>=1950&&year<=now+5)) return json({error:'Invalid year'},400);
+  else if(prod.pattern==='fullmaaner'){ if(!(year>=1900&&year<=now+10)) return json({error:'Invalid year'},400); extra={'metadata[farge]':SCHEMES[b.farge]?b.farge:'grafitt'}; }
   if(['natten','solensbuer','fullmaaner'].includes(prod.pattern)) extra['metadata[coords]']=b.coords===false?'0':'';
   const la=Number(b.lat), lo=Number(b.lon), nm=String(b.place||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,60);   // vindblomst: kundens eget navn på plakaten
   const p=['vindblomst','dagen','natten','solensbuer','fullmaaner','bolger','lysbaner',...NM].includes(prod.pattern)&&nm&&Number.isFinite(la)&&Number.isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180
     ? {name:nm, lat:la, lon:lo} : await geocode(String(b.place||'').slice(0,80));
-  if(!p) return json({error:'Fant ikke stedet'},400);
+  if(!p) return json({error:'Place not found'},400);
+  // Et år kan bare kjøpes når været for det er målt ferdig (1.1.2027), så trykket aldri mangler de siste dagene i desember.
+  if(year===now-1&&(prod.pattern==='regnogsol'||extra['metadata[version]']==='year')&&!await aaretErMaalt(prod.pattern,p.lat,p.lon,year)) return json({error:`The weather of ${year} is not complete yet. Try an earlier year.`},400);
   // Tidssonen kom før fra Open-Meteo; nå fra geokoderen, nettleseren eller et oppslag på punktet.
   if(['dagen','fullmaaner','natten','vindblomst','lysbaner',...NM].includes(prod.pattern)) extra['metadata[tz]']=p.timezone||(typeof b.tz==='string'&&b.tz.length<60&&gyldigTz(b.tz)?b.tz:await timeZoneAt(p.lat,p.lon));
   if(p.source==='osm') extra['metadata[osm]']='1';
@@ -221,12 +223,12 @@ async function checkout(req, env){
   if(TEKST.includes(b.tekst)&&b.tekst!=='dato') extra['metadata[tekst]']=b.tekst;   // tekst på plakaten: bare datoen som standard (8.12.2026)
   const linje=String(b.linje||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,LINE_MAX); if(linje) extra['metadata[linje]']=linje;   // kundens egen linje (2.12.2026)
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
-  if(addon){ if(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)==null||!(env[gelatoAddonEnv(addon,prod.size)]||addonUid(addon,prod.size))) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400); extra['metadata[tilkjop]']=addon; }
+  if(addon){ if(addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)==null||!(env[gelatoAddonEnv(addon,prod.size)]||addonUid(addon,prod.size))) return json({error:'This frame or hanger cannot be ordered yet'},400); extra['metadata[tilkjop]']=addon; }
   const wf=extra['metadata[version]']==='day' ? (extra['metadata[storm]']?`Storm ${extra['metadata[tittel]']}`:(extra['metadata[tittel]']||p.name))+` · ${p.name} ${extra['metadata[date]']}` : `${p.name} ${year}`;
   title = prod.pattern==='lysbaner' ? `Lanes of Light · ${LB_NAVN[extra['metadata[motiv]']]} · ${extra['metadata[navn]']||p.name}` : prod.pattern==='bolger' ? `Where Two Waves Meet · ${[extra['metadata[navn1]'],extra['metadata[navn2]']].filter(Boolean).join(' & ')||p.name} ${extra['metadata[date]']} · No. ${extra['metadata[variant]']}` : NM.includes(prod.pattern) ? `${NM_NAME[prod.pattern]} · ${extra['metadata[navn]']||p.name} ${extra['metadata[date]']}` : prod.pattern==='vindblomst' ? `Wind Flower · ${wf}` : prod.pattern==='fullmaaner' ? `Full Moons · ${p.name} ${year}` : prod.pattern==='dagen' ? `${extra['metadata[tittel]']||ANLEDNINGER[extra['metadata[anledning]']].tittel} · ${p.name} ${extra['metadata[date]']}`
         : prod.pattern==='natten' ? `Natten du ble født · ${p.name} ${extra['metadata[date]']}` : `${prod.pattern==='regnogsol'?'Regn og sol':'Solens buer'} · ${p.name} ${year}`;
   const f=new URLSearchParams({
-    mode:'payment', success_url:'https://almanakknordik.com/?takk=1', cancel_url:prod.pattern==='lysbaner'?'https://almanakknordik.com/lanes-of-light/':prod.pattern==='bolger'?'https://almanakknordik.com/two-waves/':NM.includes(prod.pattern)?`https://almanakknordik.com/${NM_SLUG[prod.pattern]}/`:prod.pattern==='vindblomst'?'https://almanakknordik.com/wind-flower/':prod.pattern==='dagen'?'https://almanakknordik.com/the-day/':prod.pattern==='natten'?'https://almanakknordik.com/the-night/':prod.pattern==='fullmaaner'?'https://almanakknordik.com/full-moons/':prod.pattern==='solensbuer'?'https://almanakknordik.com/solens-buer/#make':'https://almanakknordik.com/#yours',
+    mode:'payment', success_url:'https://almanakknordik.com/?takk=1', cancel_url:tilbake(b.retur)||(prod.pattern==='lysbaner'?'https://almanakknordik.com/lanes-of-light/':prod.pattern==='bolger'?'https://almanakknordik.com/two-waves/':NM.includes(prod.pattern)?`https://almanakknordik.com/${NM_SLUG[prod.pattern]}/`:prod.pattern==='vindblomst'?'https://almanakknordik.com/wind-flower/':prod.pattern==='dagen'?'https://almanakknordik.com/the-day/':prod.pattern==='natten'?'https://almanakknordik.com/the-night/':prod.pattern==='fullmaaner'?'https://almanakknordik.com/full-moons/':prod.pattern==='solensbuer'?'https://almanakknordik.com/solens-buer/#make':'https://almanakknordik.com/#yours'),
     'line_items[0][quantity]':'1',
     'line_items[0][price_data][currency]':cur,
     'line_items[0][price_data][unit_amount]':String(PRICES[cur][prod.tier]),
@@ -243,12 +245,24 @@ async function checkout(req, env){
   if(gave){   // betalt med gavekort: engangsrabatt på hele beløpet, frakt er alltid med i prisen
     const total=PRICES[cur][prod.tier]+(addon?addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100)*100:0);
     const c=await stripe(env,'coupons',{amount_off:String(total),currency:cur,duration:'once',max_redemptions:'1',name:`Gift card ${gave.code}`});
-    if(!c.id) return json({error:'Gavekortet kunne ikke brukes nå'},502);
+    if(!c.id) return json({error:'The gift card could not be used just now'},502);
     f.set('discounts[0][coupon]',c.id); f.set('metadata[gave]',gave.code);
   }
   const r=await fetch(`${env.STRIPE_API||'https://api.stripe.com'}/v1/checkout/sessions`,{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
-  const s=await r.json(); if(!r.ok) return json({error:'Betaling kunne ikke startes'},502);
+  const s=await r.json(); if(!r.ok) return json({error:'The payment page could not be opened'},502);
   return json({url:s.url});
+}
+
+// Tilbake fra betalingssiden til samme design (1.1.2027): siden sender sin egen lenke, og bare adresser på almanakknordik.com godtas.
+function tilbake(v){
+  if(typeof v!=='string'||!v.startsWith('/')||v.length>1500) return '';
+  try{ const u=new URL(v,'https://almanakknordik.com'); return u.origin==='https://almanakknordik.com'&&/^\/([a-z0-9-]+\/)?$/.test(u.pathname)?u.origin+u.pathname+u.search.replace(/[{}]/g,'')+(u.pathname==='/'?'#yours':'#make'):''; }catch(_){ return ''; }
+}
+// Wind Flower tåler at den siste uken mangler (som forhåndsvisningen), Regn og sol trenger hele året.
+async function aaretErMaalt(pattern, lat, lon, year){
+  const t=Date.UTC(year,11,pattern==='vindblomst'?24:31);
+  try{ const a=await Promise.all((pattern==='vindblomst'?['wind_u_component_10m','wind_v_component_10m']:['precipitation','direct_radiation']).map(v=>series(v,lat,lon,t,t+864e5)));
+    return a.every(x=>x.length>=24&&x.every(v=>v!=null)); }catch(_){ return false; }
 }
 
 async function stripe(env, path, params){
@@ -261,15 +275,15 @@ const cleanText=(v,n)=>String(v||'').replace(/[\u0000-\u001f<>]/g,' ').replace(/
 // Gavekort: samme pris som plakaten (og rammen), ingen leveringsadresse. Etter betaling: /gift/?s=<økt> viser kortet med koden.
 async function buyGiftCard(b, prod, cur, env){
   const addon=ADDONS[b.tilkjop]&&b.tilkjop!=='ingen'?b.tilkjop:'';
-  const addonP=addon?addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100):0; if(addonP==null) return json({error:'Dette tilkjøpet kan ikke bestilles ennå'},400);
+  const addonP=addon?addonPrice(cur,addon,prod.size,PRICES[cur][prod.tier]/100):0; if(addonP==null) return json({error:'This frame or hanger cannot be ordered yet'},400);
   const g=b.gavekort, name=`Gift card · ${GIFT_NAMES[prod.pattern]||'Poster'} · ${prod.size} cm${addon?' · '+ADDONS[addon].name:''}`;
-  const f=new URLSearchParams({mode:'payment', success_url:'https://almanakknordik.com/gift/?s={CHECKOUT_SESSION_ID}', cancel_url:`https://almanakknordik.com/${GIFT_SLUG[prod.pattern]||''}/`,
+  const f=new URLSearchParams({mode:'payment', success_url:'https://almanakknordik.com/gift/?s={CHECKOUT_SESSION_ID}', cancel_url:tilbake(b.retur)||`https://almanakknordik.com/${GIFT_SLUG[prod.pattern]||''}/`,
     'line_items[0][quantity]':'1','line_items[0][price_data][currency]':cur,'line_items[0][price_data][unit_amount]':String(PRICES[cur][prod.tier]+addonP*100),
     'line_items[0][price_data][product_data][name]':name,
     'metadata[gavekort]':'1','metadata[product]':b.product,'metadata[currency]':cur,'metadata[tilkjop]':addon,
     'metadata[til]':cleanText(g.til,30),'metadata[fra]':cleanText(g.fra,30),'metadata[hilsen]':cleanText(g.hilsen,160)});
   const r=await fetch(`${env.STRIPE_API||'https://api.stripe.com'}/v1/checkout/sessions`,{method:'POST',headers:{Authorization:`Bearer ${env.STRIPE_SECRET_KEY}`,'content-type':'application/x-www-form-urlencoded'},body:f});
-  const s=await r.json(); if(!r.ok) return json({error:'Betaling kunne ikke startes'},502);
+  const s=await r.json(); if(!r.ok) return json({error:'The payment page could not be opened'},502);
   return json({url:s.url});
 }
 async function issueGift(s, env){
@@ -375,7 +389,7 @@ async function dagTimer(lat, lon, date, tz){
 async function vind(u){
   const q=u.searchParams, la=q.get('lat'), lo=q.get('lon'), lat=Number(la), lon=Number(lo), date=q.get('date')||'', t=Date.parse(date+'T00:00:00Z');
   if(!la||!lo||!(Math.abs(lat)<=90&&Math.abs(lon)<=180)) return json({error:'Ugyldig sted'},400);
-  if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1950,0,1)&&t<=Date.now()-6*864e5)) return json({error:'Velg en dato fra 1950 og til for en uke siden'},400);
+  if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1950,0,1)&&t<=Date.now()-6*864e5)) return json({error:'Choose a date from 1950 until a week ago'},400);
   try{
     const {hrs, mangler}=await dagTimer(lat,lon,date,await timeZoneAt(lat,lon));
     if(mangler) return json({error:'Ingen vinddata for denne dagen'},404);
@@ -395,7 +409,7 @@ async function vaer(u){
   const ut=o=>{const r=json(o); r.headers.set('cache-control','public, max-age=86400'); return r;}, mangler=()=>json({error:'Ingen værdata for dette ennå'},404);
   try{
     if(type==='vindaar'||type==='aar'){
-      const year=Number(q.get('year')); if(!(Number.isInteger(year)&&year>=1950&&year<new Date().getUTCFullYear())) return json({error:'Velg et år som er over'},400);
+      const year=Number(q.get('year')); if(!(Number.isInteger(year)&&year>=1950&&year<new Date().getUTCFullYear())) return json({error:'Choose a year that is over'},400);
       if(type==='vindaar'){
         const w=await windHours(lat,lon,`${year}-01-01`,`${year}-12-31`,await timeZoneAt(lat,lon)), n=w.speed.filter(v=>v!=null).length;
         return n<HELT_AAR ? mangler() : ut({H:hoursToH(w.speed,w.dir)});
@@ -410,9 +424,9 @@ async function vaer(u){
       return ut(o);
     }
     const date=q.get('date')||'', t=Date.parse(date+'T00:00:00Z');
-    if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1940,0,1)&&t<=na-7*864e5)) return json({error:'Velg en dato fra 1940 og til for en uke siden'},400);
+    if(!(/^\d{4}-\d{2}-\d{2}$/.test(date)&&t>=Date.UTC(1940,0,1)&&t<=na-7*864e5)) return json({error:'Choose a date from 1940 until a week ago'},400);
     const z=q.get('tz')||'', tz=z&&z.length<60&&gyldigTz(z)?z:await timeZoneAt(lat,lon);
-    if(type==='natt'){ const hour=Number(q.get('hour')||23); if(!(Number.isInteger(hour)&&hour>=0&&hour<=23)) return json({error:'Ugyldig klokkeslett'},400);
+    if(type==='natt'){ const hour=Number(q.get('hour')||23); if(!(Number.isInteger(hour)&&hour>=0&&hour<=23)) return json({error:'Invalid time'},400);
       const w=await nightWeather(lat,lon,date,hour,tz); return w.temp==null?mangler():ut(w); }
     if(type==='temp') return ut({temp:await dayMeanTemp(lat,lon,date,tz)});
     return json({error:'Ukjent type'},400);

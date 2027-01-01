@@ -38,7 +38,7 @@ const CSS = `
 .seopp b{display:block;font-weight:500;font-size:15px}.seopp span{display:block;font-size:13.5px;color:var(--soft);line-height:1.45}
 #f.giftmode .seopp{display:none}
 .pickwrap{grid-column:1/-1;min-width:0}
-.pick{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;margin:0 0 18px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.pick{display:flex;gap:10px;overflow-x:auto;padding:5px 5px 12px;margin:0 0 18px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .pick a{flex:none;width:66px;text-decoration:none;color:var(--ink);font-size:12px;line-height:1.3;text-align:center}
 .pick img{display:block;width:66px;height:92px;object-fit:cover;border:1px solid var(--line);margin-bottom:6px;opacity:.85}
 .pick a:hover img{opacity:1;border-color:var(--ink)}

@@ -25,18 +25,18 @@ const IK={
   orbit:'<circle cx="13" cy="12" r="6"/><path d="M5 20a9 9 0 0 0 16 0"/>',
 };
 const ikon=k=>`<svg viewBox="0 0 26 34" aria-hidden="true"><rect x=".5" y=".5" width="25" height="33" fill="none" stroke="currentColor" stroke-opacity=".35"/><g fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">${IK[k].replace(/<path /g,'<path fill="none" ')}</g></svg>`;
-export function formSteg(product,{layout=true}={}){
+export function formSteg(product,{layout=true,search=location.search}={}){
   const spec=FORM[product]||[];
   document.head.insertAdjacentHTML('beforeend',`<style>${CSS}.fm .lay{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fm .lay button{min-width:0;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;line-height:1.1}.fm .lay svg{width:26px;height:36px;display:block}@media(max-width:420px){.fm .lay{grid-template-columns:repeat(4,1fr)}}</style>`);
-  const Q=new URLSearchParams(location.search);
+  const Q=new URLSearchParams(search);
   const sliders=spec.length?`<fieldset class="fm" id="form-steg"><legend>3 · Shape it</legend>${spec.map(f=>`<div class="sl"><div class="top"><label for="${f.id}">${f.label}</label><output id="o-${f.id}"></output></div>
-    <input type="range" id="${f.id}" min="${f.min}" max="${f.max}" step="${f.hel?.01:f.step}" value="${Q.get(f.id)??f.def}"><small>${f.help}</small></div>`).join('')}
+    <input type="range" id="${f.id}" min="${f.min}" max="${f.max}" step="${f.hel?.01:f.step}" data-def="${f.def}" value="${Q.get(f.id)??f.def}"><small>${f.help}</small></div>`).join('')}
     <button type="button" class="nat" id="form-nat">Back to nature’s choice</button></fieldset>`:'';
   const lay0=OPPSETT.includes(Q.get('lay'))?Q.get('lay'):'classic';
   const lay=layout?`<fieldset class="fm" id="layout-steg"><legend>4 · Layout</legend><input type="hidden" id="lay" value="${lay0}">
     <div class="seg lay" id="lay-seg">${OPPSETT.map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===lay0}">${ikon(k)}${OPPSETT_NAVN[k]}</button>`).join('')}</div>
     <div class="sl"><div class="top"><label for="marg">Room around the motif</label><output id="o-marg"></output></div>
-    <input type="range" id="marg" min="${MARG.min}" max="${MARG.max}" step="${MARG.step}" value="${Q.get('marg')??MARG.def}"><small>Smaller gives more paper around the motif, larger fills the sheet.</small></div></fieldset>`:'';
+    <input type="range" id="marg" min="${MARG.min}" max="${MARG.max}" step="${MARG.step}" data-def="${MARG.def}" value="${Q.get('marg')??MARG.def}"><small>Smaller gives more paper around the motif, larger fills the sheet.</small></div></fieldset>`:'';
   const colour=[...document.querySelectorAll('#f > fieldset')].find(fs=>/colour|expression/i.test(fs.querySelector('legend')?.textContent||''));
   (colour||document.querySelector('#f > fieldset')).insertAdjacentHTML('afterend',sliders+lay);
   // De neste stegene får nye numre

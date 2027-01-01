@@ -227,7 +227,7 @@ function draw(){const o=opts()||last; if(!o) return; last=o;
   $('sum-p').textContent=tvTotal(); tv.note(VL.cur,S.z,VL.money,VL.base(S.z));
   senere(()=>{try{const q=new URLSearchParams({occ:S.occ,date:o.date,col:S.col,lang:o.sprak,z:S.z,place:S.place==='*'?(S.other?S.other.query:''):S.place});
     for(const [k,id] of [['time','time'],['title','title'],['names','names'],['name','pname']]) if($(id).value.trim()) q.set(k,$(id).value.trim());
-    for(const f of ['f1','f2','marg']) if($(f).value!==$(f).defaultValue) q.set(f,$(f).value); if(o.lay!=='classic') q.set('lay',o.lay);
+    for(const f of ['f1','f2','marg']) if(+$(f).value!==+$(f).dataset.def) q.set(f,$(f).value); if(o.lay!=='classic') q.set('lay',o.lay);
     if(!S.coords) q.set('nc','1'); VL.query(q); tv.query(q); history.replaceState(null,'','?'+q+'#make');}catch(_){}});
 }
 
@@ -260,9 +260,9 @@ $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();}
 $('f').addEventListener('submit',async e=>{e.preventDefault(); lagreNaa(); const o=opts(),st=$('o-st');
   if(!o){st.textContent='Choose a place and a date first.';return;}
   if(o.anledning==='egen'&&!o.tittel){st.textContent='Write a title first.';$('title').focus();return;}
-  const order={product:`dagen-${S.z}`,currency:VL.cur,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords,f1:o.f1,f2:o.f2,lay:o.lay,marg:+o.marg,...tv.payload()};
+  const order={retur:location.pathname+location.search,product:`dagen-${S.z}`,currency:VL.cur,anledning:o.anledning,tittel:o.tittel,navn:o.navn,place:o.place,lat:o.lat,lon:o.lon,tz:o.tz,date:o.date,time:o._time,farge:o.farge,sprak:o.sprak,coords:o.coords,f1:o.f1,f2:o.f2,lay:o.lay,marg:+o.marg,...tv.payload()};
   st.textContent='Opening checkout …';
-  try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
+  try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} if(r.status===400&&j.error){st.textContent=j.error.replace(/\.?$/,'.');return;} throw 0;}
   catch(_){const body=`Hello,\n\nI would like to order this Our Day poster:\n\n${$('sum-t').textContent}\n${$('sum-d').textContent}\nNames: ${o.navn||'-'}\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
     st.innerHTML=`Something went wrong when opening the payment page. Please try again in a moment, or write to <a href="mailto:hei@almanakknordik.com">hei@almanakknordik.com</a>. Your design is kept in this page’s link.`;}});
 

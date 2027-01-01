@@ -183,7 +183,7 @@ import { konfig } from '../js/konfig.js';
 import { formSteg } from '../js/form.js';   // «Shape it»: skyvebrytere (5.12.2026)
 import { fullmaaner } from '../js/fullmaaner.js';
 const $=id=>document.getElementById(id), now=new Date().getFullYear();
-for(let y=now+10;y>=1950;y--) $('year').insertAdjacentHTML('beforeend',`<option${y===now+1?' selected':''}>${y}</option>`);
+for(let y=now+10;y>=1950;y--) $('year').insertAdjacentHTML('beforeend',`<option${y===now+(new Date().getMonth()<9?0:1)?' selected':''}>${y}</option>`);
 const COL={grafitt:'Graphite',natt:'Night',cyanotypi:'Cyanotype',kull:'Charcoal'};
 const FM=formSteg('fullmaaner');
 const K=konfig({product:'fullmaaner', name:'Full Moons', fields:['year',...FM.ids], segs:{farge:{id:'farge',def:'grafitt'}},

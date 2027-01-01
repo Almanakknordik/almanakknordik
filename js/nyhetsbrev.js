@@ -27,7 +27,7 @@ export function signup(el, opts = {}) {
     <label for="${id}">${opts.label || 'Your e-mail'}</label>
     <div class="nl-row"><input id="${id}" type="email" name="email" autocomplete="email" required placeholder="name@example.com"><button type="button">${opts.button || 'Sign up'}</button></div>
     <p class="nl-st" role="status"></p>
-    <p class="nl-fine">About one letter a month, the evening before the full moon, and a note when the shop opens. Unsubscribe with one click. <a href="${ROOT}privacy/">Privacy</a></p>
+    <p class="nl-fine">About one letter a month, the evening before the full moon. Unsubscribe with one click. <a href="${ROOT}privacy/">Privacy</a></p>
   </div>`;
   // A div, not a form: the sign-up can sit inside a configurator's own form, and forms cannot be nested.
   const f = el.querySelector('.nl'), st = f.querySelector('.nl-st'), inp = f.querySelector('input');

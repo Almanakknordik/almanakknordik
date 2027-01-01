@@ -84,9 +84,9 @@ export function konfig(cfg){
   $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();});
   $('f').addEventListener('submit',async e=>{e.preventDefault(); lagreNaa(); const c=ctx(),st=$('o-st');
     if(!c){st.textContent='Choose a place first.';return;} const err=cfg.check?cfg.check(c):''; if(err){st.textContent=err;return;}
-    const order={product:`${cfg.product}-${S.z}`,currency:S.cur,place:c.name,lat:c.lat,lon:c.lon,tz:c.tz,coords:S.coords,...cfg.payload(c),...((cfg.fields||[]).includes('lay')?{lay:c.lay,marg:+c.marg}:{}),...tv.payload()};
+    const order={retur:location.pathname+location.search,product:`${cfg.product}-${S.z}`,currency:S.cur,place:c.name,lat:c.lat,lon:c.lon,tz:c.tz,coords:S.coords,...cfg.payload(c),...((cfg.fields||[]).includes('lay')?{lay:c.lay,marg:+c.marg}:{}),...tv.payload()};
     st.textContent='Opening checkout …';
-    try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
+    try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} if(r.status===400&&j.error){st.textContent=j.error.replace(/\.?$/,'.');return;} throw 0;}
     catch(_){const body=`Hello,\n\nI would like to order this ${cfg.name} poster:\n\n${$('sum-t').textContent}\n${$('sum-d').textContent}\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
       st.innerHTML=`Something went wrong when opening the payment page. Please try again in a moment, or write to <a href="mailto:hei@almanakknordik.com">hei@almanakknordik.com</a>. Your design is kept in this page’s link.`;}});
   // start from the link

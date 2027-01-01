@@ -18,10 +18,14 @@ try{
   await vent(async()=>{ try{ return (await fetch(`http://127.0.0.1:${PORT}/pris`)).ok; }catch(_){ return false; } }, 90000, 'wrangler dev');
   // 1. utsjekk som konfiguratoren sender den
   const c=await (await fetch(`http://127.0.0.1:${PORT}/checkout`,{method:'POST',headers:{'content-type':'application/json'},
-    body:JSON.stringify({product:'fullmaaner-50x70',place:'Oslo',lat:59.91,lon:10.75,tz:'Europe/Oslo',year:2027,currency:'nok',farge:'grafitt'})})).json();
+    body:JSON.stringify({product:'fullmaaner-50x70',place:'Oslo',lat:59.91,lon:10.75,tz:'Europe/Oslo',year:2027,currency:'nok',farge:'grafitt',retur:'/full-moons/?place=Oslo&year=2027'})})).json();
   if(c.url!=='https://checkout.stripe.com/test') throw new Error('Utsjekk: '+JSON.stringify(c));
   const sesjon=new URLSearchParams(logg.find(l=>l.url==='/v1/checkout/sessions').body);
   if(sesjon.get('line_items[0][price_data][unit_amount]')!=='64900') throw new Error('Feil pris '+sesjon.get('line_items[0][price_data][unit_amount]'));
+  if(sesjon.get('cancel_url')!=='https://almanakknordik.com/full-moons/?place=Oslo&year=2027#make') throw new Error('Tilbake til designet: '+sesjon.get('cancel_url'));
+  for(const retur of ['//ond.example/x','https://ond.example/','/\\ond.example/','/../files/x.json',{}]){
+    await fetch(`http://127.0.0.1:${PORT}/checkout`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({product:'fullmaaner-50x70',place:'Oslo',lat:59.91,lon:10.75,tz:'Europe/Oslo',year:2027,retur})});
+    const til=new URLSearchParams(logg.findLast(l=>l.url==='/v1/checkout/sessions').body).get('cancel_url'); if(til!=='https://almanakknordik.com/full-moons/') throw new Error('Ugyldig retur godtatt: '+til); }
   const metadata={}; for(const [k,v] of sesjon) if(k.startsWith('metadata[')) metadata[k.slice(9,-1)]=v;
   if(logg.filter(l=>l.url==='/v1/webhook_endpoints').length!==1) throw new Error('Webhooken ble ikke laget automatisk');
   const st=await (await fetch(`http://127.0.0.1:${PORT}/oppsett`)).json();

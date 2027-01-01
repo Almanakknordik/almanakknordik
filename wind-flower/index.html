@@ -194,7 +194,7 @@ nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:
 {
 let tv=null; const tvQ=location.search;
 // «Shape it» (5.12.2026): kronbladbredde og omriss med skyvebrytere, se js/form.js
-import('../js/form.js').then(m=>{const FM=m.formSteg('vindblomst',{layout:false}); const rd=()=>{S.f1=+$('f1').value; S.f2=+$('f2').value;}; rd(); FM.wire({draw:()=>{rd(); draw();}}); draw();}); import('../js/tilvalg.js').then(m=>{tv=m.tilvalg({pattern:'vindblomst',onChange:()=>draw(),search:tvQ}); draw();});
+import('../js/form.js').then(m=>{const FM=m.formSteg('vindblomst',{layout:false,search:tvQ}); const rd=()=>{S.f1=+$('f1').value; S.f2=+$('f2').value;}; rd(); FM.wire({draw:()=>{rd(); draw();}}); draw();}); import('../js/tilvalg.js').then(m=>{tv=m.tilvalg({pattern:'vindblomst',onChange:()=>draw(),search:tvQ}); draw();});
 // 31.12.2026: samme valuta og pris på siden og i kassen (js/valuta.js), og lenken lagres når bryterne hviler (js/flyt.js)
 let VL=null, senere=f=>f(), lagreNaa=()=>{};
 import('../js/valuta.js').then(m=>{VL=m.valuta({search:tvQ,onChange:()=>draw()}); draw();}); import('../js/flyt.js').then(m=>{({senere,lagreNaa}=m);});
@@ -377,10 +377,10 @@ $('coords').addEventListener('change',()=>{S.coords=$('coords').checked;draw();}
 // ---- order: Stripe checkout when it is open, otherwise a ready-written e-mail ----
 $('f').addEventListener('submit',async e=>{e.preventDefault();lagreNaa();const c=current(),st=$('o-st');
   if(!c){st.textContent=/^Fetching/.test($('st').textContent)?'One moment, the wind is still on its way.':$('st').textContent||'Choose a place first.';return;}
-  const order={currency:VL?VL.cur:'nok',f1:S.f1,f2:S.f2,product:`vindblomst-${S.z}`,version:c.kind,style:S.s,place:c.name,lat:c.lat,lon:c.lon,
+  const order={retur:location.pathname+location.search,currency:VL?VL.cur:'nok',f1:S.f1,f2:S.f2,product:`vindblomst-${S.z}`,version:c.kind,style:S.s,place:c.name,lat:c.lat,lon:c.lon,
     year:c.kind==='year'?c.year:undefined,date:c.kind==='day'?c.date:undefined,title:c.kind==='day'?(c.title||''):undefined,storm:c.kind==='day'&&c.storm,coords:S.coords,...(tv?tv.payload():{})};
   st.textContent='Opening checkout …';
-  try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} throw 0;}
+  try{const r=await fetch(CHECKOUT,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(order)});const j=await r.json(); if(j.url){location.href=j.url;return;} if(r.status===400&&j.error){st.textContent=j.error.replace(/\.?$/,'.');return;} throw 0;}
   catch(_){const body=`Hello,\n\nI would like to order this Wind Flower poster:\n\n${label(c)}\nVersion: ${c.kind==='year'?'a whole year':'one day'}\nText: ${{1:'Classic',2:'Headline',5:'Vertical'}[S.s]}\nSize: ${S.z.replace('x','×')} cm (NOK ${PRICE[S.z]})\nLink: ${location.href}\n\nName:\nShipping address:\n\nBest regards\n`;
     st.innerHTML=`Something went wrong when opening the payment page. Please try again in a moment, or write to <a href="mailto:hei@almanakknordik.com">hei@almanakknordik.com</a>. Your design is kept in this page’s link.`;}});
 

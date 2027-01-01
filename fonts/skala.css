@@ -17,3 +17,7 @@ h3{font-size:24px!important;line-height:1.2!important}
 /* Trykkflater på mobil (31.12.2026): lenkene nederst og logoen får minst 44 px høyde */
 @media(pointer:coarse){.brand,div.more a{min-height:44px}div.more a{display:inline-flex;align-items:center}div.more{gap:0 22px!important}}
 @media(max-width:400px){.cfg .row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:end}.cfg input[type=date],.cfg input[type=time]{padding-left:8px;padding-right:6px}}
+/* knappen øverst får plass på små telefoner (1.1.2027) */
+@media(max-width:400px){header{gap:10px!important}header .wm{letter-spacing:.1em!important}nav a.shop{padding:9px 10px!important;letter-spacing:.06em!important;white-space:nowrap}}
+@media(max-width:374px){header .wm{font-size:12px!important;letter-spacing:.06em!important}header .mark{width:32px;height:18px}nav a.shop{font-size:12px!important;letter-spacing:.04em!important}}
+@media(max-width:330px){header{gap:6px!important}header .brand{gap:6px}header .wm{font-size:11px!important;letter-spacing:.02em!important}nav a.shop{padding:9px 8px!important}}
