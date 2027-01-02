@@ -99,36 +99,47 @@ export default {
     }
     return new Response('Almanakk Nordik',{status:404});
   },
-  // Køen: én betalt ordre om gangen. Feiler noe (vær, Gelato, nett), prøves det igjen etter 1, 2, 3 og 4 minutter.
+  // Køen: én betalt ordre om gangen. Feiler noe (vær, Gelato, nett), prøves det igjen etter 1, 2, 3 og 4 minutter, og så med lengre
+  // pauser i omtrent 14 timer (2.1.2027). Fra femte forsøk ligger ordren i feil/, så /oppsett viser den; den slettes når ordren lykkes.
   async queue(batch, env){
     for(const msg of batch.messages){
       const {s, base}=msg.body;
-      try{ await fulfil(s, env, base); msg.ack(); }
+      try{ await fulfil(s, env, base); if(msg.attempts>=5) await env.FILES.delete(`feil/${s.id}.json`).catch(()=>{}); msg.ack(); }
       catch(e){
         console.error('Ordre feilet', s.id, msg.attempts, e?.stack||e);
-        if(msg.attempts>=5){ await markOrder(env, s, {fulfilment:'FEILET – må sjekkes', feil:String(e?.message||e).slice(0,450)}).catch(()=>{});
-          await env.FILES.put(`feil/${s.id}.json`, JSON.stringify({session:s, feil:String(e?.stack||e), tid:new Date().toISOString()})).catch(()=>{}); msg.ack(); }
-        else msg.retry({delaySeconds:60*msg.attempts});
+        const sist=msg.attempts>FORSOK.length;
+        if(msg.attempts>=5){ await markOrder(env, s, {fulfilment:sist?'FEILET – må sjekkes':'Forsinket – prøver igjen', feil:String(e?.message||e).slice(0,450)}).catch(()=>{});
+          await env.FILES.put(`feil/${s.id}.json`, JSON.stringify({session:s, feil:String(e?.stack||e), tid:new Date().toISOString()})).catch(()=>{}); }
+        if(sist) msg.ack(); else msg.retry({delaySeconds:60*FORSOK[msg.attempts-1]});
       }
     }
   }
 };
+const FORSOK=[1,2,3,4,15,30,60,120,240,360];   // minutter til neste forsøk; max_retries i wrangler.toml må være minst så høy
 // Stripe-webhooken lager seg selv første gang noen går til utsjekk (eller /oppsett åpnes), én for test og én for live.
 // Signeringsnøkkelen lagres i R2 (oppsett/webhook-test|live), så ingen må kopiere den. STRIPE_WEBHOOK_SECRET overstyrer.
 const modus=env=>/^[sr]k_live_/.test(String(env.STRIPE_SECRET_KEY||''))?'live':'test';
+const HENDELSER={'enabled_events[0]':'checkout.session.completed','enabled_events[1]':'checkout.session.async_payment_succeeded'};
 async function sikreWebhook(env, origin){
   if(env.STRIPE_WEBHOOK_SECRET||!env.STRIPE_SECRET_KEY) return;
-  const k=`oppsett/webhook-${modus(env)}`; if(await env.FILES.head(k)) return;
-  const w=await stripe(env,'webhook_endpoints',{url:`${origin}/stripe-webhook`,'enabled_events[0]':'checkout.session.completed',description:'Almanakk Nordik bestilling'});
-  if(w.secret) await env.FILES.put(k, w.secret, {customMetadata:{id:w.id}});
+  const k=`oppsett/webhook-${modus(env)}`, h=await env.FILES.head(k);
+  if(h){   // webhooker laget før 2.1.2027 får også hendelsen for betalinger som går gjennom senere (bankoverføring o.l.)
+    if(h.customMetadata?.v==='2'||!h.customMetadata?.id) return;
+    const w=await stripe(env,`webhook_endpoints/${h.customMetadata.id}`,HENDELSER);
+    if(w.id) await env.FILES.put(k, await (await env.FILES.get(k)).text(), {customMetadata:{id:w.id,v:'2'}}); else console.error('Kunne ikke oppdatere Stripe-webhook', JSON.stringify(w).slice(0,300));
+    return;
+  }
+  const w=await stripe(env,'webhook_endpoints',{url:`${origin}/stripe-webhook`,...HENDELSER,description:'Almanakk Nordik bestilling'});
+  if(w.secret) await env.FILES.put(k, w.secret, {customMetadata:{id:w.id,v:'2'}});
   else console.error('Kunne ikke lage Stripe-webhook', JSON.stringify(w).slice(0,300));
 }
 // Viser om alt er koblet opp (ingen hemmeligheter vises): https://<worker>/oppsett
 async function oppsett(env, origin){
   await sikreWebhook(env, origin).catch(e=>console.error(e));
   const wh=!!env.STRIPE_WEBHOOK_SECRET||!!(await env.FILES.head(`oppsett/webhook-${modus(env)}`));
+  const feil=(await env.FILES.list({prefix:'feil/'})).objects.length;   // betalte ordrer som ikke er sendt til Gelato
   return json({stripe:env.STRIPE_SECRET_KEY?modus(env):'mangler', webhook:wh?'klar':'mangler', gelato:env.GELATO_API_KEY?'klar':'mangler',
-    kø:!!env.ORDRER, lager:!!env.FILES, adresse:origin, klar:!!(env.STRIPE_SECRET_KEY&&wh&&env.GELATO_API_KEY)});
+    kø:!!env.ORDRER, lager:!!env.FILES, adresse:origin, feil, klar:!!(env.STRIPE_SECRET_KEY&&wh&&env.GELATO_API_KEY)});
 }
 // Status på betalingen i Stripe (Betalinger → klikk betalingen → Metadata), så Curly ser hver ordre uten å logge inn andre steder
 async function markOrder(env, s, meta){
@@ -316,7 +327,8 @@ async function webhook(req, env, ctx){
   const body=await req.text();
   const secret=env.STRIPE_WEBHOOK_SECRET||(await (await env.FILES.get(`oppsett/webhook-${modus(env)}`))?.text());
   if(!secret||!await verifyStripe(body, req.headers.get('stripe-signature')||'', secret)) return new Response('bad sig',{status:400});
-  const ev=JSON.parse(body); if(ev.type!=='checkout.session.completed') return new Response('ok');
+  const ev=JSON.parse(body); if(ev.type!=='checkout.session.completed'&&ev.type!=='checkout.session.async_payment_succeeded') return new Response('ok');
+  if(ev.data.object.payment_status==='unpaid') return new Response('ok');   // pengene er ikke kommet ennå: async_payment_succeeded følger når de gjør det
   await env.ORDRER.send({s:ev.data.object, base:new URL(req.url).origin});   // waitUntil har bare 30 s og ingen ny prøving
   return new Response('ok');
 }
@@ -358,7 +370,9 @@ async function fulfil(s, env, base){
   const {png} = await trykkPng(Resvg, svgOut, width, {font:{fontBuffers:[jostL,jostR,interR,interM,corR,corI].map(f=>new Uint8Array(f)),loadSystemFonts:false,defaultFontFamily:'Inter'}});
   const key=`${s.id}.png`; await env.FILES.put(key,png);
   const filBase = env.PUBLIC_BASE || base;
-  const a=s.shipping_details?.address||s.customer_details.address, name=s.shipping_details?.name||s.customer_details.name;
+  // Stripe flyttet leveringsadressen til collected_information (API 2025-03-31). Fakturaadressen brukes aldri i stedet: da kunne en gave gått til giveren.
+  const lev=s.collected_information?.shipping_details||s.shipping_details, a=lev?.address, name=lev?.name||s.customer_details?.name||'';
+  if(!a?.line1) throw new Error('Mangler leveringsadresse fra Stripe');
   const [first,...rest]=String(name).split(' ');
   const order={
     orderType:/^[sr]k_test_/.test(String(env.STRIPE_SECRET_KEY||''))?'draft':'order', orderReferenceId:s.id,   // Stripe testnøkkel = Gelato-kladd, ingenting trykkes
@@ -377,7 +391,7 @@ async function fulfil(s, env, base){
   if(!r.ok) throw new Error(`Gelato ${r.status}: ${(await r.text()).slice(0,300)}`);   // køen prøver igjen
   const g=await r.json().catch(()=>({}));
   await env.FILES.put(`ordre/${s.id}.json`, JSON.stringify({gelato:g.id||null, type:order.orderType, tid:new Date().toISOString()}));
-  await markOrder(env, s, {fulfilment:order.orderType==='draft'?'Gelato-kladd (test)':'Sendt til Gelato', gelato_ordre:g.id||''}).catch(e=>console.error('Stripe-metadata', e));
+  await markOrder(env, s, {fulfilment:order.orderType==='draft'?'Gelato-kladd (test)':'Sendt til Gelato', gelato_ordre:g.id||'', feil:''}).catch(e=>console.error('Stripe-metadata', e));
 }
 
 // Døgnets 24 timer [retning, middelvind, vindkast]. Brukes både av trykket og av forhåndsvisningen (/vind), så de alltid er like.
