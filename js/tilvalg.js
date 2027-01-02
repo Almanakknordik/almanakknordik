@@ -18,6 +18,9 @@ const CSS=`
 @media(max-width:760px){.wall.giftmode #gift-prev{width:auto;height:100%}.wall.giftmode #gift-prev svg{height:100%;width:auto}}
 #tv-gift textarea{width:100%;font:16px 'Inter',system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);min-height:84px;resize:vertical}
 .gave-banner{border:1px solid var(--acc);padding:12px 14px;font-size:15px}
+/* innløsning av gavekort: plakat, størrelse og ramme er betalt og kan ikke byttes, så valgene og prisen vises ikke (2.1.2027) */
+body.innlost :is(.pickwrap,#tv,fieldset:has(>#z),.cur){display:none}
+body.innlost #sum-p{font-size:0}body.innlost #sum-p::after{content:'Paid with your gift card';font:400 15px 'Inter',system-ui,sans-serif}
 `;
 export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=location.search}){
   const Q=new URLSearchParams(search);
@@ -48,6 +51,7 @@ export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=locatio
   // 4) gave (2.12.2026): «Jeg lager den» eller gavekort der mottakeren lager den selv. Med en kode fra et gavekort: allerede betalt.
   const form=$('f'), wall=document.querySelector('.wall');
   if(S.redeem){
+    document.body.classList.add('innlost');
     form.insertAdjacentHTML('afterbegin',`<p class="gave-banner"><b>Gift card ${S.redeem}</b><br>This poster is already paid for. Design it, then press Order and give the address it should go to.</p>`);
   } else {
     form.insertAdjacentHTML('afterbegin',`<fieldset id="tv-who" class="keep"><legend>Who designs it?</legend>
@@ -60,7 +64,9 @@ export function tilvalg({pattern, onChange=()=>{}, legendNo=null, search=locatio
     $('z').closest('fieldset').classList.add('keep');
     wall?.insertAdjacentHTML('beforeend','<div id="gift-prev" aria-label="Preview of the gift card"></div>');
     $('tv-whoseg').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; S.who=b.dataset.v; giftMode(); onChange();});
-    for(const id of ['g-til','g-fra','g-hilsen']) $(id).addEventListener('input',()=>giftPrev());
+    // teksten på gavekortet huskes i fanen, så den er der når kunden går tilbake fra betalingen; den legges ikke i lenken (2.1.2027)
+    for(const id of ['g-til','g-fra','g-hilsen']){ try{ $(id).value=sessionStorage.getItem('an-'+id)||''; }catch(_){}
+      $(id).addEventListener('input',()=>{ try{ sessionStorage.setItem('an-'+id,$(id).value); }catch(_){} giftPrev(); }); }
   }
   function giftPrev(){ if(S.who!=='card'||!$('gift-prev')) return;
     $('gift-prev').innerHTML=giftCard({til:$('g-til').value.trim(),fra:$('g-fra').value.trim(),hilsen:$('g-hilsen').value.trim(),product:pattern,size:S.size,frame:key()==='ingen'?'':ADDONS[key()].name}); }
