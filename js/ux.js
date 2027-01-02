@@ -165,7 +165,9 @@ export function ux() {
   }
 
   // 9) «Look up» card: shown under the order button for the chosen place, included in the parcel
-  if (sum && !/regn-og-sol/.test(location.pathname)) {
+  // Av fra 2.1.2027: kortet legges ikke i pakken ennå (GELATO_UID_SEOPP er ikke satt i workeren), så siden kan ikke love det.
+  const SEOPP_I_PAKKEN = false;
+  if (SEOPP_I_PAKKEN && sum && !/regn-og-sol/.test(location.pathname)) {
     sum.insertAdjacentHTML('beforebegin', `<div class="seopp" id="seopp"><div class="seopp-img" id="seopp-img"></div><div><b>Included: a Look up card</b><span>The next full moons over your place, and three things to notice this month. So the poster also sends you outside.</span></div></div>`);
     const show = d => { if (!d || !Number.isFinite(d.lat)) return; const k = `${d.lat},${d.lon}`; if (show.k === k) return; show.k = k;
       try { $('seopp-img').innerHTML = seOppCard({ name: d.name, lat: d.lat, lon: d.lon, tz: d.tz || 'Europe/Oslo' }); } catch (_) {} };

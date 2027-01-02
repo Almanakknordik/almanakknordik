@@ -24,7 +24,8 @@ queue = "almanakk-ordrer"
 [[queues.consumers]]
 queue = "almanakk-ordrer"
 max_batch_size = 1
-max_retries = 5
+max_retries = 12       # pausene mellom forsøkene står i FORSOK i src/index.js
+max_concurrency = 1    # to like hendelser fra Stripe kan ikke gi to ordrer samtidig
 
 # Workers Paid: inntil 5 min CPU per kjøring (tegning av 70×100 i 300 DPI tar noen sekunder)
 [limits]

@@ -33,10 +33,12 @@ try{
   console.log('Webhook laget automatisk én gang, /oppsett sier klar');
   // 2. Stripe melder betalt
   const ev=JSON.stringify({type:'checkout.session.completed',data:{object:{id:'cs_test_e2e',payment_intent:'pi_e2e',metadata,
-    customer_details:{email:'kunde@example.com',name:'Kari Nordmann',phone:'',address:null},
-    shipping_details:{name:'Kari Nordmann',address:{line1:'Testveien 1',line2:null,city:'Oslo',postal_code:'0150',country:'NO'}}}}});
-  const send=async()=>{ const t=Math.floor(Date.now()/1000), sig=createHmac('sha256',WH).update(`${t}.${ev}`).digest('hex');
-    return fetch(`http://127.0.0.1:${PORT}/stripe-webhook`,{method:'POST',headers:{'stripe-signature':`t=${t},v1=${sig}`},body:ev}); };
+    payment_status:'paid',customer_details:{email:'kunde@example.com',name:'Ola Giver',phone:'',address:{line1:'Fakturaveien 9',line2:null,city:'Bergen',postal_code:'5003',country:'NO'}},
+    collected_information:{shipping_details:{name:'Kari Nordmann',address:{line1:'Testveien 1',line2:null,city:'Oslo',postal_code:'0150',country:'NO'}}}}}});
+  const send=async(tekst=ev)=>{ const t=Math.floor(Date.now()/1000), sig=createHmac('sha256',WH).update(`${t}.${tekst}`).digest('hex');
+    return fetch(`http://127.0.0.1:${PORT}/stripe-webhook`,{method:'POST',headers:{'stripe-signature':`t=${t},v1=${sig}`},body:tekst}); };
+  const ubetalt=JSON.parse(ev); Object.assign(ubetalt.data.object,{id:'cs_test_ubetalt',payment_status:'unpaid'});
+  if(!(await send(JSON.stringify(ubetalt))).ok) throw new Error('Ubetalt hendelse avvist');   // skal ikke gi noen ordre, telles under 4
   if(!(await send()).ok) throw new Error('Webhook avvist');
   const bad=await fetch(`http://127.0.0.1:${PORT}/stripe-webhook`,{method:'POST',headers:{'stripe-signature':'t=1,v1=00'},body:ev}); if(bad.status!==400) throw new Error('Usignert webhook ble godtatt');
   // 3. køen tegner og bestiller
